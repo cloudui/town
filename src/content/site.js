@@ -47,7 +47,7 @@ export const panels = {
     title: "Kernel works",
     lede: true,
     body: [
-      "I write GPU kernels and work on LLM inference. Before this I was a machine learning engineer at Meta, working on ranking for Facebook Reels.",
+      "I write GPU kernels and work on LLM inference, at Together AI from December. Before this I was a machine learning engineer at Meta, working on ranking for Facebook Reels.",
     ],
     // Cork-board signs hanging from pushpins, one per place I've worked. Picking a sign shows its details.
     //   logo:   a key in src/content/logos.js (pixel art)
@@ -56,6 +56,14 @@ export const panels = {
     //   points: optional bullet list, if one line of `text` isn't enough
     jobsTitle: "Where I've worked",
     jobs: [
+      {
+        logo: "together",
+        name: "Together AI",
+        role: "Kernels & inference",
+        when: "From Dec 2026",
+        text: "GPU kernels and LLM inference for the AI cloud.",
+        link: { label: "together.ai →", href: "https://together.ai" },
+      },
       {
         logo: "meta",
         name: "Meta",
@@ -74,15 +82,6 @@ export const panels = {
         where: "New York",
         text: "Fixing GPU drivers for Raspberry Pi robots and pinpoint GPS control.",
         link: { label: "viam.com →", href: "https://viam.com" },
-      },
-      {
-        logo: "bitcamp",
-        name: "Bitcamp",
-        role: "Tech director",
-        when: "Oct 2023 to May 2025",
-        where: "University of Maryland",
-        text: "Building apps and roasting marshmallows for 2k hackers.",
-        link: { label: "bit.camp →", href: "https://bit.camp" },
       },
     ],
     itemsTitle: "Things I've built",

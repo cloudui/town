@@ -4,6 +4,34 @@
 // To add one: draw the grid here, then use its key as `logo` in a `jobs` entry in site.js.
 
 export const logos = {
+  // Together AI's three circles. The white clock hands are left as gaps so the
+  // paper (or the dark neon panel at night) shows through.
+  together: {
+    px: 2.5,
+    colors: { l: "#c9b0f5", m: "#ef2cc1", o: "#fc4c02" },
+    rows: [
+      "...lllll......mmmmm...",
+      "..lllllll....mmmmmmm..",
+      ".lllllllll..mmmmmmmmm.",
+      "lllllllllllmmmmmmmmmmm",
+      "lllllllllllmmmmmmmmmmm",
+      "lllll.lllll......mmmmm",
+      "llllll.llllmmmmmmmmmmm",
+      "llllll.llllmmmmmmmmmmm",
+      ".llllll.ll..mmmmmmmmm.",
+      "..lllll.looooommmmmm..",
+      "...lllllooooo.ommmm...",
+      ".......ooooo.ooo......",
+      "......oooooo.oooo.....",
+      "......ooooo.ooooo.....",
+      "......ooooo.ooooo.....",
+      "......ooooooooooo.....",
+      "......ooooooooooo.....",
+      ".......ooooooooo......",
+      "........ooooooo.......",
+      ".........ooooo........",
+    ],
+  },
   meta: {
     px: 3,
     colors: { a: "#0064e1", b: "#0073ee", c: "#0082fb" },
@@ -41,23 +69,6 @@ export const logos = {
       "kkkkkkkkkkkkkk",
       "kkkkkkkkkkkkkk",
       "kkkkkkkkkkkkkk",
-    ],
-  },
-  // Bitcamp's flame is pixel art already; this is its real 8x10 grid.
-  bitcamp: {
-    px: 4,
-    colors: { r: "#ff3e44", o: "#ff713e", a: "#ffb03e", y: "#ffee3e", w: "#fffef8" },
-    rows: [
-      "...r....",
-      "..r.....",
-      ".rr..r..",
-      "rro...r.",
-      "oooo.oo.",
-      "oaaaaaoo",
-      "oayyyaao",
-      "oaywyyao",
-      ".aywwya.",
-      "..yyyy..",
     ],
   },
 };
