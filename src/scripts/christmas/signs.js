@@ -14,9 +14,9 @@ export function christmasSigns() {
   const card = template("contact");
   card.querySelector("h2").textContent = december.title;
   card.querySelector("p").textContent = december.contact;
-  const write = document.createElement("a");
+  const write = card.querySelector(".write");
   write.href = `mailto:${links.email}?subject=${encodeURIComponent(december.subject)}&body=${encodeURIComponent(december.letter)}`;
-  write.textContent = december.write;
-  card.append(write);
-  for (const id of ["work", "writing"]) template(id).querySelector("canvas").setAttribute("aria-label", december[id]);
+  write.querySelector("span").textContent = december.write;
+  card.querySelector("canvas").setAttribute("aria-label", december.postbox);
+  for (const id of ["work", "writing", "photos"]) template(id).querySelector("canvas").setAttribute("aria-label", december[id]);
 }

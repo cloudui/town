@@ -17,6 +17,15 @@ const tuxedo = {
 
 // Reading room materials. The book stays in lamplight after sunset.
 const reading = {
+  cloth: {
+    wine: ["#5d223c", "#a33350", "#cc5960", "#f58471"],
+    rust: ["#713139", "#b55227", "#d87832", "#f7a35e"],
+    teal: ["#17333e", "#206665", "#398580", "#64bfa0"],
+    blue: ["#262746", "#365080", "#536fa0", "#839ac2"],
+    moss: ["#253638", "#42624d", "#648156", "#9cba70"],
+    plum: ["#3e243f", "#744264", "#995679", "#cb86a1"],
+  },
+  foil: { g: "#ffbf5d", w: "#fff1bd", r: "#f7816b", b: "#8dceef", m: "#6ed1b5", k: "#371b33" },
   wallpaper: ["#844945", "#db8656", "#eeab67", "#ac584444"],
   sky: ["#669ec2", "#efb984", "#ffdf91"],
   hills: ["#b38884", "#926376", "#4d505d", "#2b4149"],
@@ -43,6 +52,15 @@ const reading = {
 export const P = {
   day: {
     day: true,
+    kiosk: {
+      enamel: ["#462037", "#792938", "#a6373e", "#d84941", "#f46a47", "#ffa56b"],
+      curtain: ["#3f192e", "#72233b", "#962d43", "#bb3741", "#de5043", "#ff8655"],
+      panel: ["#422130", "#683340", "#8a4640", "#a95643", "#d68452"],
+      paper: ["#b76943", "#e29c5c", "#f9d794", "#fff1c9"],
+      stationery: ["#b76943", "#e29c5c", "#f9d794", "#fff1c9"],
+      cane: ["#a67e85", "#e7cdba", "#fff4db", "#fffdee"],
+      glass: ["#466371", "#92c4c8", "#c8e5dc", "#fff9cf"],
+    },
     heart: { k: "#702541", r: "#f04b65", w: "#ffe7c8" },
     winter: {
       bench: ["#66344a", "#b55b40", "#f4a360"],
@@ -110,6 +128,15 @@ export const P = {
   },
   night: {
     day: false,
+    kiosk: {
+      enamel: ["#241831", "#411832", "#641d39", "#92253c", "#be3e49", "#e37962"],
+      curtain: ["#15132e", "#211b42", "#302556", "#46376e", "#62528e", "#8977b2"],
+      panel: ["#17132c", "#211931", "#30233c", "#432d46", "#875060"],
+      paper: ["#9d5140", "#d6824e", "#ebb877", "#ffe6b0"],
+      stationery: ["#11152f", "#423353", "#536186", "#24345a"],
+      cane: ["#55425e", "#7d718a", "#b3b6cf", "#e6e7ea"],
+      glass: ["#a8563b", "#ffac41", "#ffde78", "#fffad4"],
+    },
     heart: { k: "#58203f", r: "#ff8474", w: "#fff6cf" },
     winter: {
       bench: ["#482439", "#8d4242", "#e7854f"],

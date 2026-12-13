@@ -33,7 +33,6 @@ Things Eric liked the sound of but hasn't decided to build. Nothing here is a pl
 
 - **Two shelves of his writing** (recent and favourites) in place of four, with topic shown by spine color.
 - **A bookcase of what he reads,** or the books that shaped him.
-- **A small pixel icon on each spine** in place of sideways text, with books of different heights, some leaning, and objects between them.
 - **One odd book that opens the lighthouse scene.**
 
 ## Seasons

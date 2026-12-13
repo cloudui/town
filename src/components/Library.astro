@@ -1,22 +1,11 @@
 ---
-// The open book and four shelves are real links over a painted reading room.
-import recent from "../content/books.json";
+// The illustrated bindings are real links. A post has only one physical home.
+import posts from "../content/books.json";
+import { shelve } from "../content/shelves.js";
 import "../styles/library.css";
 
 const { writing } = Astro.props;
-const { favourites, essays, kernels } = writing;
-const pinned = [favourites, essays, kernels].flatMap(shelf => shelf.books);
-const shelves = {
-  recent: {
-    label: writing.recent,
-    books: recent.map(post => ({
-      ...post,
-      spine: pinned.find(book => book.href === post.href)?.spine || writing.spines[post.href.split("/p/")[1]] || post.title,
-    })),
-  },
-  favourites, essays, kernels,
-};
-const latest = recent[0];
+const { latest, rows, quotes } = shelve(posts, writing);
 const ext = { target: "_blank", rel: "noopener" };
 ---
 <section class="library" data-picker data-exit={writing.back} aria-labelledby="panel-title">
@@ -30,9 +19,29 @@ const ext = { target: "_blank", rel: "noopener" };
       </svg>
       {writing.title}
     </h2>
+    {rows.map(({ id, books, layout }) => (
+      <section class:list={["shelf", id]} aria-labelledby={writing.labels[id] ? `shelf-${id}` : undefined}>
+        {writing.labels[id] && <h3 id={`shelf-${id}`}>{writing.labels[id]}</h3>}
+        <ul>
+          {books.map((b, i) => {
+            const [x, y, w, h, lean = 0] = layout[i];
+            return (
+              <li data-replaces={b.object} style={`--x:${x};--y:${y};--w:${w};--h:${h}`}>
+                <a href={b.href} {...ext} data-pick aria-label={`${b.title}. ${b.desc}`}>
+                  <canvas width={w} height={h} aria-hidden="true" data-cloth={b.cloth}
+                    data-lean={lean} data-emblem={b.emblem} data-cover={id === "start" ? "" : undefined}></canvas>
+                  {id === "start" && <span aria-hidden="true">{b.title}</span>}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
     <a class="lectern" href={latest.href} {...ext}>
       <div class="title-page">
         <span>{writing.latest}</span>
+        <canvas class="frontispiece" width="15" height="15" data-emblem={latest.emblem} data-cloth={latest.cloth} aria-hidden="true"></canvas>
         <h3>{latest.title}</h3>
         <small>{latest.date}</small>
       </div>
@@ -41,33 +50,19 @@ const ext = { target: "_blank", rel: "noopener" };
         <span>{writing.read}</span>
       </div>
     </a>
-    {Object.entries(shelves).map(([id, shelf]) => (
-      <section class:list={["shelf", id]} aria-labelledby={`shelf-${id}`}>
-        <h3 id={`shelf-${id}`}>{shelf.label}</h3>
-        <ul>
-          {shelf.books.map(b => (
-            <li>
-              <a href={b.href} {...ext} data-pick aria-label={`${b.title}. ${b.desc}`}>
-                <span aria-hidden="true" data-short={writing.compact[b.spine]}>{b.spine}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))}
+    <span class="countdown" hidden></span>
     <a class="catalog" href={writing.archive.href} {...ext}>{writing.archive.label}</a>
   </div>
-  {/* The caption rail keeps its height while a spine is selected. */}
   <div class="blurbs">
     <div class="blurb on" data-quote>
-      {writing.quotes.map(({ text, source }, i) => (
+      {quotes.map(({ text, source }, i) => (
         <a href={source.href} {...ext} hidden={i !== 0}>
           <q>{text}</q>
           <small>{source.title} ↗</small>
         </a>
       ))}
     </div>
-    {Object.values(shelves).flatMap(shelf => shelf.books).map(b => (
+    {rows.flatMap(row => row.books).map(b => (
       <div class="blurb" data-blurb>
         <a href={b.href} {...ext}>
           <strong>{b.title} ↗</strong>

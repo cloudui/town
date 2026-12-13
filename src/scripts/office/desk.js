@@ -272,7 +272,7 @@ export function desk(c, p, compact, lights) {
   if (christmas) {
     cocoa(c, p);
     indoorTree(c, p, compact ? 120 : 410, 114, compact ? 44 : 67, lights, true);
-    if (compact) stockings(c, p, 267, 78);
+    if (compact) stockings(c, p, 263, 78);
   } else popcorn(c, night);
   // The bookshelves are out of frame on phones.
   if (compact) llama(c, pc.x + 23, pc.y, night);

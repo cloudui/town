@@ -1,7 +1,8 @@
 // A velvet chair, a reading stand and the old card catalog.
 import { R } from "../pixel.js";
 import { line, oval } from "../harbor/pixels.js";
-import { cream, drawer, edge, gold, plant, stack, trim, wood } from "../office/furniture.js";
+import { cream, drawer, edge, gold, plant, trim, wood } from "../office/furniture.js";
+import { pocketBook } from "./bindings.js";
 import { officeCat } from "../office/cat.js";
 import { christmas } from "../season.js";
 import { stockings } from "../christmas/rooms.js";
@@ -74,8 +75,10 @@ function table(c, x, y, a) {
   trim(c, x + 3, y - 26, 39, 11);
   R(c, x + 19, y - 22, 7, 2, gold);
   wood(c, x, y - 31, 45, 7);
-  // The side-table stack is reserved for a future reading list.
-  stack(c, x + 2, y - 31, 3);
+  // Two pencils in a little brass cup.
+  line(c, x + 9, y - 48, x + 12, y - 34, a.throw[2], 2);
+  line(c, x + 18, y - 50, x + 14, y - 36, gold, 2);
+  trim(c, x + 8, y - 40, 11, 9, a.brass[1], a.brass[3]);
   const mug = x + 29;
   trim(c, mug + 8, y - 40, 6, 7, cream);
   R(c, mug + 8, y - 38, 4, 3, a.recess);
@@ -157,14 +160,13 @@ export function furniture(c, { w, h, compact, p, seat, side, floor }) {
   table(c, side, floor, a);
   const cabinet = w - (compact ? 90 : 121);
   catalog(c, cabinet, h - 19, a);
-  stack(c, cabinet + 5, h - 60, 2);
   if (!christmas) plant(c, cabinet + 53, h - 60);
 }
 
-export function lectern(c, { w, h, compact, p, page, pageTop: y }) {
+export function lectern(c, { w, h, compact, p, page, edition, pageTop: y }) {
   const x = w / 2, r = compact ? 105 : 88;
   const bottom = y + page;
-  const a = p.reading, paper = a.pages;
+  const a = p.reading, paper = a.pages, cloth = a.cloth[edition.cloth];
   const floor = compact ? bottom + 21 : h - 20;
   oval(c, x, floor, r - 4, 5, a.shadow);
   for (const d of [-1, 1]) {
@@ -174,8 +176,8 @@ export function lectern(c, { w, h, compact, p, page, pageTop: y }) {
   }
   wood(c, x - r + 3, bottom + 8, 2 * r - 6, compact ? 10 : 15);
   wood(c, x - r - 7, bottom + 4, 2 * r + 14, 9);
-  if (christmas && compact) stockings(c, p, 46, bottom + 10);
-  trim(c, x - r - 3, y + 4, 2 * r + 6, page + 2, a.wine, a.throw[2], a.dark);
+  if (christmas && compact) stockings(c, p, 30, bottom + 10);
+  trim(c, x - r - 3, y + 4, 2 * r + 6, page + 2, cloth[1], cloth[3], a.dark);
   // Follow the bow of each page down to the gutter. The overlaid HTML
   // determines the height, so even a longer opening still fits on the stand.
   for (let i = -r; i <= r; i++) {
@@ -196,21 +198,14 @@ export function lectern(c, { w, h, compact, p, page, pageTop: y }) {
   }
   R(c, x - r, y + 2, r * 2, page - 6, shade);
   R(c, x, y + 2, 1, page, paper[0]);
-  for (let i = 0; i < 8; i++) R(c, x + r - 15 + i, y - 3, 1, 13 - Math.min(i, 7 - i), i < 2 ? a.wine : a.binding);
+  for (let i = 0; i < 8; i++) R(c, x + r - 15 + i, y - 3, 1, 13 - Math.min(i, 7 - i), i < 2 ? cloth[0] : cloth[2]);
   for (const d of [-1, 1]) trim(c, x + d * (r - 16) - 5, bottom - 4, 10, 13, a.brass[2], gold);
 }
 
-export function reader(c, { seat, floor, side, p }, t) {
+export function reader(c, { seat, floor, side, p, edition }, t) {
   const x = seat + 28, y = floor - 26, a = p.reading;
   officeCat(c, x, y, p, t);
-  // A tiny open book just below the collar, with paws over the edges.
-  for (const d of [-1, 1]) {
-    line(c, x + 9, y - 7, x + 9 + d * 10, y - 9, edge, 10);
-    line(c, x + 9, y - 7, x + 9 + d * 9, y - 9, cream, 2);
-    line(c, x + 9, y - 5, x + 9 + d * 9, y - 7, a.wine, 7);
-    R(c, x + 8 + d * 9, y - 5, 3, 3, p.tuxedo.w);
-  }
-  R(c, x + 9, y - 5, 1, 7, gold);
+  pocketBook(c, x + 9, y, edition, p);
   for (let i = 0; i < 11; i++) {
     const u = side + 33 + Math.round(1.6 * Math.sin(i * 0.55 + t / 800));
     R(c, u, floor - 43 - i, 2, 1, a.gleam);

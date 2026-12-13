@@ -1,7 +1,8 @@
 // The Library's built-in shelves, arched harbor window and exposed clockwork.
 import { R, rng } from "../pixel.js";
 import { light, line, oval, pick, poly } from "../harbor/pixels.js";
-import { books, cream, edge, gold, plant, stack, trim, vine, wash, wood } from "../office/furniture.js";
+import { cream, edge, gold, plant, trim, vine, wash, wood } from "../office/furniture.js";
+import { lowShelf } from "./objects.js";
 import { structure } from "../office/room.js";
 import { christmas } from "../season.js";
 import { libraryFrost } from "../christmas/windows.js";
@@ -85,10 +86,9 @@ function windowBay(c, p) {
   }
   wood(c, 183, 130, 114, 7);
   plant(c, 279, 131);
-  stack(c, 192, 130, 2);
 }
 
-function bookcase(c, x, width, bottom, p, compact) {
+function bookcase(c, x, width, bottom, p, side, replaced) {
   const { dark, recess, shadow, shade, brass } = p.reading;
   R(c, x - 10, 33, width + 20, bottom - 30, shadow);
   trim(c, x - 7, 33, width + 14, bottom - 33, recess);
@@ -99,20 +99,30 @@ function bookcase(c, x, width, bottom, p, compact) {
   }
   for (const y of [35, 106]) {
     wash(c, x, y + 12, width, 59, dark, recess, shade, shadow);
-    // Short books fill the spaces outside the labelled volumes.
-    if (!compact) {
-      const extra = y === 35 ? (x < 200 ? 6 : 20) : 15;
-      for (const start of [x, x + width - extra]) books(c, start, y + 71, extra, start + y);
-    }
     wood(c, x - 9, y - 2, width + 18, 14);
     trim(c, x - 6, y + 10, width + 12, 5, brass[0], brass[2]);
     const mid = x + width / 2;
-    trim(c, mid - 32, y, 64, 14, dark, brass[2], brass[0]);
-    for (const dx of [-29, 28]) R(c, mid + dx, y + 6, 2, 2, gold);
+    const split = side === "left" && y === 35;
+    const half = split ? 24 : y === 35 ? 36 : 46;
+    for (const center of split ? [mid - 24, mid + 24] : [mid]) {
+      trim(c, center - half, y, 2 * half, 14, dark, brass[2], brass[0]);
+      if (!split) for (const dx of [3, 2 * half - 5]) R(c, center - half + dx, y + 6, 2, 2, gold);
+    }
+    // A brass stop keeps the last leaning volume upright.
+    if (side === "right" && y === 35) {
+      trim(c, mid + 42, 83, 5, 23, brass[1], gold);
+      oval(c, mid + 44, 83, 3, 3, gold);
+    }
   }
-  for (let y = 207; y < bottom; y += 29) {
-    if (y - 23 < bottom) books(c, x, Math.min(y, bottom), width, x + y);
-    if (y < bottom) wood(c, x - 1, y, width + 2, 6);
+  wash(c, x, 185, width, 32, dark, recess, shade);
+  lowShelf(c, x, width, p, side, replaced);
+  if (bottom > 230) {
+    for (const u of [x, x + width / 2]) {
+      trim(c, u, 219, width / 2, bottom - 218, brass[0], brass[1], dark);
+      trim(c, u + 4, 225, width / 2 - 8, bottom - 230, recess, brass[1], dark);
+      oval(c, u + (u === x ? width / 2 - 9 : 9), 244, 2, 2, brass[2]);
+    }
+    wood(c, x - 1, 216, width + 2, 6);
   }
   wood(c, x - 9, 177, width + 18, 8);
   wood(c, x - 10, bottom - 2, width + 20, 8);
@@ -155,7 +165,7 @@ function pendant(c, x, y, a) {
   light(c, x, y + 5, 13, 13, a.glow, 0.55);
 }
 
-export function room(c, { w, h, compact, p, title, lights }) {
+export function room(c, { w, h, compact, p, title, lights, replaced }) {
   const a = p.reading;
   structure(c, w, h, p, p.clay);
   wash(c, 15, 21, w - 30, h - 99, ...a.wallpaper.slice(0, 3));
@@ -166,12 +176,12 @@ export function room(c, { w, h, compact, p, title, lights }) {
     }
   }
   if (compact) {
-    bookcase(c, 15, 96, 182, p, true);
-    bookcase(c, 129, 96, 182, p, true);
+    bookcase(c, 15, 96, 218, p, "left", replaced);
+    bookcase(c, 129, 96, 218, p, "right", replaced);
   } else {
     windowBay(c, p);
-    bookcase(c, 25, 102, h - 42, p, false);
-    bookcase(c, 343, 102, h - 42, p, false);
+    bookcase(c, 25, 102, h - 42, p, "left", replaced);
+    bookcase(c, 343, 102, h - 42, p, "right", replaced);
     plant(c, 318, 98);
     wood(c, 304, 97, 30, 5);
     vine(c, 328, 95, 30);

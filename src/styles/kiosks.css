@@ -1,0 +1,169 @@
+/* The art follows the paper and prints. One --u is one canvas pixel. */
+.room-open .card:has(.postbox) { width: min(100%, 860px, max(470px, 98dvh)); }
+.room-open .card:has(.booth) { width: min(100%, 1260px, max(640px, 122dvh)); }
+.room-open .card:has(.kiosk) .close { top: max(6px, 1%); right: 2%; }
+#panel-body:has(> .kiosk) { container-type: inline-size; }
+.kiosk {
+  position: relative; isolation: isolate;
+  --u: calc(100cqw / var(--grid));
+  --ruling: #b97955; --paper: #fff5d9; --pen: #472736; --seal: #98333b;
+  --pine: #235553; --pine-top: #5a9280; --pine-bottom: #18333a;
+  --warm: #fff2bb; --shine: #ffcd83; --shade: #361a29;
+}
+[data-mode="night"] .kiosk {
+  --paper: #ffebc5; --pine: #225055; --pine-top: #558e84;
+  --warm: #fff9ce; --shade: #21152b;
+}
+[data-mode="night"] .postbox {
+  --paper: #24345a; --pen: #fff1d4; --seal: #ffd280; --ruling: #ad916b;
+  --pine: #a63242; --pine-top: #ec7659; --pine-bottom: #691e3a;
+}
+[data-mode="night"] .postbox .write:hover { background: #c64449; }
+[data-mode="night"] .kiosk h2 { text-shadow: 0 var(--u) var(--shade), 0 0 calc(5 * var(--u)) #ffaf4970; }
+.kiosk > canvas {
+  position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%;
+  image-rendering: crisp-edges; image-rendering: pixelated;
+}
+.kiosk h2 {
+  position: absolute; inset-inline: 0; margin: 0; text-align: center;
+  color: var(--warm); text-shadow: 0 var(--u) var(--shade); white-space: nowrap;
+  font: 700 calc(12 * var(--u))/1 var(--pixel);
+}
+.kiosk :is(a, button):focus-visible {
+  outline: 3px dashed var(--focus, var(--warm)); outline-offset: 4px;
+}
+
+/* A letter slides over the front of the postbox, just beneath the slot. */
+.postbox {
+  --grid: 264; --focus: var(--seal);
+  padding: calc(81 * var(--u)) calc(34 * var(--u)) calc(42 * var(--u));
+}
+.postbox h2 { top: calc(53 * var(--u)); }
+.letter {
+  color: var(--pen); padding: calc(12 * var(--u)) calc(14 * var(--u)) calc(13 * var(--u));
+  font: 400 max(16px, 3.12cqw)/1.22 var(--pixel);
+}
+.recipient {
+  color: var(--seal); height: calc(28 * var(--u)); display: flex; align-items: center;
+  font: 600 max(17px, 4.05cqw)/1 var(--pixel);
+}
+.address {
+  display: flex; align-items: center; justify-content: space-between; gap: 5px;
+  border-bottom: max(1px, .36cqw) dashed var(--ruling); padding: var(--u) 0 calc(5 * var(--u));
+}
+.letter #email { color: var(--pen); font: 400 max(15px, 3.62cqw)/1.25 var(--pixel); user-select: all; text-decoration-thickness: 1px; text-decoration-color: var(--ruling); }
+.letter #email:hover { color: var(--seal); text-decoration-color: currentColor; }
+.letter button {
+  cursor: pointer; color: var(--seal); background: transparent;
+  border: max(1px, .39cqw) solid var(--seal);
+  padding: .24em .38em .32em; min-width: 4.25em; min-height: 30px;
+  font: 600 max(13px, 2.7cqw)/1 var(--pixel);
+}
+.letter button:hover { color: var(--paper); background: var(--seal); }
+.letter [data-copied] { display: block; font-size: .92em; color: var(--seal); padding-top: .35em; }
+.letter p { margin: calc(6 * var(--u)) 0 calc(8 * var(--u)); text-wrap: pretty; }
+.letter .write, .viewer-nav button {
+  background: var(--pine); color: var(--warm); text-decoration: none;
+  font: 600 max(16px, 3.22cqw)/1.18 var(--pixel); cursor: pointer;
+  border: 0; padding: .52em .72em .62em;
+  box-shadow: inset 0 2px var(--pine-top), inset 0 -3px var(--pine-bottom),
+    0 0 0 2px var(--shade), 0 4px 0 var(--shade);
+}
+.letter .write { display: flex; align-items: center; justify-content: center; gap: .65em; width: fit-content; margin: 0 auto; }
+.letter .write svg { flex: none; width: 1.45em; }
+.letter .write:hover, .viewer-nav button:hover { background: #326e63; color: white; }
+.letter .write:active, .viewer-nav button:active { transform: translateY(2px); }
+@container (max-width: 375px) {
+  .address { flex-wrap: wrap; }
+  .letter .write { font-size: 15px; gap: .4em; padding-inline: .48em; }
+}
+
+/* On the small booth the rails move in and the prints hang in pairs. */
+.booth { --grid: 400; --cols: 3; padding: calc(74 * var(--u)) calc(61 * var(--u)) calc(71 * var(--u)); }
+.booth h2 { top: calc(34 * var(--u)); font-size: calc(14 * var(--u)); }
+.prints {
+  list-style: none; margin: 0; padding: 0; display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: calc(18 * var(--u)) calc(15 * var(--u));
+}
+.prints li { position: relative; }
+.prints li:nth-child(3n + 2) { top: calc(3 * var(--u)); }
+.print {
+  position: relative; width: 100%; display: block; cursor: pointer; padding: calc(3 * var(--u)) calc(3 * var(--u)) 0;
+  border: 0; color: var(--pen); background: var(--paper); font: 400 max(14px, 1.68cqw)/1.1 var(--pixel);
+  box-shadow: 0 var(--u) #bf8863, 0 0 0 var(--u) #3a1c30, calc(2 * var(--u)) calc(4 * var(--u)) #1b10246b;
+  transform: rotate(var(--tilt, -1.3deg)); transition: transform .15s ease-out;
+}
+.prints li:nth-child(even) { --tilt: 1.4deg; }
+.prints li:nth-child(3n) { --tilt: -.65deg; }
+.print img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: #c09f8b; }
+.print span { display: grid; place-items: center; min-height: calc(12 * var(--u)); padding: .23em 0; }
+.print:is(:hover, :focus-visible) { background: #fffced; transform: rotate(0) scale(1.04); }
+/* Wooden peg over the wire and print. */
+.prints li::before, .photo-sheet::before {
+  content: ""; position: absolute; z-index: 1; pointer-events: none;
+  width: calc(4 * var(--u)); height: calc(9 * var(--u)); left: 48%; top: calc(-6 * var(--u));
+  background: #df8d4c;
+  box-shadow: inset var(--u) var(--u) #ffca7b, inset calc(-1 * var(--u)) calc(-2 * var(--u)) #994040,
+    0 0 0 var(--u) #532534, var(--u) calc(2 * var(--u)) #3b13275c;
+}
+@media (max-width: 800px) and (orientation: portrait), (max-width: 550px) {
+  .room-open .card:has(.booth) { width: min(100%, 590px, max(330px, 54dvh)); }
+  .booth { --grid: 236; --cols: 2; padding-bottom: calc(94 * var(--u)); padding-inline: calc(26 * var(--u)); }
+  .prints { column-gap: calc(10 * var(--u)); }
+  .prints li:nth-child(3n + 2) { top: 0; }
+  .print { font-size: max(13px, 3.32cqw); }
+  .print span { min-height: 1.7em; }
+}
+@media (max-width: 350px) {
+  .print { font-size: 12px; }
+  .prints { row-gap: calc(15 * var(--u)); }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .room-open .card:has(.booth) { width: min(100%, max(468px, 119dvh)); }
+  .room-open .card:has(.postbox) { width: min(100%, max(350px, 89dvh)); }
+  .print { font-size: 12px; }
+  .letter { font-size: 15px; padding-block: calc(10 * var(--u)); }
+  .letter p { margin-block: calc(5 * var(--u)); }
+  .room-open .card:has(.kiosk) .close { font-size: 14px; padding: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .print { transition: none; }
+  .print:is(:hover, :focus-visible) { transform: rotate(var(--tilt, -1.3deg)); }
+  .letter .write:active, .viewer-nav button:active { transform: none; }
+}
+
+/* A loose print, with the story on the extra-wide lower margin. */
+.viewer {
+  --focus: var(--seal); --u: clamp(2px, .37vw, 4px);
+  width: min(94vw, 950px, max(395px, 84dvh)); max-height: 96dvh;
+  color: var(--pen); font: 400 clamp(17px, 1.55vw, 22px)/1.22 var(--pixel);
+  border: none; background: transparent; padding: calc(7 * var(--u)) 4px 7px;
+}
+.viewer::backdrop { background: #120c21bb; }
+.photo-sheet {
+  position: relative; background: var(--paper);
+  padding: clamp(10px, 1.6vw, 18px);
+  box-shadow: inset 0 -4px #cd8859, 0 0 0 3px var(--shade), 4px 7px #190e2399;
+}
+.photo-sheet::before { left: calc(50% - 2 * var(--u)); }
+.viewer figure { margin: 0; }
+.viewer img { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; max-height: 62dvh; object-fit: contain; }
+.viewer figcaption { text-align: center; font-size: 1.35em; color: var(--seal); margin-top: .4em; }
+.viewer .note { text-align: center; min-height: 2.44em; margin: .25em auto .5em; text-wrap: balance; }
+.viewer-nav { display: flex; gap: .7em; align-items: center; padding: 0 4px 9px; }
+.viewer-nav button { font-size: 18px; min-width: 42px; }
+.viewer-nav svg { display: block; width: 20px; height: 16px; fill: currentColor; shape-rendering: crispEdges; }
+.viewer-nav [data-back] { margin-left: auto; font-size: 16px; }
+@media (max-width: 380px) {
+  .viewer-nav { gap: .4em; }
+  .viewer-nav button { padding-inline: .44em; }
+  .viewer-nav svg { margin: auto; }
+}
+@media (max-height: 520px) and (min-width: 560px) {
+  .viewer { width: min(94vw, 780px); }
+  .photo-sheet { display: grid; grid-template-columns: 55% 1fr; align-items: center; gap: 0 14px; }
+  .viewer figure { grid-row: span 2; }
+  .viewer-nav { font-size: 14px; gap: 7px; }
+  .viewer-nav button { min-width: 36px; padding: 9px 7px; }
+}

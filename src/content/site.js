@@ -52,18 +52,16 @@ export const december = {
   letter: "Dear Santa,\r\n\r\n",
   subject: "A letter to Santa",
   write: "Write a letter to Santa",
+  postbox: "A snowy red postbox with two lanterns and my cat on top in a Santa hat.",
+  photos: "A camera above velvet curtains, prints pegged under Christmas lights and my cat beside a little fir.",
   contact: "I’m collecting Santa’s mail this month. Letters and regular email both come to me.",
   work: "My office with three framed prints, hot chocolate and a tuxedo cat in a Santa hat. There’s a gift-wrapped GPU under the tree.",
   writing: "Two bookcases flank an open book. A cat in a Santa hat reads beside a little Christmas tree and presents.",
   preview: "A snowy pixel harbor with Christmas lights, a tree and a cat in a Santa hat on the pier.",
 };
 
-// A short spine label leaves room for the full title in the caption.
-const book = (slug, spine, title, desc) => ({ spine, title, desc, href: `${links.blog.href}/p/${slug}` });
-const flash = "flashattention-2-in-cute-from-scratch/";
-const honeymoon = book("beyond-the-honeymoon/", "Honeymoon", "Beyond the Honeymoon", "Love and commitment past its opening act.");
-const bubble = book("breaking-the-bubble/", "The Bubble", "Breaking the Bubble", "How to navigate politics in a polarized world.");
-const helicopter = book("the-helicopter-conundrum/", "Helicopter", "The Helicopter Conundrum", "Don't underestimate the gravity of the situation.");
+// Archive slugs stay stable when the author edits a title or publishes a post.
+const binding = (shelf, emblem, cloth, desc) => ({ shelf, emblem, cloth, desc });
 
 // Panels that open when you click a place.
 //   body:  paragraphs (the first one can be marked lede: true in `lede`)
@@ -144,54 +142,49 @@ export const panels = {
   writing: {
     title: "Library",
     back: "Harbor",
-    scene: "Two tall bookcases flank an open book. A tuxedo cat reads in an armchair by a steaming mug and a stack of books.",
+    scene: "Two bookcases, my camera and cube, a window over the bay and a cat reading the latest post.",
     latest: "Latest post",
     read: "Read post ↗",
     archive: { label: "All posts ↗", href: `${links.blog.href}/archives/` },
-    recent: "Recent posts",
-    // Optional short labels for the synced shelf. New posts default to their full title.
-    spines: {
-      [flash]: "FlashAttn",
-      "two-ways-of-counting-chess960-positions/": "Chess960",
-      "what-are-we-doing/": "Hackathon",
-    },
-    // Abbreviations for the very shortest spines.
-    compact: {
-      FlashAttn: "FA-2", Honeymoon: "Love", "The Bubble": "Bubble", Hackathon: "AI",
-      Helicopter: "Gravity", "Dating Apps": "Dating", Chess960: "Chess",
-    },
-    favourites: {
-      label: "Favourites",
-      books: [honeymoon, bubble, helicopter],
-    },
-    essays: {
-      label: "Life & essays",
-      books: [
-        book("dating-apps/", "Dating Apps", "Dating Apps", "A new generation of relationships."),
-        book("lessons-learned-in-a-semester-gone-by/", "Lessons", "Lessons Learned in a Semester Gone By", "How to confront the man in the mirror."),
-        book("two-months-at-umd/", "At UMD", "Two Months at UMD!", "My first two months at the University of Maryland."),
-        book("advice-to-those-applying-to-university/", "Advice", "Advice to those Applying to University", "Tidbits from an unconventional experience."),
-      ],
-    },
-    kernels: {
-      label: "GPU kernels",
-      books: [
-        book(flash, "FlashAttn", "FlashAttention-2 in CuTe, from Scratch", "My walkthrough of Tri Dao’s production kernel."),
-        book(flash + "#cute-the-basics", "CuTe", "CuTe, the Basics", "How layouts, shapes and strides fit together in FlashAttention-2."),
-        book(flash + "#online-softmax", "Softmax", "Online Softmax", "Keeping a running maximum as the kernel moves through attention tiles."),
-        book(flash + "#epilogue-output-gmem", "Epilogue", "Epilogue", "How the finished attention output gets back to global memory."),
-      ],
+    labels: { start: "Start here", recent: "Recent", life: "Life & love", ideas: "Ideas & arguments", math: "Math & machines" },
+    startHere: "beyond-the-honeymoon",
+    // A real book here replaces its namesake object on the low shelf.
+    // Keys are camera, cube, knight and plant. See README for the book fields.
+    readingList: {},
+    // The two recent spines move to their home shelves as new posts arrive.
+    books: {
+      "flashattention-2-in-cute-from-scratch": binding("math", "bolt", "teal", "How I worked my way through FlashAttention-2, line by line."),
+      "beyond-the-honeymoon": binding("life", "candle", "wine", "What happens to love when the novelty wears off?"),
+      "two-ways-of-counting-chess960-positions": binding("math", "knight", "blue", "Two ways to count the starting positions on a chessboard."),
+      "breaking-the-bubble": binding("ideas", "bubbles", "moss", "A middle school memory and a change in my politics."),
+      "what-are-we-doing": binding("ideas", "tent", "rust", "Three years of Bitcamp and a question about creativity."),
+      "the-helicopter-conundrum": binding("math", "rotor", "teal", "Why can’t you hover and let Earth turn beneath you?"),
+      "affirmative-action-unmasked": binding("ideas", "scales", "blue", "The issue that first got me interested in politics."),
+      "a-deep-dive-review-of-abyss": binding("ideas", "orb", "plum", "My first TV review, and the things that bothered me about Abyss."),
+      "dating-apps": binding("life", "heart", "wine", "What swiping does to the way we look for love."),
+      "lessons-learned-in-a-semester-gone-by": binding("life", "mirror", "moss", "Six lessons from a semester that went by too fast."),
+      "two-months-at-umd": binding("life", "dome", "rust", "Moving in and finding my feet at Maryland."),
+      "my-journey-with-amazon-web-services": binding("math", "cloud", "plum", "How a YouTube video got me building with AWS."),
+      "my-favorite-android-applications": binding("math", "phone", "moss", "A few of my favorite Android apps in 2021."),
+      "advice-to-those-applying-to-university": binding("life", "letter", "plum", "What I wish I’d known about applying to college."),
+      "learning-web-development-with-django": binding("math", "brackets", "rust", "The resources I found while learning to build websites."),
+      "my-favorite-youtube-channels": binding("ideas", "play", "wine", "What I was watching in 2020."),
+      "deploying-this-website-deprecated": binding("math", "rocket", "blue", "How I got my old Django blog online."),
     },
     quotes: [
-      { text: "In maturity you can light a candle to find new adventure.", source: honeymoon },
-      { text: "I owe my intellectual awakening to something I once despised.", source: bubble },
-      { text: "Believe it or not, you're spinning too.", source: helicopter },
+      { text: "In maturity you can light a candle to find new adventure.", source: "beyond-the-honeymoon" },
+      { text: "I owe my intellectual awakening to something I once despised.", source: "breaking-the-bubble" },
+      { text: "Believe it or not, you're spinning too.", source: "the-helicopter-conundrum" },
     ],
   },
   photos: {
     title: "Photo booth",
-    wide: true,
-    body: ["Photos of cities, food, and whatever catches my eye. Tap a print to see it bigger."],
+    back: "Harbor",
+    scene: "A camera above velvet curtains. My prints hang on lines above the counter.",
+    intro: "Photos of cities, food and whatever catches my eye.",
+    all: "All photos",
+    previous: "Previous photo",
+    next: "Next photo",
     // Files live in public/photos/: <file>.webp (900px) and <file>-thumb.webp (480px).
     //   caption: short, written on the print
     //   note:    the longer story, shown when the print is opened
@@ -244,7 +237,14 @@ export const panels = {
   },
   contact: {
     title: "Mailbox",
-    body: ["Email is the best way to reach me."],
+    back: "Harbor",
+    scene: "My cat is perched on a red postbox above a letter with a lighthouse stamp.",
+    to: "To Eric Chen",
+    body: "Email is the best way to reach me.",
+    copy: "Copy",
+    copied: "Copied!",
+    fallback: "Selected. Press Ctrl+C or ⌘C to copy.",
+    write: "Write me an email",
     email: links.email,
   },
 };

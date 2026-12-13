@@ -2,7 +2,6 @@
 import { december } from "../../content/site.js";
 import { R } from "../pixel.js";
 import { cream, ink, light, line } from "../harbor/pixels.js";
-import { reduceMQ } from "../state.js";
 
 export function localDay(update) {
   let timer;
@@ -50,28 +49,8 @@ export function adventCalendar(c, p, today) {
   c.restore();
 }
 
-export function countdown(library, entry) {
-  const board = library.querySelector("[data-quote]");
-  const message = document.createElement("span");
-  message.className = "countdown";
-  board.append(message);
-  const stopDay = localDay(day => { message.textContent = december.countdown(day); });
-  let timer;
-  function alternate() {
-    clearInterval(timer);
-    // With motion disabled, alternate on visits instead of changing under the reader.
-    board.classList.toggle("counting", !reduceMQ.matches || entry % 2 === 0);
-    if (!reduceMQ.matches) timer = setInterval(() => {
-      if (!board.classList.contains("on") || board.matches(":focus-within") || document.hidden) return;
-      if (board.querySelector("a:hover")) return;
-      board.classList.toggle("counting");
-    }, 7500);
-  }
-  alternate();
-  reduceMQ.addEventListener("change", alternate);
-  return () => {
-    clearInterval(timer);
-    stopDay();
-    reduceMQ.removeEventListener("change", alternate);
-  };
+export function countdown(library) {
+  const message = library.querySelector(".countdown");
+  message.hidden = false;
+  return localDay(day => { message.textContent = december.countdown(day); });
 }

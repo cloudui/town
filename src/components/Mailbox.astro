@@ -1,0 +1,26 @@
+---
+// A real address and actions on the letter coming out of the postbox.
+const { contact } = Astro.props;
+---
+<section class="kiosk postbox" data-kiosk="mailbox" data-exit={contact.back} aria-labelledby="panel-title">
+  <canvas role="img" aria-label={contact.scene}></canvas>
+  <h2 id="panel-title">{contact.title}</h2>
+  <div class="letter">
+    <div class="recipient">{contact.to}</div>
+    <div class="address">
+      <a id="email" href={`mailto:${contact.email}`}>{contact.email}</a>
+      <button type="button" data-copy="email" data-success={contact.copied} aria-live="polite">{contact.copy}</button>
+    </div>
+    <span data-copied role="status" hidden>{contact.fallback}</span>
+    <p>{contact.body}</p>
+    <a class="write" href={`mailto:${contact.email}`}>
+      <svg aria-hidden="true" viewBox="0 0 15 11" shape-rendering="crispEdges">
+        <path fill="#af6b48" d="M0 0h15v11H0z"/>
+        <path fill="#fff2c6" d="M1 1h13v9H1z"/>
+        <path fill="#dd925a" d="M1 2h2v1h2v1h2v1h1V4h2V3h2V2h2v1h-2v1h-2v1H9v1H6V5H5V4H3V3H1z"/>
+        <path fill="#ce3643" d="M5 4h2v1h1V4h2v3H9v1H8v1H7V8H6V7H5z"/>
+      </svg>
+      <span>{contact.write}</span>
+    </a>
+  </div>
+</section>

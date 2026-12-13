@@ -1,0 +1,41 @@
+---
+// The pinned prints are buttons. The viewer opens above the same booth.
+const { booth } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const photo = (file: string, thumb = false) => `${base}photos/${file}${thumb ? "-thumb" : ""}.webp`;
+---
+<section class="kiosk booth" data-kiosk="booth" data-exit={booth.back} aria-labelledby="panel-title">
+  <canvas role="img" aria-label={booth.scene}></canvas>
+  <h2 id="panel-title">{booth.title}</h2>
+  <p class="sr-only">{booth.intro}</p>
+  <ul class="prints">
+    {booth.photos.map((ph, i) => (
+      <li>
+        <button type="button" class="print" data-photo={i} data-full={photo(ph.file)}
+          data-caption={ph.caption} data-note={ph.note} aria-haspopup="dialog" aria-label={ph.caption}>
+          <img src={photo(ph.file, true)} alt={ph.alt} width="480" height="360" loading="lazy" decoding="async" />
+          <span>{ph.caption}</span>
+        </button>
+      </li>
+    ))}
+  </ul>
+  <dialog class="viewer" aria-labelledby="print-title" closedby="any">
+    <div class="photo-sheet">
+      <figure>
+        <img alt="" width="900" height="675" />
+        <figcaption id="print-title"></figcaption>
+      </figure>
+      <p class="note"></p>
+      <div class="viewer-nav">
+        <button type="button" data-step="-1" aria-label={booth.previous}>
+          <svg aria-hidden="true" viewBox="0 0 12 9"><path d="M4 0h2v2H4v1H3v1h9v2H4v1h2v2H4V8H3V7H2V6H1V5H0V4h1V3h1V2h1V1h1z"/></svg>
+        </button>
+        <span class="count" aria-live="polite" aria-atomic="true"></span>
+        <button type="button" data-step="1" aria-label={booth.next}>
+          <svg aria-hidden="true" viewBox="0 0 12 9"><path d="M6 0h2v1h1v1h1v1h1v1h1v1h-1v1h-1v1H9v1H8v1H6V7h2V6H0V4h9V3H8V2H6z"/></svg>
+        </button>
+        <button type="button" data-back autofocus>{booth.all}</button>
+      </div>
+    </div>
+  </dialog>
+</section>

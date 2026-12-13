@@ -3,6 +3,7 @@ import { mk, R } from "../pixel.js";
 import { P } from "../palette.js";
 import { reduceMQ } from "../state.js";
 import { light } from "../harbor/pixels.js";
+import { bind } from "./bindings.js";
 import { room } from "./room.js";
 import { furniture, lectern, reader } from "./furniture.js";
 import { christmas } from "../season.js";
@@ -14,18 +15,15 @@ import { countdown } from "../christmas/calendar.js";
 let nextQuote = 0;
 function quote(room) {
   const lines = room.querySelectorAll("[data-quote] a");
-  if (!lines.length) return 0;
-  // A still December board gets two visits per quote, one for the countdown.
-  const visits = christmas && reduceMQ.matches ? 2 : 1;
+  if (!lines.length) return;
   try {
     nextQuote = Number(sessionStorage.getItem("library-quote")) || 0;
-    sessionStorage.setItem("library-quote", String((nextQuote + 1) % (lines.length * visits)));
+    sessionStorage.setItem("library-quote", String((nextQuote + 1) % lines.length));
   } catch {
     // Tabs without storage can still cycle while exploring the town.
   }
-  const index = Math.floor(nextQuote / visits) % lines.length;
+  const index = nextQuote++ % lines.length;
   lines.forEach((line, i) => line.hidden = i !== index);
-  return nextQuote++;
 }
 
 function paint(c, scene) {
@@ -57,15 +55,15 @@ function paint(c, scene) {
   if (christmas) {
     // These lights sit in front of the bookcase shadows. On phones the
     // tree fits between the card catalog and the underside of the lectern.
-    if (!compact) stockings(c, p, 44, 181);
+    if (!compact) stockings(c, p, 40, 219);
     indoorTree(c, p, compact ? 198 : 444, compact ? h - 61 : scene.floor, compact ? 32 : 62, scene.lights);
     if (!p.day) lightRoom(c, p, scene.lights);
   }
 }
 
 export function enterLibrary(library) {
-  const entry = quote(library);
-  const stopCountdown = christmas && countdown(library, entry);
+  quote(library);
+  const stopCountdown = christmas && countdown(library);
   const canvas = library.querySelector(".reading-room");
   const ctx = canvas.getContext("2d");
   const book = library.querySelector(".lectern");
@@ -100,6 +98,8 @@ export function enterLibrary(library) {
     scene = {
       w, h, compact,
       lights: [],
+      replaced: new Set([...library.querySelectorAll("[data-replaces]")].map(el => el.dataset.replaces)),
+      edition: book.querySelector(".frontispiece").dataset,
       p: P[document.documentElement.dataset.mode],
       image: mk(w, h),
       title: Math.round((heading.left + heading.width / 2 - bounds.left) * scale),
@@ -109,6 +109,7 @@ export function enterLibrary(library) {
       side: compact ? 91 : 99,
       floor: h - 19,
     };
+    for (const cover of library.querySelectorAll("[data-emblem]")) bind(cover, scene.p);
     paint(scene.image.getContext("2d"), scene);
     draw(0);
     if (!reduceMQ.matches) frame = requestAnimationFrame(tick);

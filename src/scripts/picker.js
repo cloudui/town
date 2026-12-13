@@ -1,7 +1,7 @@
 // Library. The spines and their stacked captions are in the same order.
 // Leave the preview up while the pointer crosses the room to its link.
 export function initPickers(panel) {
-  let touch = false, tapped;
+  let touch = false, tapped, restore;
   const spine = (e) => e.target.closest("[data-pick]");
 
   function show(group, item) {
@@ -17,6 +17,16 @@ export function initPickers(panel) {
   panel.addEventListener("pointerover", (e) => {
     const item = spine(e);
     if (e.pointerType === "mouse" && item) show(item.closest("[data-picker]"), item);
+  });
+  // Give the reader time to reach the caption, then return to the essay.
+  panel.addEventListener("pointerout", (e) => {
+    if (e.pointerType !== "mouse" || !e.target.closest("[data-pick], .blurbs")) return;
+    const library = e.target.closest("[data-picker]");
+    clearTimeout(restore);
+    restore = setTimeout(() => {
+      if (!library.isConnected || touch || library.querySelector(":is([data-pick], .blurbs):hover")) return;
+      show(library, library.querySelector("[data-pick]:focus"));
+    }, 650);
   });
   function preview(e) {
     if (e.target.closest(".blurbs")) return;

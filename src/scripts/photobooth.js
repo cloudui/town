@@ -1,68 +1,49 @@
-// The photo booth panel: a grid of polaroid prints, and a viewer that shows one
-// print large with its story. Arrow keys flip through; Escape goes back to the grid.
-// The prints come from `panels.photos.photos` in src/content/site.js.
-
-let current = -1;
-
-const parts = (body) => ({
-  grid: body.querySelector("[data-prints]"),
-  viewer: body.querySelector("[data-viewer]"),
-  prints: [...body.querySelectorAll("[data-photo]")],
-});
-
-function show(body, i) {
-  const { grid, viewer, prints } = parts(body);
-  if (!viewer || !prints.length) return;
-  current = (i + prints.length) % prints.length;
-  const p = prints[current], thumb = p.querySelector("img");
+// Keep the photos hanging in place while a visitor looks at a print.
+export function enterPhotos(booth) {
+  const prints = [...booth.querySelectorAll("[data-photo]")];
+  const viewer = booth.querySelector(".viewer");
   const img = viewer.querySelector("img");
+  const controls = new AbortController();
+  const options = { signal: controls.signal };
+  let current, pending, opener;
 
-  // Show the thumbnail right away, then swap in the full-size photo once it's loaded.
-  img.src = thumb.currentSrc || thumb.src;
-  img.alt = thumb.alt;
-  const full = new Image();
-  const want = current;
-  full.onload = () => { if (current === want) img.src = full.src; };
-  full.src = p.dataset.full;
-
-  viewer.querySelector("figcaption").textContent = p.dataset.caption;
-  viewer.querySelector(".note").textContent = p.dataset.note;
-  viewer.querySelector(".count").textContent = `${current + 1} / ${prints.length}`;
-
-  const opening = viewer.hidden;
-  grid.hidden = true;
-  viewer.hidden = false;
-  if (opening) {
-    body.closest(".card").scrollTop = 0;
-    viewer.querySelector("[data-back]").focus();
+  function show(i) {
+    current = (i + prints.length) % prints.length;
+    const print = prints[current], thumb = print.querySelector("img");
+    // Let the thumbnail stand in while the larger print develops.
+    img.src = thumb.currentSrc || thumb.src;
+    img.alt = thumb.alt;
+    if (pending) pending.onload = null;
+    pending = new Image();
+    pending.onload = () => { img.src = pending.src; };
+    pending.src = print.dataset.full;
+    viewer.querySelector("figcaption").textContent = print.dataset.caption;
+    viewer.querySelector(".note").textContent = print.dataset.note;
+    viewer.querySelector(".count").textContent = `${current + 1} / ${prints.length}`;
+    if (!viewer.open) {
+      opener = print;
+      viewer.showModal();
+    }
+    viewer.scrollTop = 0;
   }
-}
 
-function back(body) {
-  const { grid, viewer, prints } = parts(body);
-  viewer.hidden = true;
-  grid.hidden = false;
-  prints[current]?.focus();
-  current = -1;
-}
-
-const viewing = (body) => { const v = body.querySelector("[data-viewer]"); return !!v && !v.hidden; };
-
-/** Click inside the panel. Returns true if it was a photo booth control. */
-export function photoClick(e, body) {
-  const print = e.target.closest("[data-photo]");
-  if (print) { show(body, Number(print.dataset.photo)); return true; }
-  const step = e.target.closest("[data-step]");
-  if (step) { show(body, current + Number(step.dataset.step)); return true; }
-  if (e.target.closest("[data-back]")) { back(body); return true; }
-  return false;
-}
-
-/** Key press while the panel is open. Returns true if handled. */
-export function photoKey(e, body) {
-  if (!viewing(body)) return false;
-  if (e.key === "ArrowLeft") { show(body, current - 1); return true; }
-  if (e.key === "ArrowRight") { show(body, current + 1); return true; }
-  if (e.key === "Escape") { back(body); return true; }
-  return false;
+  booth.addEventListener("click", e => {
+    const print = e.target.closest("[data-photo]");
+    const step = e.target.closest("[data-step]");
+    if (print) show(Number(print.dataset.photo));
+    if (step) show(current + Number(step.dataset.step));
+    if (e.target.closest("[data-back]")) viewer.close();
+  }, options);
+  viewer.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      show(current + (e.key === "ArrowLeft" ? -1 : 1));
+    }
+  }, options);
+  viewer.addEventListener("close", () => opener?.focus(), options);
+  return () => {
+    controls.abort();
+    if (pending) pending.onload = null;
+    viewer.close();
+  };
 }

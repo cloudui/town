@@ -256,6 +256,7 @@ function bookcase(c, base, night) {
         R(c, 432, y - 11, 3, 2, "#ffce91");
         break;
       case 2:
+        if (christmas) break; // Leave space for both stockings.
         stack(c, 414, y, 4);
         books(c, 441, y, 14, 29);
         break;
@@ -317,7 +318,7 @@ export function room(c, scene, title, prints) {
     bookcase(c, base, night);
     if (christmas) {
       indoorGarland(c, scene.palette, 405, 66, 56, scene.lights);
-      stockings(c, scene.palette, 417, 129);
+      stockings(c, scene.palette, 413, 129);
     }
     nook(c, base);
     if (scene.cat.custom) c.drawImage(scene.cat.canvas, 42, base + 59 - scene.cat.h);

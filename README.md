@@ -1,6 +1,6 @@
 # echen.io: the harbor
 
-A pixel-art harbor on a single page. Each building is a link or opens a room you can look around: Kernel works is an office and the Library is a reading room. Built with [Astro](https://astro.build), shipped as plain static files.
+A pixel-art harbor on a single page. Look around the office at Kernel works, browse the Library, open a print in the photo booth or send a letter from the mailbox. Built with [Astro](https://astro.build), shipped as plain static files.
 
 ```sh
 nvm use            # Node 24 (Astro 7 needs 22.12+)
@@ -13,9 +13,9 @@ The town follows the system color scheme. The Day/Night button changes the light
 
 ## Seasons
 
-The harbor and both rooms dress up for December using the visitor's local date at page load. January brings back the usual town. Preview [Christmas](http://localhost:4321/?season=christmas) or the [base scene](http://localhost:4321/?season=base) any time. The override lasts only for that URL. Combine it with `mode` and `panel`, for example [Kernel works on a winter night](http://localhost:4321/?season=christmas&mode=night&panel=work).
+The harbor, rooms, mailbox and photo booth dress up for December using the visitor's local date at page load. January brings back the usual town. Preview [Christmas](http://localhost:4321/?season=christmas) or the [base scene](http://localhost:4321/?season=base) any time. The override lasts only for that URL. Combine it with `mode` and `panel`, for example [Kernel works on a winter night](http://localhost:4321/?season=christmas&mode=night&panel=work).
 
-In December, the ice cream cart serves hot chocolate. The office Advent calendar and Library chalkboard update at local midnight. The board alternates between the countdown and a quote every 7.5 seconds, or on each visit with reduced motion. A book preview takes priority. On December 25 the board wishes visitors a merry Christmas, then counts down to New Year's Day.
+In December, the ice cream cart serves hot chocolate. The office Advent calendar and the countdown on the Library lectern update at local midnight. On December 25 the sign wishes visitors a merry Christmas, then counts down to New Year's Day.
 
 Set the month numbers in `src/scripts/season.js`. Keep new drawings in their own folder beside `src/scripts/christmas/` and call them from the scene where they belong in the paint order. The two `winter` palettes live in `palette.js`. Seasonal labels and accessible descriptions live in `december` in `src/content/site.js`. The normal content and PNG overrides work year-round.
 
@@ -41,7 +41,7 @@ The scene code in `src/scripts/`:
 | `harbor/pixels.js`, `harbor/weather.js` | Pixel geometry, pools of light, bloom, reflections, smoke and rain |
 | `harbor/morning.js` | Daytime birds, fluttering flag, sun glints and drifting petals |
 | `christmas/snow.js`, `christmas/lights.js` | Snow on the ground and in the air, garlands and lighting |
-| `christmas/street.js`, `christmas/windows.js`, `christmas/calendar.js` | Cocoa, steam and smoke, frosted panes, Advent doors and the chalkboard countdown |
+| `christmas/street.js`, `christmas/windows.js`, `christmas/calendar.js` | Cocoa, steam and smoke, frosted panes, Advent doors and the lectern countdown |
 | `christmas/visitor.js` | Eric's hat, scarf and blink, drawn from the two Christmas PNGs |
 | `christmas/tree.js`, `christmas/finery.js`, `christmas/rooms.js`, `christmas/signs.js` | Firs, winter clothes, room decorations and seasonal copy |
 | `art.js` | PNG loading with fallback to code sprites; alpha masks |
@@ -50,8 +50,11 @@ The scene code in `src/scripts/`:
 | `panels.js` | Opening/closing cards and rooms, focus handling, copy email |
 | `office/index.js`, `office/room.js`, `office/furniture.js` | Kernel works layout, lighting, window, bookcase and furniture |
 | `office/prints.js`, `office/desk.js`, `office/computer.js` | Framed landscapes, desk, monitor and PC |
-| `photobooth.js` | The photo booth's print grid and viewer |
+| `kiosks/index.js`, `kiosks/fittings.js` | Shared layout, cat animation, enamel, peppermint poles and snow on the smaller cutaways |
+| `kiosks/mailbox.js`, `kiosks/booth.js` | Postbox, letter and postage, curtains, marquee and print counter |
+| `photobooth.js` | Enlarged prints, navigation and keyboard controls |
 | `library/index.js`, `library/room.js`, `library/furniture.js` | Library layout, window, shelves, clock, reading stand and nook |
+| `library/bindings.js`, `library/objects.js` | Cloth covers, spine stamps, the cat’s copy and the low shelves |
 | `picker.js` | Preview books on the Library chalkboard |
 | `theme.js` | Day/night toggle |
 | `palette.js`, `pixel.js` | Day and night palettes and shared pixel helpers |
@@ -101,7 +104,17 @@ During the transition it's fine to use downloaded art. Prefer CC0 or clearly lic
 | --- | --- | --- |
 | _none yet_ | | |
 
+## Mailbox
+
+Open the [mailbox](http://localhost:4321/?panel=contact) or [Letters to Santa](http://localhost:4321/?season=christmas&mode=night&panel=contact). The address always opens a plain email. In December the button starts a Santa draft with the same recipient. Both open the visitor's mail app. Edit `links.email`, `panels.contact` and `december` in `src/content/site.js`.
+
+`Mailbox.astro` lays out the letter. The 264-pixel postbox grows with its text. The cream letter changes to blue stationery with gold details under the lanterns at night. It shares `src/styles/kiosks.css` with the photo booth. One `--u` in the stylesheet equals one art pixel on the canvas.
+
 ## Photo booth
+
+Open the [photo booth](http://localhost:4321/?panel=photos) or its [December version](http://localhost:4321/?season=christmas&mode=night&panel=photos). Choose a print, then use the arrows or the left and right keys. Escape returns to the prints, then to the harbor.
+
+`PhotoBooth.astro` lays out three prints per line on the 400-pixel booth and two on the 236-pixel narrow version. The wires follow the rows automatically. At night the velvet turns indigo and two lights travel around the marquee. The strip prints two portraits of the cat. Reduced motion shows the finished strip and still lights. The viewer uses the original image and note.
 
 Each print needs two files in `public/photos/`, a 900px photo and a 480px thumbnail, plus an entry in `panels.photos.photos` in `src/content/site.js` (caption, longer note, alt text). Convert with `cwebp`, which also strips GPS and camera metadata:
 
@@ -128,15 +141,18 @@ The room is 480 art pixels wide. On phones it shows the middle 300px of the desk
 
 Open the Library in [daylight](http://localhost:4321/?mode=day&panel=writing) or [at night](http://localhost:4321/?mode=night&panel=writing). Hover or focus a spine to see its full title and a short description on the chalkboard. Tap once to preview and again to read. The open book links to the newest post. The card catalog opens the full archive.
 
-`npm run books` saves the five newest published posts from [the blog](https://blog.echen.io) in `src/content/books.json`. It also fetches the opening of the newest post, including the next sentence if the first is very short. If that page fails, the stand uses the saved opening for that post or its description. If the blog front page fails, the existing file stays in place. Every build runs the sync, including the weekly deploy.
+`npm run books` saves the published posts from [the archive](https://blog.echen.io/archives/) in `src/content/books.json`. Every build runs the sync, including the weekly deploy. If the archive is unreachable the existing file stays in place. If the newest opening is unavailable, the stand uses the saved opening or the book description.
 
-Edit `panels.writing` in `src/content/site.js` to change the other shelves.
+The newest post lives on the lectern. Its cloth and emblem also appear on the cat’s copy. The face-out favourite and the two most recent remaining posts share the top left shelf. Other posts go on their themed shelves, up to six per shelf. The card catalog always links to the entire archive.
 
-- Add a book with `book("post-slug/", "Short spine", "Full title", "One line about it.")`. Use the part of the blog URL after `/p/`. A chapter can include its heading anchor, as on the GPU shelf.
-- Keep three or four books in `favourites.books`. The `essays` and `kernels` shelves are also independent of the sync. Use `spines` for recent posts without a short label on another shelf and `compact` for narrow screens.
-- Each entry in `quotes` links a line to its source book. The chalkboard cycles through them on entry. The unlabelled stack by the mug is a placeholder for a reading list.
+Edit `panels.writing` in `src/content/site.js`.
 
-`Library.astro` and `library.css` position the links over a 480-pixel room. At 800 CSS pixels and below the room is redrawn 240 pixels wide, with the open book below the shelves and the chalkboard below the nook. The cat shares the office sprite. The room measures the book pages to keep the stand aligned as the text changes.
+- Set `startHere` to the part of an older post’s URL after `/p/`, without the final slash.
+- Use that same slug in `books` to set the shelf (`life`, `ideas` or `math`), emblem, cloth and preview. Edit an emblem’s 11 × 11 grid in `src/content/emblems.js`. The cloth colors live under `reading.cloth` in `palette.js`.
+- Each entry in `quotes` links a line to its source slug. The chalkboard cycles through them on entry.
+- Add a book to `readingList` under `camera`, `cube`, `knight` or `plant` with `title`, `href`, `desc`, `emblem` and `cloth`. It replaces just that object. Leave the list empty to keep all four.
+
+`src/content/shelves.js` sets each binding’s size, position and lean. `Library.astro` and `library.css` position the links over a 480-pixel room. At 800 CSS pixels and below the room is redrawn 240 pixels wide, with the chalkboard directly below the shelves and the open book below it.
 
 ## Icons and link preview
 

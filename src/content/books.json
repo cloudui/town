@@ -1,33 +1,88 @@
 [
   {
     "title": "FlashAttention-2 in CuTe, from Scratch",
-    "desc": "A line-by-line dredge-through of Tri Dao's production FA2.",
     "date": "May 18, 2026",
     "href": "https://blog.echen.io/p/flashattention-2-in-cute-from-scratch/",
     "opening": "Two days. That’s how long it took me to write FlashAttention-2 in Triton."
   },
   {
     "title": "Beyond the Honeymoon",
-    "desc": "Love and commitment past its opening act.",
     "date": "Jul 24, 2025",
     "href": "https://blog.echen.io/p/beyond-the-honeymoon/"
   },
   {
     "title": "Two Ways of Counting Chess960 Positions",
-    "desc": "Combinatorics in two perspectives.",
     "date": "Jun 26, 2025",
     "href": "https://blog.echen.io/p/two-ways-of-counting-chess960-positions/"
   },
   {
     "title": "Breaking the Bubble",
-    "desc": "How to navigate politics in a polarized world.",
     "date": "Jun 13, 2025",
     "href": "https://blog.echen.io/p/breaking-the-bubble/"
   },
   {
     "title": "What are We Doing?",
-    "desc": "A discussion of hackathons, AI, and the death of creativity.",
     "date": "Apr 30, 2025",
     "href": "https://blog.echen.io/p/what-are-we-doing/"
+  },
+  {
+    "title": "The Helicopter Conundrum",
+    "date": "Apr 08, 2025",
+    "href": "https://blog.echen.io/p/the-helicopter-conundrum/"
+  },
+  {
+    "title": "Affirmative Action Unmasked",
+    "date": "Jul 15, 2023",
+    "href": "https://blog.echen.io/p/affirmative-action-unmasked/"
+  },
+  {
+    "title": "A Deep Dive Review of Abyss",
+    "date": "Jul 07, 2023",
+    "href": "https://blog.echen.io/p/a-deep-dive-review-of-abyss/"
+  },
+  {
+    "title": "Dating Apps",
+    "date": "Jan 05, 2023",
+    "href": "https://blog.echen.io/p/dating-apps/"
+  },
+  {
+    "title": "Lessons Learned in a Semester Gone By",
+    "date": "Jun 13, 2022",
+    "href": "https://blog.echen.io/p/lessons-learned-in-a-semester-gone-by/"
+  },
+  {
+    "title": "Two Months at UMD!",
+    "date": "Oct 23, 2021",
+    "href": "https://blog.echen.io/p/two-months-at-umd/"
+  },
+  {
+    "title": "My Journey with Amazon Web Services",
+    "date": "Jul 08, 2021",
+    "href": "https://blog.echen.io/p/my-journey-with-amazon-web-services/"
+  },
+  {
+    "title": "My Favorite Android Applications!",
+    "date": "Feb 07, 2021",
+    "href": "https://blog.echen.io/p/my-favorite-android-applications/"
+  },
+  {
+    "title": "Advice to those Applying to University",
+    "date": "Feb 03, 2021",
+    "href": "https://blog.echen.io/p/advice-to-those-applying-to-university/"
+  },
+  {
+    "title": "Learning Web Development with Django",
+    "date": "Jul 01, 2020",
+    "href": "https://blog.echen.io/p/learning-web-development-with-django/"
+  },
+  {
+    "title": "My Favorite YouTube Channels",
+    "date": "Jun 29, 2020",
+    "href": "https://blog.echen.io/p/my-favorite-youtube-channels/"
+  },
+  {
+    "title": "Deploying this website [deprecated]",
+    "date": "Jun 29, 2020",
+    "href": "https://blog.echen.io/p/deploying-this-website-deprecated/"
   }
 ]
