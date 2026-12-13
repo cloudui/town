@@ -1,0 +1,79 @@
+---
+// The open book and four shelves are real links over a painted reading room.
+import recent from "../content/books.json";
+import "../styles/library.css";
+
+const { writing } = Astro.props;
+const { favourites, essays, kernels } = writing;
+const pinned = [favourites, essays, kernels].flatMap(shelf => shelf.books);
+const shelves = {
+  recent: {
+    label: writing.recent,
+    books: recent.map(post => ({
+      ...post,
+      spine: pinned.find(book => book.href === post.href)?.spine || writing.spines[post.href.split("/p/")[1]] || post.title,
+    })),
+  },
+  favourites, essays, kernels,
+};
+const latest = recent[0];
+const ext = { target: "_blank", rel: "noopener" };
+---
+<section class="library" data-picker data-exit={writing.back} aria-labelledby="panel-title">
+  <div class="stacks">
+    <canvas class="reading-room" role="img" aria-label={writing.scene}></canvas>
+    <h2 id="panel-title">
+      <svg aria-hidden="true" viewBox="0 0 15 12" shape-rendering="crispEdges">
+        <path fill="#da7352" d="M0 2h15v9H9v1H6v-1H0z"/>
+        <path fill="#ffbc67" d="M1 1h13v9H8v1H7v-1H1z"/>
+        <path fill="#fff1bf" d="M1 0h4v1h2v8H5V8H1zm13 0h-4v1H8v8h2V8h4z"/>
+      </svg>
+      {writing.title}
+    </h2>
+    <a class="lectern" href={latest.href} {...ext}>
+      <div class="title-page">
+        <span>{writing.latest}</span>
+        <h3>{latest.title}</h3>
+        <small>{latest.date}</small>
+      </div>
+      <div class="first-page">
+        <p>{latest.opening || latest.desc}</p>
+        <span>{writing.read}</span>
+      </div>
+    </a>
+    {Object.entries(shelves).map(([id, shelf]) => (
+      <section class:list={["shelf", id]} aria-labelledby={`shelf-${id}`}>
+        <h3 id={`shelf-${id}`}>{shelf.label}</h3>
+        <ul>
+          {shelf.books.map(b => (
+            <li>
+              <a href={b.href} {...ext} data-pick aria-label={`${b.title}. ${b.desc}`}>
+                <span aria-hidden="true" data-short={writing.compact[b.spine]}>{b.spine}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <a class="catalog" href={writing.archive.href} {...ext}>{writing.archive.label}</a>
+  </div>
+  {/* The caption rail keeps its height while a spine is selected. */}
+  <div class="blurbs">
+    <div class="blurb on" data-quote>
+      {writing.quotes.map(({ text, source }, i) => (
+        <a href={source.href} {...ext} hidden={i !== 0}>
+          <q>{text}</q>
+          <small>{source.title} ↗</small>
+        </a>
+      ))}
+    </div>
+    {Object.values(shelves).flatMap(shelf => shelf.books).map(b => (
+      <div class="blurb" data-blurb>
+        <a href={b.href} {...ext}>
+          <strong>{b.title} ↗</strong>
+          <span>{b.desc}</span>
+        </a>
+      </div>
+    ))}
+  </div>
+</section>

@@ -86,7 +86,7 @@ export function enterOffice(office) {
     ctx.translate(compact ? -90 : 0, base);
     animateDesk(ctx, time);
     // The window seat is out of frame on phones, so she sits by the drawers.
-    if (!scene.cat.custom) officeCat(ctx, compact ? 339 : 33, compact ? 120 : 59, night, time);
+    if (!scene.cat.custom) officeCat(ctx, compact ? 339 : 33, compact ? 120 : 59, scene.palette.tuxedo, time);
     ctx.restore();
   }
   function tick(time) {

@@ -3,7 +3,8 @@
     "title": "FlashAttention-2 in CuTe, from Scratch",
     "desc": "A line-by-line dredge-through of Tri Dao's production FA2.",
     "date": "May 18, 2026",
-    "href": "https://blog.echen.io/p/flashattention-2-in-cute-from-scratch/"
+    "href": "https://blog.echen.io/p/flashattention-2-in-cute-from-scratch/",
+    "opening": "Two days. That’s how long it took me to write FlashAttention-2 in Triton."
   },
   {
     "title": "Beyond the Honeymoon",

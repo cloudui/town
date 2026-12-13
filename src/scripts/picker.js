@@ -1,46 +1,41 @@
-// Pick-one rows inside a panel: the Library's bookshelf.
-// Hovering, focusing, or clicking an item shows its blurb in the box below the row.
-//
-// Markup (see Panels.astro): a [data-picker] wrapper holding the items ([data-pick])
-// and one [data-blurb] per item, in the same order. All blurbs are stacked in one grid
-// cell (town.css), so the box never changes height.
-//
-// Items that are links (books) open on click. On touch, the first tap picks the item
-// and the second tap follows the link, like places in town.
-
-function pick(item) {
-  const group = item.closest("[data-picker]");
-  const blurbs = group.querySelectorAll("[data-blurb]");
-  group.querySelectorAll("[data-pick]").forEach((el, i) => {
-    const on = el === item;
-    el.classList.toggle("on", on);
-    if (el.hasAttribute("aria-pressed")) el.setAttribute("aria-pressed", on);
-    blurbs[i].classList.toggle("on", on);
-  });
-}
-
+// Library. The spines and their stacked captions are in the same order.
+// Leave the preview up while the pointer crosses the room to its link.
 export function initPickers(panel) {
-  let touch = false, wasOn = false;
-  const itemAt = (e) => e.target.closest?.("[data-pick]");
+  let touch = false, tapped;
+  const spine = (e) => e.target.closest("[data-pick]");
+
+  function show(group, item) {
+    if (!group) return;
+    const blurbs = group.querySelectorAll("[data-blurb]");
+    group.querySelector("[data-quote]").classList.toggle("on", !item);
+    group.querySelectorAll("[data-pick]").forEach((el, i) => {
+      el.classList.toggle("on", el === item);
+      blurbs[i].classList.toggle("on", el === item);
+    });
+  }
 
   panel.addEventListener("pointerover", (e) => {
-    const item = e.pointerType === "mouse" && itemAt(e);
-    if (item) pick(item);
+    const item = spine(e);
+    if (e.pointerType === "mouse" && item) show(item.closest("[data-picker]"), item);
   });
-  panel.addEventListener("focusin", (e) => {
-    const item = itemAt(e);
-    if (item) pick(item);
-  });
-  // Runs before focus moves, so `wasOn` is what the item looked like before this tap.
+  function preview(e) {
+    if (e.target.closest(".blurbs")) return;
+    show(e.target.closest("[data-picker]"), spine(e));
+  }
+  panel.addEventListener("focusin", preview);
   panel.addEventListener("pointerdown", (e) => {
-    const item = itemAt(e);
+    // Focus can change before click, so track the last tap independently.
     touch = e.pointerType === "touch";
-    wasOn = !!item && item.classList.contains("on");
+    if (!touch || tapped !== spine(e)) tapped = null;
+    if (!spine(e)) preview(e);
   });
   panel.addEventListener("click", (e) => {
-    const item = itemAt(e);
+    const item = spine(e);
     if (!item) return;
-    if (touch && !wasOn && item.matches("a")) e.preventDefault();
-    pick(item);
+    if (touch && e.detail && tapped !== item) {
+      e.preventDefault();
+      tapped = item;
+    }
+    show(item.closest("[data-picker]"), item);
   });
 }

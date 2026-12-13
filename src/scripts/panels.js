@@ -3,6 +3,7 @@
 
 import { photoClick, photoKey } from "./photobooth.js";
 import { initPickers } from "./picker.js";
+import { enterLibrary } from "./library/index.js";
 import { enterOffice } from "./office/index.js";
 
 const app = document.getElementById("app");
@@ -12,28 +13,29 @@ const closeBtn = document.getElementById("panel-close");
 const card = panel.querySelector(".card");
 const closeText = closeBtn.textContent;
 let returnFocus = null;
-let leaveOffice;
+let leaveRoom;
 
 export function openPanel(id, from) {
   const tpl = document.getElementById("t-" + id);
   if (!tpl) return;
   if (panel.hidden) returnFocus = from || document.activeElement;
-  leaveOffice?.();
+  leaveRoom?.();
   body.replaceChildren(tpl.content.cloneNode(true));
-  const office = body.querySelector("[data-office]");
-  panel.classList.toggle("office-open", !!office);
-  closeBtn.textContent = office ? "← " + office.dataset.exit : closeText;
+  const room = body.querySelector("[data-exit]");
+  panel.classList.toggle("room-open", !!room);
+  closeBtn.textContent = room ? "← " + room.dataset.exit : closeText;
   card.classList.toggle("wide", tpl.dataset.wide !== undefined);
   panel.hidden = false;
   card.scrollTop = 0;
-  leaveOffice = office && enterOffice(office);
+  panel.scrollTop = 0;
+  leaveRoom = room && (room.hasAttribute("data-office") ? enterOffice(room) : enterLibrary(room));
   app.inert = true; // keep Tab inside the card
   closeBtn.focus();
 }
 
 export function closePanel() {
-  leaveOffice?.();
-  leaveOffice = null;
+  leaveRoom?.();
+  leaveRoom = null;
   panel.hidden = true;
   app.inert = false;
   if (returnFocus && returnFocus.focus) returnFocus.focus();

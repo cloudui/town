@@ -1,8 +1,50 @@
 // Harbor materials. Both modes use the same relief, with different pigments
 // for sun, sky reflections and lamplight. Ramps go from shadow to highlight.
+const tuxedo = {
+  k: "#1d182d",
+  b: "#2b293d",
+  s: "#404057",
+  h: "#67627b",
+  w: "#fff6df",
+  d: "#d1bac0",
+  p: "#e78b86",
+  r: "#c74b49",
+  e: "#fff6bf",
+  g: "#d4ce79",
+  y: "#ffcb52",
+  shadow: "#28162f75",
+};
+
+// Reading room materials. The book stays in lamplight after sunset.
+const reading = {
+  wallpaper: ["#844945", "#db8656", "#eeab67", "#ac584444"],
+  sky: ["#669ec2", "#efb984", "#ffdf91"],
+  hills: ["#b38884", "#926376", "#4d505d", "#2b4149"],
+  lake: ["#739eaa", "#fbb882", "#fff5ac"],
+  stars: "#fff2bb",
+  velvet: ["#213245", "#294e51", "#346765", "#498779", "#73ab8a", "#b6cea1"],
+  throw: ["#7d3340", "#c8593c", "#f48b47", "#ffc274", "#ffe1a3"],
+  pages: ["#9f583d", "#d99454", "#efba74", "#ffdc96", "#ffecbc", "#fff4d2"],
+  brass: ["#75383a", "#ad5a37", "#dc8e41", "#ffcb69", "#fff5ac"],
+  dark: "#28182c",
+  recess: "#58293a",
+  blue: "#283347",
+  wine: "#852a3b",
+  binding: "#c24438",
+  lamp: "#ff9833",
+  glow: "#ffd684",
+  shadow: "#210e2996",
+  shade: "#36112855",
+  gleam: "#ffeca543",
+  dim: "#3911331f",
+  vignette: "#260d273f",
+};
+
 export const P = {
   day: {
     day: true,
+    tuxedo,
+    reading,
     clay: ["#9c4d53", "#ce644d", "#e67a53", "#f28a59", "#ff9964", "#ffdd9a"],
     slate: ["#454866", "#576593", "#687eae", "#738cb9", "#829ec8", "#e3e8cd"],
     jade: ["#32606b", "#388282", "#449e95", "#51b3a1", "#6ec4a3", "#daedb8"],
@@ -52,6 +94,18 @@ export const P = {
   },
   night: {
     day: false,
+    tuxedo: { ...tuxedo, h: "#676a90", b: "#242239", w: "#e1d9d5", d: "#afa6bb", r: "#b54349" },
+    reading: {
+      ...reading,
+      wallpaper: ["#35223b", "#734354", "#995244", "#371f3955"],
+      sky: ["#101d46", "#37447b", "#aa7792"],
+      hills: ["#59517c", "#413d65", "#282848", "#171c38"],
+      lake: ["#283966", "#535183", "#bccaf1"],
+      stars: "#fff6cc",
+      recess: "#3d2036",
+      dim: "#160d3661",
+      vignette: "#110d2e7a",
+    },
     clay: ["#512e49", "#77405a", "#8c4960", "#a65864", "#b46567", "#ec9690"],
     slate: ["#242445", "#323360", "#404776", "#495787", "#616f9c", "#a5a8cf"],
     jade: ["#1e263f", "#2b405d", "#32526a", "#3f6577", "#557e8c", "#97bcc1"],

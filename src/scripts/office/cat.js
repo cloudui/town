@@ -1,66 +1,54 @@
-// A tuxedo in the pier cat's pose, drawn one pixel at a time for the room.
+// A tuxedo with the pier cat's face, white bib and socks.
 import { R } from "../pixel.js";
-import { line, oval, spriteGrid } from "../harbor/pixels.js";
+import { oval, spriteGrid } from "../harbor/pixels.js";
 
 const tuxedo = [
-  ".kk...........kk..",
-  ".khk.........khk..",
-  ".kspkk..kkkkkpsk..",
-  ".kspbshhhsssbpbk..",
-  ".khssbbbbbbbbbbk..",
-  ".ksbbbbbbbbbbbbk..",
-  "khbbbbbbbbbbbbbbk.",
-  "ksbbegbbbbbegbbbk.",
-  "ksbbggbbbwbggbbbk.",
-  "ksbbbbbbwwbbbbbbk.",
-  ".ksbbbwwwpwwbbbk..",
-  "..kdwwwwwwwwwdk...",
-  "...kkdddddddkk....",
-  "...krrrrrrrrrk....",
-  "....kswwywwwbkk...",
-  "...khswwwwwwbbsk..",
-  "...ksbbwwwwbbbbsk.",
-  "..khbbbdwwdbbkbbk.",
-  "..ksbbbbddbbbkbbk.",
-  "..ksbkbbkbbbbkbbk.",
-  "..kbbkbbkbbwwkbsk.",
-  "...kkwwwkkwwwdkk..",
-  "...kdwwwkdwwwdk...",
-  "....kkkk.kkkkk....",
+  "..kkk.........kkk..",
+  "..khsk.......khbk..",
+  "..kspkk.....kkpbk..",
+  "..ksppbkkkkkbppbk..",
+  "..khbbshhhssbbbbk..",
+  "..ksbbbbbbbbbbbbk..",
+  ".khbbbbbbbbbbbbbbk.",
+  ".ksbbegbbbbbegbbbk.",
+  ".ksbbggbbbbbggbbbk.",
+  ".kbbbggbbwbbggbbbk.",
+  ".kbbbbbbwwbbbbbbbk.",
+  ".kbbbbwwwpwwwbbbbk.",
+  "..ksbwwwwwwwwwbbk..",
+  "...kkdddddddddkk...",
+  "....krrrrrrrrrk....",
+  "...khswwwywwwbsk...",
+  "...ksbwwwwwwwbbk...",
+  "...ksbbwwwwwbbbk...",
+  "..khsbbbwwwbbbbsk..",
+  "..ksbbbbdddbbbbsk..",
+  "..ksbbbbbbbbbbbsk..",
+  "...kbbwwwkbwwwbk...",
+  "...kdwwwwkwwwwdk...",
+  "....kkkkkkkkkkk....",
 ];
 
-const coat = {
-  k: "#1d182d",
-  b: "#2b293d",
-  s: "#404057",
-  h: "#67627b",
-  w: "#fff6df",
-  d: "#d1bac0",
-  p: "#e78b86",
-  r: "#c74b49",
-  e: "#fff6bf",
-  g: "#d4ce79",
-  y: "#ffcb52",
-};
-const moonlit = { ...coat, h: "#676a90", b: "#242239", w: "#e1d9d5", d: "#afa6bb", r: "#b54349" };
-
-export function officeCat(c, x, feet, night, time) {
-  const colors = night ? moonlit : coat;
+export function officeCat(c, x, feet, colors, time) {
   const y = feet - tuxedo.length;
-  oval(c, x + 12, feet - 1, 14, 2, "#28162f75");
-  // The tip curls up just short of the throw.
-  const tip = x + 26 + Math.round(Math.sin(time / 520));
-  line(c, x + 13, feet - 4, x + 22, feet - 5, colors.k, 4);
-  line(c, x + 22, feet - 5, tip, feet - 10, colors.k, 4);
-  line(c, x + 14, feet - 4, x + 22, feet - 5, colors.s, 2);
-  line(c, x + 22, feet - 5, tip, feet - 10, colors.s, 2);
-  R(c, tip, feet - 11, 2, 4, colors.k);
-  R(c, tip, feet - 10, 1, 2, colors.h);
+  oval(c, x + 12, feet - 1, 12, 2, colors.shadow);
+
+  // Draw the curl in rows to keep its width as the tip swings.
+  const swing = 3 + Math.round(2 * Math.sin(time / 520));
+  R(c, x + 14, feet - 5, 10, 4, colors.k);
+  for (let i = 0; i < 7; i++) {
+    const left = x + 21 + Math.round((swing * i) / 6);
+    R(c, left - 1, feet - 4 - i, 4, 1, colors.k);
+    R(c, left, feet - 4 - i, 2, 1, i < 4 ? colors.s : colors.h);
+  }
+  R(c, x + 21 + swing, feet - 11, 2, 1, colors.k);
+  R(c, x + 14, feet - 4, 8, 2, colors.s);
+
   spriteGrid(c, x, y, tuxedo, colors);
   if (time % 4350 > 4190) {
-    for (const dx of [4, 11]) {
-      R(c, x + dx, y + 7, 2, 1, colors.b);
-      R(c, x + dx, y + 8, 2, 1, colors.h);
+    for (const dx of [5, 12]) {
+      R(c, x + dx, y + 7, 2, 2, colors.b);
+      R(c, x + dx, y + 9, 2, 1, colors.h);
     }
   }
 }

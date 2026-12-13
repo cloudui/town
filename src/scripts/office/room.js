@@ -3,7 +3,7 @@ import { R, rng } from "../pixel.js";
 import { line, oval, poly, light, pick, ink } from "../harbor/pixels.js";
 import { trim, wood, wash, plant, books, stack, vine, drawer, llama, edge, gold, cream } from "./furniture.js";
 
-function structure(c, w, h, p) {
+export function structure(c, w, h, p, roof = p.jade) {
   const night = !p.day;
   // The plaster and timber carry the colors of the shop's street-facing wall.
   const grain = rng(13);
@@ -55,9 +55,9 @@ function structure(c, w, h, p) {
     R(c, j ? 0 : 5, y, w - (j ? 0 : 10), 9, edge);
     for (let x = j ? 1 : 6; x < w - 5; x += 12) {
       const len = Math.min(w - x - (j ? 1 : 6), 12);
-      const color = pick(r, p.jade.slice(1, 4));
+      const color = pick(r, roof.slice(1, 4));
       R(c, x, y + 1, len - 1, 6, color);
-      R(c, x + 1, y + 1, len - 2, 1, p.jade[4]);
+      R(c, x + 1, y + 1, len - 2, 1, roof[4]);
       R(c, x, y + 2, 1, 4, "#fcfff838");
       R(c, x + 1, y + 6, len - 2, 2, "#16243b68");
     }

@@ -36,6 +36,13 @@ export const places = {
   in: { name: links.linkedin.label, blurb: links.linkedin.handle, href: links.linkedin.href },
 };
 
+// A short spine label leaves room for the full title in the caption.
+const book = (slug, spine, title, desc) => ({ spine, title, desc, href: `${links.blog.href}/p/${slug}` });
+const flash = "flashattention-2-in-cute-from-scratch/";
+const honeymoon = book("beyond-the-honeymoon/", "Honeymoon", "Beyond the Honeymoon", "Love and commitment past its opening act.");
+const bubble = book("breaking-the-bubble/", "The Bubble", "Breaking the Bubble", "How to navigate politics in a polarized world.");
+const helicopter = book("the-helicopter-conundrum/", "Helicopter", "The Helicopter Conundrum", "Don't underestimate the gravity of the situation.");
+
 // Panels that open when you click a place.
 //   body:  paragraphs (the first one can be marked lede: true in `lede`)
 //   items: cards with a title, a small chip, text, and a link
@@ -43,7 +50,6 @@ export const places = {
 //   email: shows the address with a Copy button
 //   jobs:  framed prints on the office wall (Kernel works only)
 //   jobsTitle, itemsTitle: section headings for the gallery and project list
-//   shelf: the bookshelf of recent blog posts (Library only)
 export const panels = {
   work: {
     title: "Kernel works",
@@ -115,13 +121,50 @@ export const panels = {
   },
   writing: {
     title: "Library",
-    body: [
-      "I write about behavior, emotions, relationships, and how I think about life. Lately, also about GPU kernels.",
+    back: "Harbor",
+    scene: "Two tall bookcases flank an open book. A tuxedo cat reads in an armchair by a steaming mug and a stack of books.",
+    latest: "Latest post",
+    read: "Read post ↗",
+    archive: { label: "All posts ↗", href: `${links.blog.href}/archives/` },
+    recent: "Recent posts",
+    // Optional short labels for the synced shelf. New posts default to their full title.
+    spines: {
+      [flash]: "FlashAttn",
+      "two-ways-of-counting-chess960-positions/": "Chess960",
+      "what-are-we-doing/": "Hackathon",
+    },
+    // Abbreviations for the very shortest spines.
+    compact: {
+      FlashAttn: "FA-2", Honeymoon: "Love", "The Bubble": "Bubble", Hackathon: "AI",
+      Helicopter: "Gravity", "Dating Apps": "Dating", Chess960: "Chess",
+    },
+    favourites: {
+      label: "Favourites",
+      books: [honeymoon, bubble, helicopter],
+    },
+    essays: {
+      label: "Life & essays",
+      books: [
+        book("dating-apps/", "Dating Apps", "Dating Apps", "A new generation of relationships."),
+        book("lessons-learned-in-a-semester-gone-by/", "Lessons", "Lessons Learned in a Semester Gone By", "How to confront the man in the mirror."),
+        book("two-months-at-umd/", "At UMD", "Two Months at UMD!", "My first two months at the University of Maryland."),
+        book("advice-to-those-applying-to-university/", "Advice", "Advice to those Applying to University", "Tidbits from an unconventional experience."),
+      ],
+    },
+    kernels: {
+      label: "GPU kernels",
+      books: [
+        book(flash, "FlashAttn", "FlashAttention-2 in CuTe, from Scratch", "My walkthrough of Tri Dao’s production kernel."),
+        book(flash + "#cute-the-basics", "CuTe", "CuTe, the Basics", "How layouts, shapes and strides fit together in FlashAttention-2."),
+        book(flash + "#online-softmax", "Softmax", "Online Softmax", "Keeping a running maximum as the kernel moves through attention tiles."),
+        book(flash + "#epilogue-output-gmem", "Epilogue", "Epilogue", "How the finished attention output gets back to global memory."),
+      ],
+    },
+    quotes: [
+      { text: "In maturity you can light a candle to find new adventure.", source: honeymoon },
+      { text: "I owe my intellectual awakening to something I once despised.", source: bubble },
+      { text: "Believe it or not, you're spinning too.", source: helicopter },
     ],
-    // Shows the newest posts as books on a shelf. They come from src/content/books.json,
-    // which `npm run books` (and every build) refreshes from the live blog.
-    shelf: true,
-    link: { label: "More posts on blog.echen.io →", href: links.blog.href },
   },
   photos: {
     title: "Photo booth",
