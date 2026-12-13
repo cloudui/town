@@ -39,6 +39,8 @@ body { margin: 0; background: var(--page); color: var(--ink); font: 20px/1.4 var
    Mouse and touch are hit-tested against the art's pixels in hotspots.js. */
 .spot { position: absolute; display: block; pointer-events: none; background: transparent; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .spot:focus { outline: none; }
+/* panels.js sets data-keys while the keyboard is in use. */
+html:not([data-keys]) :focus-visible { outline: none !important; }
 .spot:focus-visible { outline: 2px dashed var(--accent); outline-offset: 3px; }
 
 .pix { background: var(--panel); color: var(--ink); box-shadow: 0 0 0 2px var(--edge), 4px 4px 0 2px var(--shadow); }

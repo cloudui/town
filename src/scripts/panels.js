@@ -60,6 +60,12 @@ function copy(btn) {
 }
 
 export function initPanels() {
+  // Opening a card moves focus to its Close button, and browsers ring that
+  // even after a mouse click. Only show focus rings once Tab or an arrow is used.
+  addEventListener("keydown", (e) => {
+    if (e.key === "Tab" || e.key.startsWith("Arrow")) document.documentElement.dataset.keys = "";
+  }, true);
+  addEventListener("pointerdown", () => delete document.documentElement.dataset.keys, true);
   initPickers(panel);
   closeBtn.addEventListener("click", closePanel);
   panel.addEventListener("click", (e) => {

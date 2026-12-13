@@ -79,6 +79,6 @@ Look at the full scene first. Can you find the entrance or the main interaction?
 
 For a new interior, compare it with the harbor, Kernel Works and the Library side by side. If it looks flat, check overlap and cast shadows before adding texture. If it looks busy, quiet the brightest prop and remove details that disappear at viewing size. If a sprite feels out of place, compare the width of its outline with the furniture beside it. Make another pass on the mismatches you see.
 
-Test affected hover, focus, touch, Escape and reduced-motion behavior. Check that switching modes and opening notes leave the layout steady.
+Keyboard, touch, Escape and reduced-motion behavior already work. Leave them as they are and test them only when a change touches interaction or animation. A change to art, layout or copy doesn’t need that pass. Check that switching modes and opening notes leave the layout steady.
 
 Only commit or push when Eric asks. Pushing to `main` publishes via `.github/workflows/deploy.yml`, which also runs weekly.
