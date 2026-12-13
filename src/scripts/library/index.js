@@ -4,26 +4,40 @@ import { P } from "../palette.js";
 import { reduceMQ } from "../state.js";
 import { light } from "../harbor/pixels.js";
 import { bind } from "./bindings.js";
+import { drawNotebook } from "./objects.js";
 import { room } from "./room.js";
 import { furniture, lectern, reader } from "./furniture.js";
 import { christmas } from "../season.js";
-import { indoorTree, lightRoom, stockings } from "../christmas/rooms.js";
+import { indoorTree, lightRoom, mistletoe, stockings } from "../christmas/rooms.js";
 import { windowSnow } from "../christmas/windows.js";
 import { countdown } from "../christmas/calendar.js";
 
-// Cycle on entry, keeping the same quotation through resizes and mode changes.
+// The next visit still gets a new line when the visitor prefers a still room.
 let nextQuote = 0;
-function quote(room) {
-  const lines = room.querySelectorAll("[data-quote] a");
-  if (!lines.length) return;
+function rotateQuotes(room) {
+  const board = room.querySelector("[data-quote]");
+  const lines = board.querySelectorAll("a");
+  if (lines.length < 2) return;
   try {
     nextQuote = Number(sessionStorage.getItem("library-quote")) || 0;
-    sessionStorage.setItem("library-quote", String((nextQuote + 1) % lines.length));
   } catch {
     // Tabs without storage can still cycle while exploring the town.
   }
-  const index = nextQuote++ % lines.length;
-  lines.forEach((line, i) => line.hidden = i !== index);
+  function advance() {
+    const index = nextQuote % lines.length;
+    lines.forEach((line, i) => line.classList.toggle("current", i === index));
+    nextQuote = (index + 1) % lines.length;
+    try {
+      sessionStorage.setItem("library-quote", String(nextQuote));
+    } catch {
+      // Keep the in-memory index.
+    }
+  }
+  advance();
+  return setInterval(() => {
+    if (document.hidden || reduceMQ.matches || !board.classList.contains("on")) return;
+    if (!board.closest(".blurbs").matches(":hover, :focus-within")) advance();
+  }, 12000);
 }
 
 function paint(c, scene) {
@@ -55,6 +69,7 @@ function paint(c, scene) {
   if (christmas) {
     // These lights sit in front of the bookcase shadows. On phones the
     // tree fits between the card catalog and the underside of the lectern.
+    for (const x of compact ? [13, w - 13] : [138, 332]) mistletoe(c, p, x, 20);
     if (!compact) stockings(c, p, 40, 219);
     indoorTree(c, p, compact ? 198 : 444, compact ? h - 61 : scene.floor, compact ? 32 : 62, scene.lights);
     if (!p.day) lightRoom(c, p, scene.lights);
@@ -62,7 +77,7 @@ function paint(c, scene) {
 }
 
 export function enterLibrary(library) {
-  quote(library);
+  const quotes = rotateQuotes(library);
   const stopCountdown = christmas && countdown(library);
   const canvas = library.querySelector(".reading-room");
   const ctx = canvas.getContext("2d");
@@ -106,10 +121,11 @@ export function enterLibrary(library) {
       pageTop: Math.round((pages.top - bounds.top) * scale),
       page: Math.round(pages.height * scale),
       seat: compact ? 12 : 22,
-      side: compact ? 91 : 99,
+      side: compact ? 90 : 98,
       floor: h - 19,
     };
     for (const cover of library.querySelectorAll("[data-emblem]")) bind(cover, scene.p);
+    drawNotebook(library.querySelector(".notebook canvas"), scene.p);
     paint(scene.image.getContext("2d"), scene);
     draw(0);
     if (!reduceMQ.matches) frame = requestAnimationFrame(tick);
@@ -121,6 +137,7 @@ export function enterLibrary(library) {
   reduceMQ.addEventListener("change", layout);
   narrow.addEventListener("change", layout);
   return () => {
+    clearInterval(quotes);
     cancelAnimationFrame(frame);
     if (stopCountdown) stopCountdown();
     resize.disconnect();

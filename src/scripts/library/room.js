@@ -55,11 +55,19 @@ function windowBay(c, p) {
     R(c, 197 + ~~(r() * 87), 106 + ~~(r() * 23), 1 + ~~(r() * 7), 1, pick(r, lake));
   }
   for (let i = 0; i < 16; i++) R(c, 247 + ~~(r() * 10), 105 + ~~(r() * 23), 2 + ~~(r() * 7), 1, lake[2]);
-  // Near trees frame the water, leaving a clear opening for the sailboat.
-  for (const x of [201, 208, 274, 280]) {
-    for (let j = 0; j < 7; j++) {
-      const y = 90 + j * 5 + (x === 208 || x === 274 ? 10 : 0);
-      poly(c, [[x, y - 10], [x + j + 4, y + 6], [x - j - 4, y + 6]], hills[3]);
+  // Leave water on both sides of each fir and daylight between the boughs.
+  for (const x of [208, 276]) {
+    R(c, x - 1, 113, 2, 15, hills[3]);
+    for (let j = 0; j < 4; j++) {
+      const top = 100 + 5 * j;
+      for (let k = 0; k <= 7; k++) {
+        const span = Math.round(k * (3 + j) / 7);
+        R(c, x - span, top + k, 2 * span + 1, 1, hills[3]);
+        if (christmas && k < 6) {
+          R(c, x - span, top + k, span + 1, 1, p.winter.snow[3]);
+          R(c, x + 1, top + k, span, 1, p.winter.snow[1]);
+        }
+      }
     }
   }
   poly(c, [[226, 111], [233, 100], [233, 111]], stars);
@@ -115,6 +123,8 @@ function bookcase(c, x, width, bottom, p, side, replaced) {
     }
   }
   wash(c, x, 185, width, 32, dark, recess, shade);
+  R(c, x, 210, width, 6, brass[0]);
+  R(c, x, 210, width, 2, shadow);
   lowShelf(c, x, width, p, side, replaced);
   if (bottom > 230) {
     for (const u of [x, x + width / 2]) {
@@ -188,12 +198,16 @@ export function room(c, { w, h, compact, p, title, lights, replaced }) {
     vine(c, 309, 94, 18);
   }
   // Greenery hangs clear of the spine labels.
-  for (const [x, len] of [[9, 42], [16, 17], [w - 9, 38], [w - 18, 15]]) vine(c, x, 18, len);
+  if (!compact || !christmas) {
+    for (const [x, len] of [[9, 42], [16, 17], [w - 9, 38], [w - 18, 15]]) vine(c, x, 18, len);
+  }
   if (!compact) {
-    vine(c, 138, 18, 43);
     vine(c, 187, 19, 40);
     vine(c, 298, 19, 42);
-    vine(c, 332, 19, 24);
+    if (!christmas) {
+      vine(c, 138, 18, 43);
+      vine(c, 332, 19, 24);
+    }
   }
   if (christmas) indoorGarland(c, p, 12, 18, w - 24, lights, title);
   trim(c, title - 47, 5, 94, 24, a.dark, gold, a.brass[0]);

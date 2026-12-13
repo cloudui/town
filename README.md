@@ -143,7 +143,7 @@ The room is 480 art pixels wide. On phones it shows the middle 300px of the desk
 
 ## Library
 
-Open the Library in [daylight](http://localhost:4321/?mode=day&panel=writing) or [at night](http://localhost:4321/?mode=night&panel=writing). Hover or focus a spine to see its full title and a short description on the chalkboard. Tap once to preview and again to read. The open book links to the newest post. The card catalog opens the full archive.
+Open the Library in [daylight](http://localhost:4321/?mode=day&panel=writing) or [at night](http://localhost:4321/?mode=night&panel=writing). Hover or focus a book to see its title, publication month and description on the chalkboard. Tap once to preview and again to read. The open book links to the newest post. The spiral notebook beside the cat holds the [short pieces](https://old.echen.io/shorts). The card catalog opens the full archive.
 
 `npm run books` saves the published posts from [the archive](https://blog.echen.io/archives/) in `src/content/books.json`. Every build runs the sync, including the weekly deploy. If the archive is unreachable the existing file stays in place. If the newest opening is unavailable, the stand uses the saved opening or the book description.
 
@@ -153,7 +153,8 @@ Edit `panels.writing` in `src/content/site.js`.
 
 - Set `startHere` to the part of an older post’s URL after `/p/`, without the final slash.
 - Use that same slug in `books` to set the shelf (`life`, `ideas` or `math`), emblem, cloth and preview. Edit an emblem’s 11 × 11 grid in `src/content/emblems.js`. The cloth colors live under `reading.cloth` in `palette.js`.
-- Each entry in `quotes` links a line to its source slug. The chalkboard cycles through them on entry.
+- Change `notebook.href` when the shorts move. The cover, date range and chalkboard text are in the same entry.
+- Each entry in `quotes` links a line to its source slug. The chalkboard changes every 12 seconds, pausing for previews and while a visitor hovers over or focuses the board. With reduced motion, it changes only on entry.
 - Add a book to `readingList` under `camera`, `cube`, `knight` or `plant` with `title`, `href`, `desc`, `emblem` and `cloth`. It replaces just that object. Leave the list empty to keep all four.
 
 `src/content/shelves.js` sets each binding’s size, position and lean. `Library.astro` and `library.css` position the links over a 480-pixel room. At 800 CSS pixels and below the room is redrawn 240 pixels wide, with the chalkboard directly below the shelves and the open book below it.

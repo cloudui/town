@@ -1,6 +1,6 @@
 // A velvet chair, a reading stand and the old card catalog.
 import { R } from "../pixel.js";
-import { line, oval } from "../harbor/pixels.js";
+import { line, oval, spriteGrid } from "../harbor/pixels.js";
 import { cream, drawer, edge, gold, plant, trim, wood } from "../office/furniture.js";
 import { pocketBook } from "./bindings.js";
 import { officeCat } from "../office/cat.js";
@@ -54,32 +54,56 @@ function chair(c, x, y, a) {
     cushion(u - 1, -37, 20, 12, 3);
     R(c, u + 5, -34, 8, 1, v[5]);
   }
-  // A checked throw folds over the left arm and hangs past the cushion.
-  for (let j = 0; j < 19; j++) {
-    const fold = Math.round(Math.cos(j * 0.8));
-    const start = -42 + fold + Math.floor(Math.abs(j - 11) / 2);
-    const end = -5 + fold - Math.floor(j / 6);
-    for (let z = start; z < end; z++) {
-      const stripe = j % 7 < 2 || (z - fold + 72) % 9 < 2;
-      R(c, 1 + j, z, 1, 1, a.throw[(stripe ? 3 : 1) + fold]);
-    }
-    R(c, 1 + j, end - 4, 1, 2, a.throw[3]);
-    if (j % 3 === 0) R(c, 1 + j, end, 1, 3, a.throw[4]);
-  }
+  // The throw rolls over the arm and slips down the outside of the chair.
+  spriteGrid(c, -4, -39, [
+    "..........kkkkkkkk....",
+    ".......kkkmmhhhhhhkk..",
+    ".....kkmmhhhlllllhmmk.",
+    "....kmmhhhhmmmmhhhlhk.",
+    "...krmhhmmmmrmmmmhhhk.",
+    "...krmmmmmrrrrmmmmmhk.",
+    "..krmmmmrrrmmmhmmmmrk.",
+    "..krmmmrrbmmhhhmmrmrk.",
+    "..krmmrrbrmmhhmmrrmrk.",
+    "..krmrrbrmmhhmmrrmmrk.",
+    "..krrbrrmmhhmmmrrmmrk.",
+    "..krbrrmmhhmmmrbrmmrk.",
+    "..kbrmmmhhmmmrrbrmmrk.",
+    ".krrmmhhhmmmmrbrrmmrk.",
+    ".krmmhhhmmmmrrbrmmhrk.",
+    ".krmmhhmmmmmrrbrmmhrk.",
+    ".krmhhmmmmmrrbrrmgmrk.",
+    ".krmhhmmmmmrrbrrgwgrk.",
+    ".krmhhmmmmmgrbrmmgmrk.",
+    ".krmhmmmmmgwgrrmmhmrk.",
+    ".krmhmmmmmrgbrrmmmttk.",
+    ".krmmgmmmmrrbrggggggk.",
+    ".krmgwgmmmrtttwwwwmrk.",
+    ".krmmgmmmrtgggmmmmrbk.",
+    ".krmmmmmttgrrmrrrrkks.",
+    ".krmmmgtggrbbrkkkkgss.",
+    "krggggwgmrbkkksgssw...",
+    "kgwwwwmmrbksgssw..g...",
+    "krmmmmrrkkssw.........",
+    "kbrrrrkkgss.g.........",
+    ".kkkkk..w.............",
+    "..g..g..g.............",
+    "..w..w................",
+    "..g...................",
+  ], {
+    k: edge, s: a.shadow, b: a.cloth.wine[0], r: a.wine, m: a.binding,
+    h: a.cloth.wine[2], l: a.cloth.wine[3], t: a.pages[1], g: a.pages[3], w: a.pages[5],
+  });
   c.restore();
 }
 
 function table(c, x, y, a) {
-  oval(c, x + 21, y, 26, 3, a.shadow);
-  for (const dx of [5, 33]) wood(c, x + dx, y - 25, 6, 25);
-  trim(c, x + 3, y - 26, 39, 11);
-  R(c, x + 19, y - 22, 7, 2, gold);
-  wood(c, x, y - 31, 45, 7);
-  // Two pencils in a little brass cup.
-  line(c, x + 9, y - 48, x + 12, y - 34, a.throw[2], 2);
-  line(c, x + 18, y - 50, x + 14, y - 36, gold, 2);
-  trim(c, x + 8, y - 40, 11, 9, a.brass[1], a.brass[3]);
-  const mug = x + 29;
+  oval(c, x + 24, y, 28, 3, a.shadow);
+  for (const dx of [5, 37]) wood(c, x + dx, y - 25, 6, 25);
+  trim(c, x + 3, y - 26, 43, 11);
+  R(c, x + 21, y - 22, 7, 2, gold);
+  wood(c, x, y - 31, 49, 7);
+  const mug = x + 33;
   trim(c, mug + 8, y - 40, 6, 7, cream);
   R(c, mug + 8, y - 38, 4, 3, a.recess);
   R(c, mug, y - 41, 10, 10, edge);
@@ -207,7 +231,7 @@ export function reader(c, { seat, floor, side, p, edition }, t) {
   officeCat(c, x, y, p, t);
   pocketBook(c, x + 9, y, edition, p);
   for (let i = 0; i < 11; i++) {
-    const u = side + 33 + Math.round(1.6 * Math.sin(i * 0.55 + t / 800));
+    const u = side + 37 + Math.round(1.6 * Math.sin(i * 0.55 + t / 800));
     R(c, u, floor - 43 - i, 2, 1, a.gleam);
   }
 }

@@ -5,8 +5,10 @@ export function shelve(posts, writing) {
   const editions = posts.map(post => {
     const slug = post.href.split("/p/")[1].split("/")[0];
     return {
-      ...post, slug, shelf: "ideas", cloth: "blue", emblem: "letter", desc: post.date,
+      ...post, slug, shelf: "ideas", cloth: "blue", emblem: "letter",
       ...writing.books[slug],
+      // The archive prints "Jun 29, 2020". Keep its local month and year.
+      month: post.date.replace(/ \d{1,2},/, ""),
     };
   });
   const [latest, ...others] = editions;

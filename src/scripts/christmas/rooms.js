@@ -1,4 +1,4 @@
-// Indoor trees, gifts, knit stockings and a mug of cocoa. All coordinates are room pixels.
+// Indoor trees, gifts, mistletoe, knit stockings and a mug of cocoa. All coordinates are room pixels.
 import { R } from "../pixel.js";
 import { light, ink, cream, oval, spriteGrid } from "../harbor/pixels.js";
 import { fan, graphics } from "../office/computer.js";
@@ -16,6 +16,37 @@ function bow(c, p, x, y) {
     "...bbrhrbb...",
     "...brb.brb...",
   ], { b, r, h, l });
+}
+
+// Opposite pairs of leaves and white berries tied to the beam.
+export function mistletoe(c, p, x, y) {
+  const { fir, snow } = p.winter;
+  R(c, x, y, 1, 9, p.reading.brass[2]);
+  spriteGrid(c, x - 10, y + 6, [
+    "..........k..........",
+    ".........kgk.........",
+    "........kgkgk........",
+    "......kkgkkkgkk......",
+    "....kkgkgkgkgkgkk....",
+    "...khhgkgkgkgkhhgk...",
+    "..khhgkkgkgkgkkghhk..",
+    ".khggkkhgkgkghkkgghk.",
+    ".kggkkhhgkgkghhkkggk.",
+    ".kkk.khgkgkgkghk.kkk.",
+    "....khggkgkgkgghk....",
+    "....kggkhgkghkggk....",
+    "....kkkhhgkghhkkk....",
+    "......khgk.kghk......",
+    ".....khggk.kgghk.....",
+    ".....kggk...kggk.....",
+    ".....kkk.....kkk.....",
+  ], { k: fir[0], g: fir[3], h: fir[5] });
+  for (const [dx, dy] of [[-2, 12], [2, 13], [-1, 16]]) {
+    oval(c, x + dx, y + dy + 1, 2, 2, fir[0]);
+    oval(c, x + dx, y + dy, 1, 1, snow[3]);
+    R(c, x + dx - 1, y + dy - 1, 2, 2, cream);
+  }
+  bow(c, p, x, y + 6);
 }
 
 function wrapped(c, p, x, y, w, h, color) {

@@ -6,6 +6,10 @@ import "../styles/library.css";
 
 const { writing } = Astro.props;
 const { latest, rows, quotes } = shelve(posts, writing);
+const { notebook } = writing;
+// Keep the previews in the same order as the links in the room.
+const previews = [...rows.flatMap(row => row.books), latest, notebook];
+const label = b => [b.title, b.month, b.desc].filter(Boolean).join(". ");
 const ext = { target: "_blank", rel: "noopener" };
 ---
 <section class="library" data-picker data-exit={writing.back} aria-labelledby="panel-title">
@@ -27,7 +31,7 @@ const ext = { target: "_blank", rel: "noopener" };
             const [x, y, w, h, lean = 0] = layout[i];
             return (
               <li data-replaces={b.object} style={`--x:${x};--y:${y};--w:${w};--h:${h}`}>
-                <a href={b.href} {...ext} data-pick aria-label={`${b.title}. ${b.desc}`}>
+                <a href={b.href} {...ext} data-pick aria-label={label(b)}>
                   <canvas width={w} height={h} aria-hidden="true" data-cloth={b.cloth}
                     data-lean={lean} data-emblem={b.emblem} data-cover={id === "start" ? "" : undefined}></canvas>
                   {id === "start" && <span aria-hidden="true">{b.title}</span>}
@@ -38,7 +42,7 @@ const ext = { target: "_blank", rel: "noopener" };
         </ul>
       </section>
     ))}
-    <a class="lectern" href={latest.href} {...ext}>
+    <a class="lectern" href={latest.href} {...ext} data-pick>
       <div class="title-page">
         <span>{writing.latest}</span>
         <canvas class="frontispiece" width="15" height="15" data-emblem={latest.emblem} data-cloth={latest.cloth} aria-hidden="true"></canvas>
@@ -50,23 +54,28 @@ const ext = { target: "_blank", rel: "noopener" };
         <span>{writing.read}</span>
       </div>
     </a>
+    <a class="notebook" href={notebook.href} {...ext} data-pick aria-label={label(notebook)}>
+      <canvas width="35" height="38" aria-hidden="true"></canvas>
+      <span>{notebook.cover}<small>{notebook.years}</small></span>
+    </a>
     <span class="countdown" hidden></span>
     <a class="catalog" href={writing.archive.href} {...ext}>{writing.archive.label}</a>
   </div>
   <div class="blurbs">
     <div class="blurb on" data-quote>
       {quotes.map(({ text, source }, i) => (
-        <a href={source.href} {...ext} hidden={i !== 0}>
+        <a href={source.href} {...ext} class:list={{ current: i === 0 }}>
           <q>{text}</q>
           <small>{source.title} ↗</small>
         </a>
       ))}
     </div>
-    {rows.flatMap(row => row.books).map(b => (
+    {previews.map(b => (
       <div class="blurb" data-blurb>
         <a href={b.href} {...ext}>
           <strong>{b.title} ↗</strong>
-          <span>{b.desc}</span>
+          {b.month && <time>{b.month}</time>}
+          {b.desc && <span>{b.desc}</span>}
         </a>
       </div>
     ))}

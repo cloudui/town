@@ -155,6 +155,13 @@ export const panels = {
     latest: "Latest post",
     read: "Read post ↗",
     archive: { label: "All posts ↗", href: `${links.blog.href}/archives/` },
+    notebook: {
+      href: "https://old.echen.io/shorts",
+      title: "My short pieces",
+      cover: "Shorts",
+      years: "2023–24",
+      desc: "I wrote these 42 short pieces from January 2023 to December 2024.",
+    },
     labels: { start: "Start here", recent: "Recent", life: "Life & love", ideas: "Ideas & arguments", math: "Math & machines" },
     startHere: "beyond-the-honeymoon",
     // A real book here replaces its namesake object on the low shelf.
@@ -181,9 +188,10 @@ export const panels = {
       "deploying-this-website-deprecated": binding("math", "rocket", "blue", "How I got my old Django blog online."),
     },
     quotes: [
-      { text: "In maturity you can light a candle to find new adventure.", source: "beyond-the-honeymoon" },
+      { text: "I’ll browse the internet looking for new books to read instead of reading the books I have on my table.", source: "lessons-learned-in-a-semester-gone-by" },
+      { text: "I was content thinking I had reached the top, only to see another peak emerge from the fog.", source: "beyond-the-honeymoon" },
       { text: "I owe my intellectual awakening to something I once despised.", source: "breaking-the-bubble" },
-      { text: "Believe it or not, you're spinning too.", source: "the-helicopter-conundrum" },
+      { text: "I was looking to learn something new and somehow finished before I really got started.", source: "flashattention-2-in-cute-from-scratch" },
     ],
   },
   photos: {
