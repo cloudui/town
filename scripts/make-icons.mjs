@@ -1,4 +1,4 @@
-// Generates the favicon set from 16x16 pixel grids (the town cat, and the cat in a Santa hat).
+// Generates the favicon set from 16x16 pixel grids (the pier cat, and her face in a Santa hat).
 //   node scripts/make-icons.mjs
 // Writes public/favicon.svg, public/favicon-32.png, public/apple-touch-icon.png,
 // and the December pair public/favicon-christmas.svg and public/favicon-christmas-32.png.
@@ -7,46 +7,58 @@
 import fs from "node:fs";
 import zlib from "node:zlib";
 
+// The colors and pixels match the cat on the pier (sittingCat and santaHat in src/scripts).
 const PALETTE = {
-  X: "#3a2b26", // outline
-  O: "#e8964f", // fur
-  S: "#c9763a", // shade
-  L: "#f6c48f", // muzzle
-  E: "#2b1d14", // eyes
-  N: "#e07a78", // nose / inner ear
-  R: "#d63847", // hat
-  D: "#a3294a", // hat shade
+  X: "#483048", // outline
+  W: "#fff4d7", // fur
+  O: "#ffae51", // ginger patches
+  E: "#211d36", // eyes and hat outline
+  N: "#d37463", // nose
+  C: "#b83641", // collar
+  T: "#ffda5b", // tag
+  A: "#702541", // hat edge
+  R: "#e94340", // hat
+  H: "#ff815d", // hat highlight
+  D: "#b62943", // hat shade
   F: "#fff6cf", // fur trim
-  B: "#a1bbd8", // fur trim shade
+  B: "#c4dded", // fur trim shade
 };
 const CAT = [
-  "................",
-  ".XX..........XX.",
-  ".XOX........XOX.",
-  ".XNOX......XONX.",
-  ".XOOOXXXXXXOOOX.",
-  "XOOOOOOOOOOOOOOX",
-  "XOOOOOOOOOOOOOOX",
-  "XOOEEOOOOOOEEOOX",
-  "XOOEEOOOOOOEEOOX",
-  "XOOOOOOLLOOOOOOX",
-  "XSOOOOLNNLOOOOSX",
-  "XSOOOLLLLLLOOOSX",
-  ".XSOOLLLLLLOOSX.",
-  "..XSSOOOOOOSSX..",
-  "...XXXXXXXXXX...",
-  "................",
+  "..XX.......XX...",
+  "..XWX.....XWX...",
+  "..XOWXXXXWWOX...",
+  "..XWWWWWWWOOX...",
+  ".XOOOWWWWWWOOX..",
+  ".XOWEWOWWEWWWX..",
+  ".XWWEWOWWEWWWX..",
+  ".XWWWWWNWWWWWX..",
+  "..XOWWWWWWOWX...",
+  "...XCCCCCCCX....",
+  "...XOWWTWWWOXX..",
+  "..XOOWWWWWWOOX..",
+  "..XOOOWWWWWOOX..",
+  "..XOOOWWWWWOOX..",
+  "...XOWWXOWWXX...",
+  "....XXXXXXX.....",
 ];
-// The hat covers the ears and forehead. The face below it is unchanged.
+// In December the icon moves in on her face so the hat fits.
 const SANTA = [
-  ".....XXXXX.XXX..",
-  "...XXRRRRRXFFFX.",
-  "..XRRRRRRRDXFBX.",
-  ".XRRRRRRRRRDXXX.",
-  "XFFFFFFFFFFFFFFX",
-  "XBFFFFFFFFFFFFBX",
-  "XOOOOOOOOOOOOOOX",
-  ...CAT.slice(7),
+  "........AAAA....",
+  "......AARHRRA...",
+  ".....ARHRRDDDA..",
+  "....ARHRRDDADDA.",
+  "...ARHRRDDDAAFA.",
+  "...ARRRDDDDAFFFA",
+  "..EFFFFFFFFFEBE.",
+  "..EFFFFFFFFFE...",
+  "..XEBBBBBBBEX...",
+  "..XWWWWWWWOOX...",
+  ".XOOOWWWWWWOOX..",
+  ".XOWEWOWWEWWWX..",
+  ".XWWEWOWWEWWWX..",
+  ".XWWWWWNWWWWWX..",
+  "..XOWWWWWWOWX...",
+  "...XCCCCCCCX....",
 ];
 for (const row of [...CAT, ...SANTA]) if (row.length !== 16) throw new Error(`row is ${row.length} wide: ${row}`);
 
