@@ -3,6 +3,8 @@ import { R, rng } from "../pixel.js";
 import { oval, line, poly, light, pick } from "../harbor/pixels.js";
 import { trim, wood, drawer, stack, wash, llama, edge, gold, cream } from "./furniture.js";
 import { computer, animateComputer, pc } from "./computer.js";
+import { christmas } from "../season.js";
+import { cocoa, cookies, indoorTree, stockings } from "../christmas/rooms.js";
 
 function rug(c) {
   R(c, 126, 97, 220, 27, edge);
@@ -154,8 +156,7 @@ function screen(c, night) {
   light(c, 230, 36, 25, 23, "#ffbc51", night ? 0.07 : 0.04);
 }
 
-function accessories(c) {
-  stack(c, 143, 75, 2);
+function mug(c) {
   trim(c, 146, 55, 16, 11, "#96aa98", cream);
   trim(c, 140, 52, 18, 15, "#fff0b8", cream, "#e3a163");
   R(c, 142, 53, 14, 2, "#7d3b34");
@@ -164,6 +165,12 @@ function accessories(c) {
   R(c, 148, 61, 4, 1, edge);
   R(c, 144, 61, 2, 1, "#e19179");
   R(c, 154, 61, 2, 1, "#e19179");
+}
+
+function accessories(c, p) {
+  stack(c, 143, 75, 2);
+  if (christmas) cookies(c, p);
+  else mug(c);
   trim(c, 177, 70, 90, 7, "#5a5872", "#91839b");
   trim(c, 184, 69, 54, 7, "#a5aaba", "#dddddb");
   for (let i = 0; i < 13; i++) {
@@ -246,7 +253,8 @@ function popcorn(c, night) {
   c.restore();
 }
 
-export function desk(c, night, compact) {
+export function desk(c, p, compact) {
+  const night = !p.day;
   if (night) {
     light(c, 194, 48, 83, 61, "#65ffff", 0.15);
   } else {
@@ -261,10 +269,14 @@ export function desk(c, night, compact) {
   lamp(c, night);
   screen(c, night);
   computer(c, night, compact);
-  popcorn(c, night);
+  if (christmas) {
+    cocoa(c, p);
+    indoorTree(c, p, compact ? 120 : 410, 114, compact ? 44 : 67, true);
+    if (compact) stockings(c, p, 267, 78);
+  } else popcorn(c, night);
   // The bookshelves are out of frame on phones.
   if (compact) llama(c, pc.x + 23, pc.y, night);
-  accessories(c);
+  accessories(c, p);
   chair(c);
   if (night) {
     light(c, 144, 76, 61, 58, "#ff9b32", 0.11);
@@ -278,7 +290,7 @@ export function animateDesk(c, t) {
   for (let j = 0; j < 6; j++) {
     const k = (t / 2550 + j / 6) % 1;
     c.globalAlpha = 0.58 * (1 - k);
-    R(c, 149 + Math.round(2 * Math.sin(9 * k + t / 480)), 50 - ~~(k * 14), 2, 2, cream);
+    R(c, (christmas ? 271 : 149) + Math.round(2 * Math.sin(9 * k + t / 480)), (christmas ? 54 : 50) - ~~(k * 14), 2, 2, cream);
   }
   c.globalAlpha = 1;
 }

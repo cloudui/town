@@ -1,6 +1,8 @@
 // Small landmarks and the two friends on the pier.
 import { sittingCat } from "./cat.js";
 import { R } from "../pixel.js";
+import { christmas } from "../season.js";
+import { santaHat, scarf } from "../christmas/finery.js";
 import { block, cream, honey, ink, line, oval, poly, spriteGrid, wall } from "./pixels.js";
 
 export function booth(c, p) {
@@ -24,6 +26,7 @@ export function booth(c, p) {
   });
   block(c, 146, 187, 24, 18, 4, "#fb8062", "#ad455e", "#e46765");
   block(c, 146, 184, 24, 18, 2, "#ffaf71", "#c55c65", "#ff9275");
+  if (christmas) block(c, 146, 182, 24, 18, 2, ...p.winter.snow.slice(1, 4));
   wall(c, 132, 215, 13, 32, 1, (f) => {
     R(f, 0, 0, 2, 32, "#893956");
     R(f, 3, 6, 8, 14, "#a54a59");
@@ -56,7 +59,7 @@ export function booth(c, p) {
   );
 }
 
-export function mail(c) {
+export function mail(c, p) {
   block(c, 202, 210, 10, 10, 3, ink, ink, "#7e5260");
   block(c, 202, 207, 4, 4, 10, "#d14c4f", "#842d49", "#ed7660");
   block(c, 202, 199, 14, 10, 14, "#df4849", "#93304b", "#ff8a6a");
@@ -74,6 +77,12 @@ export function mail(c) {
   line(c, 196, 188, 196, 194, "#4e2940", 3);
   R(c, 194, 186, 5, 4, honey);
   line(c, 188, 176, 202, 183, "#ffb479");
+  if (christmas) {
+    block(c, 202, 182, 15, 11, 2, ...p.winter.snow.slice(1, 4));
+    spriteGrid(c, 192, 178, ["gg....g", ".gl.glg", ".ggRgg.", "...rR.."], {
+      g: p.winter.fir[2], l: p.winter.fir[4], R: p.winter.red[2], r: p.winter.red[1],
+    });
+  }
 }
 
 function wheel(c, x, y) {
@@ -143,6 +152,10 @@ export function cart(c, p) {
     R(c, x + a, y + h + 4, 1, 2, cream);
   }
   oval(c, x, y, 2, 2, honey);
+  if (christmas) {
+    oval(c, x, y + 2, 10, 2, p.winter.snow[2]);
+    oval(c, x, y + 1, 8, 2, p.winter.snow[4]);
+  }
   R(c, x - 1, y - 2, 2, 1, cream);
 }
 
@@ -194,6 +207,7 @@ export function visitor(c, p) {
     ],
     { k: ink, h: "#54425b", d: "#362d45", b: "#412438", f: "#f4bc85", r: "#e6755c", y: "#ffbf31", o: "#c1612d", w: cream, s: honey },
   );
+  if (christmas) scarf(c, p);
   if (p.day) {
     // A little camera slung around the visitor’s neck.
     line(c, 338, 244, 342, 250, ink);
@@ -209,4 +223,5 @@ export function visitor(c, p) {
 
 export function cat(c, p) {
   sittingCat(c, 364, 234, p.day);
+  if (christmas) santaHat(c, p, 364, 234, true);
 }

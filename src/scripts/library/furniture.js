@@ -3,6 +3,8 @@ import { R } from "../pixel.js";
 import { line, oval } from "../harbor/pixels.js";
 import { cream, drawer, edge, gold, plant, stack, trim, wood } from "../office/furniture.js";
 import { officeCat } from "../office/cat.js";
+import { christmas } from "../season.js";
+import { stockings } from "../christmas/rooms.js";
 
 function rug(c, w, h, a) {
   const x = w / 2, y = h - 38, r = x - 33;
@@ -156,7 +158,7 @@ export function furniture(c, { w, h, compact, p, seat, side, floor }) {
   const cabinet = w - (compact ? 90 : 121);
   catalog(c, cabinet, h - 19, a);
   stack(c, cabinet + 5, h - 60, 2);
-  plant(c, cabinet + 53, h - 60);
+  if (!christmas) plant(c, cabinet + 53, h - 60);
 }
 
 export function lectern(c, { w, h, compact, p, page, pageTop: y }) {
@@ -172,6 +174,7 @@ export function lectern(c, { w, h, compact, p, page, pageTop: y }) {
   }
   wood(c, x - r + 3, bottom + 8, 2 * r - 6, compact ? 10 : 15);
   wood(c, x - r - 7, bottom + 4, 2 * r + 14, 9);
+  if (christmas && compact) stockings(c, p, 46, bottom + 10);
   trim(c, x - r - 3, y + 4, 2 * r + 6, page + 2, a.wine, a.throw[2], a.dark);
   // Follow the bow of each page down to the gutter. The overlaid HTML
   // determines the height, so even a longer opening still fits on the stand.
@@ -199,7 +202,7 @@ export function lectern(c, { w, h, compact, p, page, pageTop: y }) {
 
 export function reader(c, { seat, floor, side, p }, t) {
   const x = seat + 28, y = floor - 26, a = p.reading;
-  officeCat(c, x, y, p.tuxedo, t);
+  officeCat(c, x, y, p, t);
   // A tiny open book just below the collar, with paws over the edges.
   for (const d of [-1, 1]) {
     line(c, x + 9, y - 7, x + 9 + d * 10, y - 9, edge, 10);

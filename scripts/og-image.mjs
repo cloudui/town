@@ -1,4 +1,4 @@
-// Screenshots the built town (day mode) into public/og.png for link previews.
+// Screenshot the base and Christmas harbors in daylight for link previews.
 //   npm run build && npm run og && npm run build
 // Re-run whenever the art changes. Uses your local Chrome (no extra packages);
 // set CHROME=/path/to/chrome to override. Needs Node 22+ for the built-in WebSocket.
@@ -9,7 +9,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 
-const W = 1200, H = 630, OUT = "public/og.png";
+const W = 1200, H = 630;
 
 const chrome =
   process.env.CHROME ||
@@ -68,7 +68,7 @@ try {
       ws.send(JSON.stringify({ id: n, method, params }));
     });
 
-  // 4. Exact viewport, day mode, no particles mid-air, then shoot.
+  // 4. Exact viewport, day mode, still frame. Pin both seasons regardless of today's date.
   await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 1, mobile: false });
   await send("Emulation.setEmulatedMedia", {
     features: [
@@ -77,13 +77,15 @@ try {
     ],
   });
   await send("Page.enable");
-  const loaded = new Promise((r) => listeners.push((m) => m.method === "Page.loadEventFired" && r()));
-  await send("Page.navigate", { url: pageUrl });
-  await loaded;
-  await sleep(1000); // fonts + first frames
-  const { data } = await send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: W, height: H, scale: 1 } });
-  fs.writeFileSync(OUT, Buffer.from(data, "base64"));
-  console.log(`Wrote ${OUT}`);
+  for (const [season, file] of [["base", "public/og.png"], ["christmas", "public/og-christmas.png"]]) {
+    const loaded = new Promise((r) => listeners.push((m) => m.method === "Page.loadEventFired" && r()));
+    await send("Page.navigate", { url: pageUrl + "?season=" + season });
+    await loaded;
+    await sleep(1000); // fonts + first frames
+    const { data } = await send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: W, height: H, scale: 1 } });
+    fs.writeFileSync(file, Buffer.from(data, "base64"));
+    console.log(`Wrote ${file}`);
+  }
   ws.close();
 } finally {
   const exited = new Promise((r) => (proc.exitCode !== null ? r() : proc.once("exit", r)));

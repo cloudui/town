@@ -2,6 +2,9 @@
 // project them onto each wall. Roof shingles, chimneys and awnings sit in world space.
 import { logos } from "../../content/logos.js";
 import { R, rng, txt } from "../pixel.js";
+import { christmas } from "../season.js";
+import { snowRoof, dormerSnow } from "../christmas/snow.js";
+import { wreath } from "../christmas/finery.js";
 import { block, cream, honey, ink, light, line, oval, pick, poly, spriteGrid, wall } from "./pixels.js";
 
 const timber = "#482b42";
@@ -59,6 +62,7 @@ function chimney(c, p, x, y, h) {
     line(c, x - 7, y - j - 3, x, y - j, darkJoint);
   }
   block(c, x, y - h + 1, 10, 10, 4, cap, capSide, capTop);
+  if (christmas) block(c, x, y - h - 3, 10, 10, 2, ...p.winter.snow.slice(1, 4));
   block(c, x, y - h - 5, 6, 6, 1, ink, ink, ink);
 }
 
@@ -114,6 +118,7 @@ function dormer(c, p, x, y, color, lit) {
   line(c, x - 1, y - 14, x + 6, y - 24, color[5], 2);
   line(c, x + 6, y - 24, x + 14, y - 21, color[5], 2);
   line(c, x, y, x + 13, y - 6, color[4], 2);
+  if (christmas) dormerSnow(c, p, x, y);
 }
 
 function pane(f, p, x, y, w, h, lit, books = false) {
@@ -313,6 +318,7 @@ function house(c, p, x, y, w, d, h, rise, tone, colors, facade, gable) {
   line(c, x - d, y - h - d / 2, x, y - h, deep, 3);
   R(c, x - d / 2 - 1, y - h - rise - d / 4, 3, rise, deep);
   roof(c, x, y - h - 1, w + 8, d + 8, rise, colors);
+  if (christmas) snowRoof(c, p, x, y - h - 1, w + 8, d + 8, rise);
 }
 
 function flowerBox(c, x, y) {
@@ -356,13 +362,14 @@ export function library(c, p) {
   dormer(c, p, 211, 85, p.clay, true);
   dormer(c, p, 237, 72, p.clay, false);
   clock(c, 146, 91);
-  if (p.day) {
+  if (p.day && !christmas) {
     for (const a of [7, 24, 48, 65]) flowerBox(c, 174 + a, 139 - Math.floor(a / 2));
   }
   for (const i of [3, 52]) awning(c, 174 + i, 148 - (i >> 1), 26, p.canvas);
   block(c, 208, 161, 18, 6, 3, "#604253", "#54374e", "#cc8974");
   block(c, 212, 163, 18, 4, 2, "#755067", "#57354a", "#eaad84");
   shingle(c, 173, 117, "book", "#ffe4a0");
+  if (christmas) wreath(c, p, 215, 142);
 }
 
 export function shop(c, p) {
@@ -405,6 +412,7 @@ export function shop(c, p) {
   oval(c, 276, 58, 6, 7, ink);
   oval(c, 276, 58, 5, 6, "#528698");
   for (let j = -3; j <= 3; j += 3) R(c, 272, 58 + j, 9, 1, "#28334c");
+  if (christmas) wreath(c, p, 349, 93);
 }
 
 export function mall(c, p) {

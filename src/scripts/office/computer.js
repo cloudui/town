@@ -12,7 +12,7 @@ function shell(c, x, y, w, h, color) {
   R(c, x, y + 3, w, h - 6, color);
 }
 
-function fan(c, x, y, phase) {
+export function fan(c, x, y, phase) {
   oval(c, x, y, 6, 6, black);
   oval(c, x, y, 5, 5, "#383952");
   const point = (a, r) => [x + Math.round(Math.cos(a) * r), y + Math.round(Math.sin(a) * r)];
@@ -25,7 +25,7 @@ function fan(c, x, y, phase) {
   R(c, x, y - 1, 1, 1, "#dfd5c9");
 }
 
-function graphics(c, night) {
+export function graphics(c, night) {
   // Brushed metal rails cross between the twin fans.
   const silver = night ? "#b6b3c6" : "#e0dad4";
   shell(c, 3, 7, 42, 19, "#405461");

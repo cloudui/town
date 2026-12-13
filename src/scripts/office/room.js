@@ -1,5 +1,8 @@
 // Elevation of the shop with its front removed. The window faces the lighthouse.
 import { R, rng } from "../pixel.js";
+import { christmas } from "../season.js";
+import { indoorGarland, stockings } from "../christmas/rooms.js";
+import { bulb } from "../christmas/lights.js";
 import { line, oval, poly, light, pick, ink } from "../harbor/pixels.js";
 import { trim, wood, wash, plant, books, stack, vine, drawer, llama, edge, gold, cream } from "./furniture.js";
 
@@ -64,7 +67,8 @@ export function structure(c, w, h, p, roof = p.jade) {
   }
 }
 
-function fixtures(c, w, night, title, prints) {
+function fixtures(c, w, p, title, prints) {
+  const night = !p.day;
   const [cx, top, tw, th] = title;
   const compact = w === 300,
     signW = tw + (compact ? 14 : 24);
@@ -84,6 +88,10 @@ function fixtures(c, w, night, title, prints) {
     R(c, x, y, 1, 1, "#3a293a");
     if (x % 23 !== 8 || Math.abs(x - cx) < signW / 2) continue;
     R(c, x - 1, y, 3, 3, edge);
+    if (christmas) {
+      bulb(c, p, x, y + 4, Math.floor(x / 23) % 6);
+      continue;
+    }
     oval(c, x, y + 4, 2, 2, "#bc6b50");
     oval(c, x, y + 4, 1, 2, night ? "#ffde79" : "#a8cbc6");
     R(c, x, y + 3, 1, 2, night ? cream : "#e6e9cf");
@@ -196,6 +204,15 @@ function seaWindow(c, base, night) {
 }
 
 export function windowWeather(c, base, night, t) {
+  if (christmas) {
+    for (let i = 0; i < 34; i++) {
+      const y = 50 + Math.floor((i * 41 + t / (48 + i)) % (base - 35));
+      const x = 29 + Math.round((i * 13) % 34 + 2 * Math.cos(t / 1300 + i));
+      if (Math.abs(x - 46) < 3 || Math.abs(y - 82) < 4 || Math.abs(y - base + 2) < 4 || (x > 53 && y > base - 12)) continue;
+      R(c, x, y, i % 4 ? 1 : 2, 1, cream);
+    }
+    return;
+  }
   if (!night) {
     for (let i = 0; i < 22; i++) {
       const x = 45 + Math.round(74 * Math.sin(i * 81) ** 2 + 5 * Math.cos(t / 1800 + i));
@@ -267,7 +284,7 @@ function bookcase(c, base, night) {
   plant(c, 421, top - 3);
   vine(c, 411, top - 6, 32);
   vine(c, 415, top - 9, 17);
-  plant(c, 409, bottom + 6, 2);
+  if (!christmas) plant(c, 409, bottom + 6, 2);
 }
 
 function nook(c, base) {
@@ -303,11 +320,15 @@ export function room(c, scene, title, prints) {
   if (!compact) {
     seaWindow(c, base, night);
     bookcase(c, base, night);
+    if (christmas) {
+      indoorGarland(c, scene.palette, 405, 66, 56);
+      stockings(c, scene.palette, 417, 129);
+    }
     nook(c, base);
     if (scene.cat.custom) c.drawImage(scene.cat.canvas, 42, base + 59 - scene.cat.h);
   }
   for (const [x, y] of prints) light(c, x, y + 40, 76, 102, "#ffa44f", night ? 0.095 : 0.045);
-  fixtures(c, w, night, title, prints);
+  fixtures(c, w, scene.palette, title, prints);
 }
 
 // Leave the eave and foundation transparent. Only the interior catches the

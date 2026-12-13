@@ -61,7 +61,8 @@ export function sprite(id, mode) {
     canvas = mk(img.naturalWidth, img.naturalHeight);
     canvas.getContext("2d").drawImage(img, 0, 0);
   } else {
-    canvas = mk(obj.w, obj.h);
+    // A seasonal hat can extend above the usual bounds without changing the PNG template.
+    canvas = mk(obj.w, obj.h + obj.headroom);
     obj.draw(canvas.getContext("2d"), P[mode]);
   }
   const w = canvas.width, h = canvas.height;

@@ -5,6 +5,10 @@ import { morning } from "./morning.js";
 import { sprite } from "../art.js";
 import { state, reduceMQ } from "../state.js";
 import { cream, light, line, pick } from "./pixels.js";
+import { christmas } from "../season.js";
+import { seedSnow, snowfall } from "../christmas/snow.js";
+import { animateLights } from "../christmas/lights.js";
+import { P } from "../palette.js";
 
 // Separable box blur with a running sum. Keeps the light identical in browsers
 // without CanvasRenderingContext2D.filter. Never blur the underlying artwork.
@@ -101,6 +105,7 @@ export function atmosphere() {
       y = ((r() * H) | 0) - oy;
     if (openWater(x, y)) glints.push({ x, y, phase: r() * 6.28, speed: 0.001 + r() * 0.002, peak: r() ** 1.8 });
   }
+  if (christmas) return seedSnow(W, H);
   if (day) return;
   for (let i = 0; i < (W * H) / 740; i++) {
     const x = ((r() * (W + 80)) | 0) - ox,
@@ -134,11 +139,18 @@ export function animateHarbor(c, time) {
     }
     c.globalAlpha = 1;
   }
-  if (state.mode === "day") {
-    morning(c, t, glints);
-    c.restore();
-    return;
+  if (state.mode === "day") morning(c, t, glints);
+  else nightWater(c, t, still);
+  if (christmas) {
+    animateLights(c, time, still);
+    c.translate(-state.ox, -state.oy);
+    snowfall(c, state.W, state.H, P[state.mode], t);
   }
+  c.restore();
+}
+
+function nightWater(c, t, still) {
+  c.save();
   c.globalCompositeOperation = "lighter";
   if (!still) light(c, 462, 42, 32, 31, "#ffc788", 0.1 + 0.09 * Math.cos(t / 1250));
   for (let i = 0; i < 35; i++) {

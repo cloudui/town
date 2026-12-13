@@ -2,7 +2,11 @@
 import { bloom, atmosphere } from "./weather.js";
 export { animateHarbor } from "./weather.js";
 import { bay } from "./bay.js";
-import { light } from "./pixels.js";
+import { light, oval } from "./pixels.js";
+import { christmas } from "../season.js";
+import { harborLights } from "../christmas/lights.js";
+import { snowman } from "../christmas/finery.js";
+import { pierFir } from "../christmas/tree.js";
 import { P } from "../palette.js";
 import { mk } from "../pixel.js";
 import { sprite } from "../art.js";
@@ -29,10 +33,16 @@ export function buildHarbor() {
   draw("booth");
   draw("cart");
   draw("mailbox");
+  if (christmas) snowman(c, p, 364, 133);
   pier(c, p);
+  if (christmas) {
+    oval(c, pierFir.x - (p.day ? 10 : 0), pierFir.y, 25, 9, p.reading.shadow);
+    draw("tree");
+  }
   visitor(c, p);
   draw("cat");
   rail(c, p);
+  if (christmas) harborLights(c, p, id => sprite(id, mode).custom);
   if (!p.day) {
     // Windows illuminate the cold plaster around them. Keep these casts
     // separate from the bright cores used to calculate bloom.

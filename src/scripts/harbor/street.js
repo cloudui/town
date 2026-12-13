@@ -2,6 +2,8 @@
 import { R, rng } from "../pixel.js";
 import { block, cream, honey, ink, light, line, oval, pick, poly } from "./pixels.js";
 import { backgroundHouse } from "./buildings.js";
+import { christmas } from "../season.js";
+import { frostedLeaves, snowLane, snowyPier } from "../christmas/snow.js";
 
 export function lamp(c, p, x, y, tall = true) {
   const [iron, shine, rim, tint, glass, cap, base] = p.lantern;
@@ -18,6 +20,10 @@ export function lamp(c, p, x, y, tall = true) {
   R(c, x - 4, y - h - 13, 9, 1, cap);
   R(c, x - 2, y - h - 15, 5, 2, "#64364b");
   R(c, x, y - h - 16, 1, 2, honey);
+  if (christmas) {
+    R(c, x - 5, y - h - 14, 10, 2, p.winter.snow[2]);
+    R(c, x - 3, y - h - 15, 7, 2, p.winter.snow[4]);
+  }
   R(c, x - 4, y - h, 9, 2, base);
   R(c, x - 2, y - h + 2, 5, 1, honey);
   if (p.day) {
@@ -29,7 +35,7 @@ export function lamp(c, p, x, y, tall = true) {
 
 // Small overlapping masses with broken edges, a dark underside and flecks of leaf color.
 export function crown(c, p, x, y, size, type, seed) {
-  const colors = p.leaves[type],
+  const colors = christmas ? p.winter.fir : p.leaves[type],
     r = rng(seed);
   oval(c, x, y, size, Math.floor(size * 0.75), colors[0]);
   for (let i = 0; i < 58; i++) {
@@ -47,6 +53,7 @@ export function crown(c, p, x, y, size, type, seed) {
       R(c, px, py, 1 + ((r() * 3) | 0), 1 + ((r() * 2) | 0), colors[tone + (r() < 0.52 ? 1 : 0)]);
     }
   }
+  if (christmas && size > 6) frostedLeaves(c, p, x, y, size, seed);
 }
 
 function tree(c, p, x, y, s, type) {
@@ -75,6 +82,7 @@ function tree(c, p, x, y, s, type) {
   line(c, x, y - 10, x + 10, b, "#763b46", 3);
   line(c, x - 1, y - 14, x - 12, b, "#532b42", 3);
   crown(c, p, x, b - 3, s, type, x * y);
+  if (christmas) return;
   for (let i = 0; i < s; i++) {
     const dx = Math.round((r() - 0.35) * s * 2),
       dy = Math.round((r() - 0.4) * s * 0.92);
@@ -144,6 +152,7 @@ function promenade(c, p, left, top) {
       y = (r() * 310) | 0;
     R(c, x, y, 1 + ((r() * 5) | 0), 1, r() < 0.62 ? "#fcbec927" : "#14255330");
   }
+  if (christmas) snowLane(c, p, start);
   if (p.day) {
     // Morning shadows fall left along the street. Draw them before the
     // objects so the shops and projecting awnings naturally mask their bases.
@@ -196,8 +205,8 @@ function promenade(c, p, left, top) {
       [265, 170, 32],
       [22, 86, 63],
     ]) {
-      light(c, x, y, w, 42, "#fa7353", 0.34, -0.5);
-      light(c, x, y - 6, w * 0.8, 26, "#ffc06c", 0.18, -0.5);
+      light(c, x, y, w, 42, "#fa7353", christmas ? 0.22 : 0.34, -0.5);
+      light(c, x, y - 6, w * 0.8, 26, "#ffc06c", christmas ? 0.11 : 0.18, -0.5);
       for (let i = -w / 2; i < w / 2; i += 25) {
         const ax = x + Math.floor(i),
           ay = y - Math.floor(i / 2);
@@ -227,7 +236,7 @@ function promenade(c, p, left, top) {
     oval(c, x, y, w - 4, 5, "#1b102f45");
   }
   // Damp leaves collect at the curb and catch the pools of lamplight.
-  for (let i = 0; i < 125; i++) {
+  for (let i = 0; !christmas && i < 125; i++) {
     const x = (r() * 397) | 0,
       y = 319 - (x >> 1) - Math.floor(r() ** 2 * 41);
     R(c, x, y, 2, 1, p.day ? "#cc8278" : "#473451");
@@ -256,6 +265,7 @@ function rope(c, p, x, y, u, v, steps) {
     R(c, x - 1, y - 9, 1, 10, lit);
     R(c, x - 2, y - 10, 5, 2, cap);
     R(c, x - 1, y - 10, 3, 1, rim);
+    if (christmas) R(c, x - 2, y - 11, 5, 2, p.winter.snow[3]);
   };
   for (let i = 0; i < steps; i++) {
     const a = x + ((u - x) * i) / steps,
@@ -348,6 +358,10 @@ export function garden(c, p) {
   block(c, 107, 242, 26, 10, 3, "#784354", "#462843", "#d68056");
   for (let i = 0; i < 2; i++) line(c, 98, 222 + i * 5, 123, 210 + i * 5, "#975158", 4);
   line(c, 98, 222, 123, 210, "#f09866");
+  if (christmas) {
+    line(c, 98, 221, 123, 209, p.winter.snow[3], 2);
+    line(c, 104, 233, 129, 221, p.winter.snow[2], 3);
+  }
   for (const [x, y] of lights.slice(0, 3)) lamp(c, p, x, y);
   for (let x = -100; x < 70; x += 11) crown(c, p, x, 276 - (x >> 1), 12, 2, x + 41);
   tree(c, p, 61, 287, 19, 0);
@@ -377,6 +391,7 @@ export function pier(c, p) {
   }
   line(c, 208, 222, 328, 282, p.pier[3], 2);
   line(c, 328, 282, 396, 248, p.pier[4], 2);
+  if (christmas) snowyPier(c, p);
   if (p.day) {
     // Railing, crates and the bench cast crisp shadows on the decking.
     for (let i = 0; i <= 9; i++) {
@@ -384,7 +399,7 @@ export function pier(c, p) {
       line(c, 278 + dx, 188 + (dx >> 1), 271 + dx, 192 + (dx >> 1), "#5834518a", 2);
     }
     line(c, 274, 191, 390, 249, "#6c43545c");
-    poly(
+    if (!christmas) poly(
       c,
       [
         [275, 210],
@@ -422,6 +437,13 @@ export function pier(c, p) {
     }
   rope(c, p, 278, 188, 394, 246, 9);
 
+  if (!christmas) crates(c);
+  if (!p.day) light(c, 349, 253, 53, 35, "#ff9a4e", 0.25);
+  oval(c, 349, 259, 22, 7, "#2d153d77");
+  oval(c, 372, 249, 11, 4, "#2d153d70");
+}
+
+function crates(c) {
   block(c, 292, 213, 12, 12, 11, "#844957", "#4a304c", "#e89669");
   block(c, 306, 216, 10, 10, 8, "#9e5f56", "#673753", "#df8d66");
   for (const [x, y, w] of [
@@ -438,9 +460,6 @@ export function pier(c, p) {
     line(c, x - 2, b - 1, x + w - 3, b - (w >> 1) - 1, "#ae6652");
     R(c, x, b, 1, w - 1, "#cf865d");
   }
-  if (!p.day) light(c, 349, 253, 53, 35, "#ff9a4e", 0.25);
-  oval(c, 349, 259, 22, 7, "#2d153d77");
-  oval(c, 372, 249, 11, 4, "#2d153d70");
 }
 
 export function rail(c, p) {

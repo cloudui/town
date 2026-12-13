@@ -1,6 +1,8 @@
 // A tuxedo with the pier cat's face, white bib and socks.
 import { R } from "../pixel.js";
 import { oval, spriteGrid } from "../harbor/pixels.js";
+import { christmas } from "../season.js";
+import { santaHat } from "../christmas/finery.js";
 
 const tuxedo = [
   "..kkk.........kkk..",
@@ -29,7 +31,8 @@ const tuxedo = [
   "....kkkkkkkkkkk....",
 ];
 
-export function officeCat(c, x, feet, colors, time) {
+export function officeCat(c, x, feet, palette, time) {
+  const colors = palette.tuxedo;
   const y = feet - tuxedo.length;
   oval(c, x + 12, feet - 1, 12, 2, colors.shadow);
 
@@ -45,6 +48,7 @@ export function officeCat(c, x, feet, colors, time) {
   R(c, x + 14, feet - 4, 8, 2, colors.s);
 
   spriteGrid(c, x, y, tuxedo, colors);
+  if (christmas) santaHat(c, palette, x, y);
   if (time % 4350 > 4190) {
     for (const dx of [5, 12]) {
       R(c, x + dx, y + 7, 2, 2, colors.b);

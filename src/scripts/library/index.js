@@ -5,6 +5,8 @@ import { reduceMQ } from "../state.js";
 import { light } from "../harbor/pixels.js";
 import { room } from "./room.js";
 import { furniture, lectern, reader } from "./furniture.js";
+import { christmas } from "../season.js";
+import { indoorTree, stockings } from "../christmas/rooms.js";
 
 // Cycle on entry, keeping the same quotation through resizes and mode changes.
 let nextQuote = 0;
@@ -47,6 +49,12 @@ function paint(c, scene) {
   light(c, lamp, shade, 14, 11, a.glow, p.day ? 0.12 : 0.48);
   light(c, lamp - 14, scene.floor - 41, 61, 39, a.lamp, p.day ? 0.17 : 0.37);
   light(c, scene.seat + 46, scene.floor - 39, 42, 36, a.glow, 0.12);
+  if (christmas) {
+    // These lights sit in front of the bookcase shadows. On phones the
+    // tree fits between the card catalog and the underside of the lectern.
+    if (!compact) stockings(c, p, 44, 181);
+    indoorTree(c, p, compact ? 198 : 444, compact ? h - 61 : scene.floor, compact ? 32 : 62);
+  }
 }
 
 export function enterLibrary(library) {

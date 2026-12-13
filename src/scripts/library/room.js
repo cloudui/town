@@ -3,6 +3,8 @@ import { R, rng } from "../pixel.js";
 import { light, line, oval, pick, poly } from "../harbor/pixels.js";
 import { books, cream, edge, gold, plant, stack, trim, vine, wash, wood } from "../office/furniture.js";
 import { structure } from "../office/room.js";
+import { christmas } from "../season.js";
+import { indoorGarland } from "../christmas/rooms.js";
 
 // The upper half of the arch is cut into integer scanlines.
 function windowBay(c, p) {
@@ -42,6 +44,7 @@ function windowBay(c, p) {
     for (let x = 197; x < 284; x++) {
       const y = Math.round(89 + j * 6 + 5 * Math.cos(x / 13 + j * 3) + 2 * Math.cos(x / 5) + r());
       R(c, x, y, 1, 115 - y, hills[j]);
+      if (christmas) R(c, x, y, 1, 2, p.winter.snow[3 - j]);
       if (j === 2 && !p.day && r() < 0.12) R(c, x, y + 3, 2, 1, gold);
     }
   }
@@ -62,6 +65,10 @@ function windowBay(c, p) {
   R(c, 225, 112, 12, 2, hills[3]);
   R(c, 227, 114, 8, 1, hills[2]);
   // Fanlight, mullions and a few reflections in the panes.
+  if (christmas) {
+    const flakes = rng(2531);
+    for (let i = 0; i < 72; i++) R(c, 197 + ~~(flakes() * 87), 41 + ~~(flakes() * 90), i % 4 ? 1 : 2, 1, p.winter.frost);
+  }
   for (const dx of [-35, 0, 35]) {
     line(c, 240, 84, 240 + dx, 40, edge, 3);
     line(c, 241, 84, 241 + dx, 40, brass[0], 2);
@@ -180,6 +187,7 @@ export function room(c, { w, h, compact, p, title }) {
     vine(c, 298, 19, 42);
     vine(c, 332, 19, 24);
   }
+  if (christmas) indoorGarland(c, p, 12, 18, w - 24);
   trim(c, title - 47, 5, 94, 24, a.dark, gold, a.brass[0]);
   for (const d of [-1, 1]) R(c, title + d * 42, 16, 2, 2, gold);
   if (!compact) {

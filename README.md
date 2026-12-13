@@ -11,6 +11,12 @@ npm run build      # -> dist/
 
 The town follows the system color scheme. The Day/Night button changes the light and weather without moving the camera. While the dev server is running, preview the harbor [in daylight](http://localhost:4321/?mode=day) or [at night](http://localhost:4321/?mode=night). On narrow screens, swipe sideways to explore and tap a place twice to enter.
 
+## Seasons
+
+The harbor and both rooms dress up for December using the visitor's local date at page load. January brings back the usual town. Preview [Christmas](http://localhost:4321/?season=christmas) or the [base scene](http://localhost:4321/?season=base) any time. The override lasts only for that URL. Combine it with `mode` and `panel`, for example [Kernel works on a winter night](http://localhost:4321/?season=christmas&mode=night&panel=work).
+
+Set the month numbers in `src/scripts/season.js`. Keep new drawings in their own folder beside `src/scripts/christmas/` and call them from the scene where they belong in the paint order. The two `winter` palettes live in `palette.js`. Seasonal labels and accessible descriptions live in `december` in `src/content/site.js`. The normal content and PNG overrides work year-round.
+
 ## Where things live
 
 | To change… | Edit |
@@ -32,6 +38,8 @@ The scene code in `src/scripts/`:
 | `harbor/index.js`, `harbor/street.js`, `harbor/bay.js` | Scene drawing order, promenade, pier, boats and lighthouse |
 | `harbor/pixels.js`, `harbor/weather.js` | Pixel geometry, pools of light, bloom, reflections, smoke and rain |
 | `harbor/morning.js` | Daytime birds, fluttering flag, sun glints and drifting petals |
+| `christmas/snow.js`, `christmas/lights.js` | Snow on the ground and in the air, garlands and lighting |
+| `christmas/tree.js`, `christmas/finery.js`, `christmas/rooms.js`, `christmas/signs.js` | Firs, winter clothes, room decorations and seasonal copy |
 | `art.js` | PNG loading with fallback to code sprites; alpha masks |
 | `effects.js` | Hearts and the day/night fade |
 | `hotspots.js` | Clickable shapes (from alpha), hover outlines and labels, touch tap-twice |
@@ -57,6 +65,7 @@ Both modes use the same 544 × 306 grid. The renderer extends the edges or crops
 | `shop` | 134 × 128 | 240, 6 |
 | `cart` | 62 × 73 | 238, 114 |
 | `mailbox` | 32 × 42 | 188, 170 |
+| `tree` (December only) | 55 × 85 | 281, 154 |
 | `cat` | 15 × 16 | 364, 234 |
 | `mall` | 154 × 146 | −12, 94 |
 
@@ -118,7 +127,7 @@ Edit `panels.writing` in `src/content/site.js` to change the other shelves.
 
 ## Icons and link preview
 
-- `npm run build && npm run og && npm run build` re-screenshots the harbor into `public/og.png` (the image shown when the link is shared). It uses your local Chrome.
+- `npm run build && npm run og && npm run build` captures both `public/og.png` and `public/og-christmas.png` using local Chrome. The build date selects the static share image. The weekly deploy picks up month changes on its next run.
 - `node scripts/make-icons.mjs` regenerates the favicon from the pixel grid in that file. Or export your own `favicon.svg` / `favicon-32.png` / `apple-touch-icon.png` (180×180) into `public/`.
 
 ## Accessibility

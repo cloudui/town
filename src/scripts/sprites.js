@@ -1,15 +1,18 @@
 // Shared sprite bounds in drawing order. Day and night art use the same anchors.
 import { library, mall, shop } from "./harbor/buildings.js";
 import { booth, cart, cat, mail } from "./harbor/neighbors.js";
+import { christmas } from "./season.js";
+import { pierTree } from "./christmas/tree.js";
 
-function place(x, y, w, h, draw) {
+function place(x, y, w, h, draw, headroom = 0) {
   return {
     x,
     y,
     w,
     h,
+    headroom,
     draw(c, palette) {
-      c.translate(-x, -y);
+      c.translate(-x, headroom - y);
       draw(c, palette);
     },
   };
@@ -22,7 +25,8 @@ export const harbor = {
   booth: place(136, 154, 46, 73, booth),
   cart: place(238, 114, 62, 73, cart),
   mailbox: place(188, 170, 32, 42, mail),
-  cat: place(364, 234, 15, 16, cat),
+  tree: place(281, 154, 55, 85, pierTree),
+  cat: place(364, 234, 15, 16, cat, christmas ? 6 : 0),
 };
 
 // Follow the diagonal shopfronts, leaving the roof and upper floor for the directory.

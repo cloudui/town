@@ -1,6 +1,7 @@
 // Daylight on the water. The birds and petals only depend on the frame
 // timestamp, so the reduced-motion view uses the same tableau at t = 0.
 import { R, rng } from "../pixel.js";
+import { christmas } from "../season.js";
 import { cream, ink, oval, spriteGrid } from "./pixels.js";
 
 const gull = [
@@ -106,7 +107,7 @@ export function morning(c, t, glints) {
   // Gulls on the ropes, one watching the ducklings and one looking inland.
   for (const [x, y, dir] of [
     [305, 258, 1],
-    [365, 132, -1],
+    christmas ? [348, 141, -1] : [365, 132, -1],
   ]) {
     c.save();
     c.translate(x, y);
@@ -122,6 +123,7 @@ export function morning(c, t, glints) {
     R(c, 463 + i, y + ((i / 5) | 0), 1, h, i < 4 ? "#fff5ce" : "#e7503e");
   }
 
+  if (christmas) return;
   for (const { x, y, speed, delay, drift } of petals) {
     const a = (t * speed + delay) % 1;
     c.globalAlpha = Math.min(1, 5 * a, 4 * (1 - a));

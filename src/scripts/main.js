@@ -7,11 +7,19 @@ import { initHotspots, placeTag, setHover } from "./hotspots.js";
 import { initPanels, openPanel } from "./panels.js";
 import { initTheme, currentMode, paintToggle } from "./theme.js";
 import { addHeart } from "./effects.js";
+import { christmas } from "./season.js";
+import { christmasSigns } from "./christmas/signs.js";
+import { twinkle } from "./christmas/lights.js";
 
 const $ = (id) => document.getElementById(id);
 const data = JSON.parse($("town-data").textContent);
 
 function activate(id, el) {
+  if (id === "star") {
+    setHover(null);
+    twinkle();
+    return;
+  }
   if (el.dataset.pet !== undefined) {
     state.pets++;
     addHeart();
@@ -23,6 +31,7 @@ function activate(id, el) {
 }
 
 async function boot() {
+  if (christmas) christmasSigns();
   await loadArt(data.art, data.artBase);
 
   state.mode = currentMode();

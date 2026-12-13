@@ -6,7 +6,8 @@ import "@fontsource/pixelify-sans/latin-600.css";
 import "@fontsource/pixelify-sans/latin-700.css";
 import "../styles/town.css";
 import Panels from "../components/Panels.astro";
-import { site, places, directory, links } from "../content/site.js";
+import { site, places, directory, links, december } from "../content/site.js";
+import { christmas } from "../scripts/season.js";
 
 // Which hand-drawn PNGs exist? Checked at build time (and on every request in dev),
 // so the page only asks for files that are really there.
@@ -21,7 +22,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const townData = JSON.stringify({ art, artBase: `${base}art/` });
 
 const pageUrl = new URL(base, Astro.site).href;
-const ogImage = new URL(`${base}og.png`, Astro.site).href;
+const ogImage = new URL(`${base}${christmas ? "og-christmas" : "og"}.png`, Astro.site).href;
 const ext = { target: "_blank", rel: "noopener" };
 ---
 <!doctype html>
@@ -47,7 +48,7 @@ const ext = { target: "_blank", rel: "noopener" };
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A sunlit pixel-art harbor with a library, shops, a lighthouse, and a cat on the pier." />
+    <meta property="og:image:alt" content={christmas ? december.preview : "A sunlit pixel-art harbor with a library, shops, a lighthouse, and a cat on the pier."} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content={site.twitter} />
 
@@ -73,6 +74,7 @@ const ext = { target: "_blank", rel: "noopener" };
               ? <a {...common} href={pl.href} {...ext}></a>
               : <button {...common} type="button" data-panel={pl.panel} data-pet={pl.pet ? "" : undefined}></button>;
           })}
+          <button type="button" class="spot" data-spot="star" hidden aria-label={december.star}></button>
         </div>
       </div>
 

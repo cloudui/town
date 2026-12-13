@@ -36,6 +36,20 @@ export const places = {
   in: { name: links.linkedin.label, blurb: links.linkedin.handle, href: links.linkedin.href },
 };
 
+// December changes the signs, but letters still go to my usual inbox.
+export const december = {
+  star: "Christmas star",
+  mailbox: "Holiday mailbox",
+  title: "Letters to Santa",
+  letter: "Dear Santa,\r\n\r\n",
+  subject: "A letter to Santa",
+  write: "Write a letter to Santa",
+  contact: "I’m collecting Santa’s mail this month. Letters and regular email both come to me.",
+  work: "My office with three framed prints, hot chocolate and a tuxedo cat in a Santa hat. There’s a gift-wrapped GPU under the tree.",
+  writing: "Two bookcases flank an open book. A cat in a Santa hat reads beside a little Christmas tree and presents.",
+  preview: "A snowy pixel harbor with Christmas lights, a tree and a cat in a Santa hat on the pier.",
+};
+
 // A short spine label leaves room for the full title in the caption.
 const book = (slug, spine, title, desc) => ({ spine, title, desc, href: `${links.blog.href}/p/${slug}` });
 const flash = "flashattention-2-in-cute-from-scratch/";

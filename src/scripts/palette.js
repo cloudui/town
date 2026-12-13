@@ -43,6 +43,14 @@ const reading = {
 export const P = {
   day: {
     day: true,
+    winter: {
+      snow: ["#7886ad", "#a1bbd8", "#c4dded", "#e0f2fb", "#fffdf0"],
+      fir: ["#183649", "#17504e", "#207061", "#31926c", "#5bb081", "#9ed8a1"],
+      red: ["#702541", "#b62943", "#e94340", "#ff815d"],
+      gold: ["#ae512c", "#fa9d2c", "#ffcf45", "#fff197"],
+      bulbs: ["#fd4853", "#ffb622", "#3ddabe", "#ff6a9d", "#ffca36", "#69adff"],
+      frost: "#f5fbff", cocoa: "#75362d",
+    },
     tuxedo,
     reading,
     clay: ["#9c4d53", "#ce644d", "#e67a53", "#f28a59", "#ff9964", "#ffdd9a"],
@@ -94,6 +102,14 @@ export const P = {
   },
   night: {
     day: false,
+    winter: {
+      snow: ["#40466d", "#596599", "#778bc0", "#a5bde5", "#d0e3ff"],
+      fir: ["#151b39", "#173449", "#1e5054", "#276b61", "#43937a", "#80b698"],
+      red: ["#58203f", "#a3294a", "#d63847", "#fa6d61"],
+      gold: ["#c55b37", "#ff9d37", "#ffd54d", "#fff9b3"],
+      bulbs: ["#ff485b", "#ffbf40", "#45f2be", "#ff73af", "#ffdc65", "#67beff"],
+      frost: "#d1e5ff", cocoa: "#542639",
+    },
     tuxedo: { ...tuxedo, h: "#676a90", b: "#242239", w: "#e1d9d5", d: "#afa6bb", r: "#b54349" },
     reading: {
       ...reading,

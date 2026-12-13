@@ -1,5 +1,6 @@
 // The outer harbor, moorings and a beacon on the breakwater.
 import { R, rng } from "../pixel.js";
+import { christmas } from "../season.js";
 import { block, cream, honey, ink, light, line, oval, pick, poly } from "./pixels.js";
 
 function island(c, p, x, y) {
@@ -17,7 +18,9 @@ function island(c, p, x, y) {
     R(c, x + dx - 1, y + dy - h - 2, w - 2, 1, p.stone[5]);
   }
   block(c, x, y + 7, 26, 26, 9, p.stone[6], p.stone[7], p.stone[8]);
-  if (p.day) {
+  if (christmas) {
+    block(c, x, y - 2, 26, 26, 2, ...p.winter.snow.slice(1, 4));
+  } else if (p.day) {
     // A grass path and a low stone lip facing the sea.
     poly(
       c,
@@ -97,6 +100,10 @@ function island(c, p, x, y) {
         }
       }
       line(c, x + u, b - Math.floor(h / 2), x + u + w, b, p.pine[1], 2);
+      if (christmas) {
+        line(c, x + u - w + 1, b - 2, x + u, b, p.winter.snow[1], 2);
+        line(c, x + u, b, x + u + w - 1, b - 2, p.winter.snow[3], 2);
+      }
     }
   }
   // Tapered masonry, red banding and a glazed lantern room.
@@ -146,6 +153,10 @@ function island(c, p, x, y) {
   );
   line(c, x, y - 85, x + 10, y - 76, "#ff9971", 2);
   R(c, x - 11, y - 77, 23, 2, "#602b47");
+  if (christmas) {
+    line(c, x - 10, y - 79, x + 10, y - 79, p.winter.snow[3], 2);
+    R(c, x - 11, y - 66, 23, 2, p.winter.snow[2]);
+  }
   R(c, x, y - 91, 1, 8, "#513454");
   R(c, x - 1, y - 91, 3, 2, honey);
   if (p.day) {
