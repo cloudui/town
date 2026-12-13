@@ -1,11 +1,30 @@
-// Pixel-art logos for the job signs in the Kernel works panel.
+// Pixel-art logos for the framed landscape prints in Kernel works.
 // Each logo is a grid of characters: "." is empty, any other character is looked up
 // in `colors`. Every row must be the same length. `px` is the size of one cell on screen.
 // To add one: draw the grid here, then use its key as `logo` in a `jobs` entry in site.js.
 
 export const logos = {
+  // One scrambled 3 × 3 face shared by the shop sign and office nameplate.
+  kernel: {
+    colors: { k: "#211d36", r: "#f96754", y: "#ffcc59", w: "#fff4d7", b: "#609ce3", g: "#64c5a3", o: "#ff9454" },
+    rows: [
+      ".kkkkkkkkkkk.",
+      "krrrkwwwkbbbk",
+      "krrrkwwwkbbbk",
+      "krrrkwwwkbbbk",
+      "kkkkkkkkkkkkk",
+      "kgggkyyykrrrk",
+      "kgggkyyykrrrk",
+      "kgggkyyykrrrk",
+      "kkkkkkkkkkkkk",
+      "kwwwkbbbkoook",
+      "kwwwkbbbkoook",
+      "kwwwkbbbkoook",
+      ".kkkkkkkkkkk.",
+    ],
+  },
   // Together AI's three circles. The white clock hands are left as gaps so the
-  // paper (or the dark neon panel at night) shows through.
+  // background shows through.
   together: {
     px: 2.5,
     colors: { l: "#c9b0f5", m: "#ef2cc1", o: "#fc4c02" },

@@ -1,7 +1,7 @@
 ---
 // Draws a logo from src/content/logos.js as SVG: one <path> per color, made of a
 // rectangle for each run of same-colored cells. Keeping a color in a single path
-// means no hairline seams appear between cells when a sign is tilted.
+// means no hairline seams appear between cells at fractional scaling.
 import { logos } from "../content/logos.js";
 
 const { name, label } = Astro.props;
@@ -25,6 +25,6 @@ rows.forEach((row, y) => {
   }
 });
 ---
-<svg class="pxlogo" viewBox={`0 0 ${w} ${h}`} width={w * px} height={h * px} role="img" aria-label={label}>
+<svg class="pxlogo" viewBox={`0 0 ${w} ${h}`} width={w * px} height={h * px} role={label ? "img" : undefined} aria-hidden={!label || undefined} aria-label={label || undefined}>
   {Object.entries(paths).map(([fill, d]) => <path fill={fill} d={d} />)}
 </svg>

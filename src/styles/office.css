@@ -1,0 +1,152 @@
+/* Kernel works is a cutaway. The wall stays still while visitors inspect the prints. */
+#panel.office-open {
+  padding: max(10px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  background: #101329a8;
+  backdrop-filter: blur(6px);
+  overflow-y: auto; align-items: safe center;
+}
+.office-open .card {
+  --timber: #382033;
+  --brass: #eaa463;
+  padding: 0; background: none; box-shadow: none; color: #482634; font: 16px/1.32 var(--pixel);
+  width: min(100%, max(970px, 161dvh - 110px), 1600px);
+  max-width: none; max-height: none; overflow: visible;
+  scrollbar-width: thin; scrollbar-color: var(--brass) transparent;
+  filter: drop-shadow(0 12px 14px #110e24ad);
+}
+.office { position: relative; isolation: isolate; container-type: inline-size; }
+.office canvas { image-rendering: crisp-edges; image-rendering: pixelated; display: block; width: 100%; }
+.office .room { position: absolute; inset: 0; height: 100%; z-index: -1; }
+.office-open .close {
+  z-index: 2; right: 2.8%; top: clamp(12px, 1.8vw, 30px);
+  background: #462737; color: #fff0c1; font: 600 clamp(15px, 1.2vw, 20px)/1 var(--pixel);
+  box-shadow: inset 0 0 0 2px var(--brass), 0 0 0 3px var(--timber), 0 5px var(--timber);
+  padding: .5em .78em .55em;
+}
+.office-open .close:hover { color: white; background: #85403c; }
+.office-open .close:focus-visible, .office button:focus-visible { outline: 3px dashed #fff6b0; outline-offset: 4px; }
+.office h2 {
+  position: absolute; left: 50%; transform: translateX(-50%); top: 2.35cqw; margin: 0;
+  white-space: nowrap; font: 700 2.55cqw/1 var(--pixel); color: #fff1c4;
+  display: flex; gap: .3em; align-items: center;
+  text-shadow: 0 2px #743545;
+}
+.office h2 svg { width: 1.04em; height: auto; shape-rendering: crispEdges; }
+.portraits {
+  --dot: .21cqw;
+  position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6.25cqw;
+  margin-inline: 18.75cqw; padding: 8.5cqw 0 2.4cqw; z-index: 1;
+}
+.portrait { position: relative; }
+.pick-job {
+  display: block; background: none; width: 100%; cursor: pointer; border: none; padding: 0;
+  font: 600 clamp(14px, 1.42cqw, 23px)/1.05 var(--pixel); color: #fff0c5;
+}
+.picture { box-shadow: calc(2 * var(--dot)) calc(3 * var(--dot)) #35203355; }
+.plaque {
+  position: relative; display: inline-grid; gap: .24em; min-width: 87%;
+  margin-top: .84em; padding: .36em .45em .41em; background: #392841;
+  border: var(--dot) solid #bc8066;
+  box-shadow: 0 0 0 var(--dot) #211d36, 0 calc(2 * var(--dot)) #211d36, inset 0 var(--dot) #5b3b50;
+}
+.plaque::before, .plaque::after {
+  content: ""; position: absolute; left: 13%; bottom: 100%; height: 1.02em; width: calc(2 * var(--dot));
+  background: #502f3d; border-left: var(--dot) solid #c98260; z-index: -1;
+}
+.plaque::after { left: auto; right: 13%; }
+.company { display: flex; align-items: center; justify-content: center; gap: .45em; min-height: 1.18em; white-space: nowrap; }
+.plaque small { font: 400 max(12px, .75em)/1.1 var(--pixel); color: #f2bf94; white-space: nowrap; }
+.plaque svg { flex: none; height: 1.18em; width: auto; shape-rendering: crispEdges; }
+
+.pick-job:has([data-painting="meta"]) .plaque svg { height: .9em; }
+.pick-job:has([data-painting="viam"]) .plaque svg { outline: 1px solid #b1a095; }
+.pick-job:is([aria-expanded=true], :hover, :focus-visible) .picture {
+  outline: var(--dot) solid #fff1ad;
+}
+.pick-job:is([aria-expanded=true], :hover) .plaque { border-color: #ffe694; color: #fffbdc; }
+.pick-job:focus-visible { outline-offset: 7px; }
+.caption {
+  position: absolute; z-index: 2; top: calc(100% + 14px); left: 50%; transform: translateX(-50%);
+  width: clamp(270px, 24cqw, 380px); padding: .8em 1em; text-align: center; text-wrap: balance;
+  font: 400 clamp(16px, 1.3cqw, 21px)/1.22 var(--pixel);
+  --note: #fff6dc; --rim: #e9a460; color: #493039; background: var(--note);
+  box-shadow: 3px 0 var(--note), -3px 0 var(--note), 0 3px var(--note), 0 -3px var(--note),
+    0 0 0 2px var(--rim), 5px 0 var(--rim), -5px 0 var(--rim), 0 -5px var(--rim), 0 5px var(--rim),
+    0 0 0 4px #271b35, 7px 0 #271b35, -7px 0 #271b35, 0 -7px #271b35, 0 9px #271b35;
+}
+[data-mode="night"] .caption { --note: #1e213c; --rim: #e4ae75; color: #fff0c8; }
+.caption::before { content: ""; position: absolute; inset: -19px 0 100%; }
+.caption::after {
+  content: ""; position: absolute; bottom: calc(100% + 4px); left: var(--tail, 50%);
+  width: 5px; height: 5px; background: var(--rim);
+  box-shadow: -5px 0 var(--rim), 5px 0 var(--rim), 0 -5px var(--rim);
+}
+.caption h3 { color: var(--accent); font: 700 1.3em/1.15 var(--pixel); margin-bottom: .2em; }
+.caption strong { display: block; }
+.caption div span { display: inline-block; }
+.caption div span + span::before { content: " · "; }
+.caption div { color: var(--muted); font-size: .94em; }
+.caption p { margin: .45em 0 0; }
+.caption a { text-decoration: none; font-weight: inherit; }
+.caption a:is(:hover, :focus-visible) { text-decoration: underline; }
+.caption a svg { width: .52em; vertical-align: .12em; }
+.caption ul { text-align: left; padding-left: 1.4em; margin-bottom: 0; }
+/* The 136px desk spans a 480px wall, cropped to its middle 300px on phones.
+   The 94 × 54 monitor starts at (163, 11) in desk.js. */
+.desk { position: relative; height: 28.333cqw; }
+.monitor {
+  position: absolute; left: 33.96%; width: 19.58%; top: 8.09%; height: 39.71%;
+  font: 600 1.48cqw/1 var(--pixel); color: #fffade; cursor: pointer;
+  background: transparent; padding: 0; border: 0;
+}
+.monitor span { position: absolute; left: 44%; right: 0; top: 67%; text-shadow: 1px 2px #162139; }
+.monitor:hover, .monitor:focus-visible { background: #55ffe21c; box-shadow: 0 0 0 .4cqw #adffde, 0 0 2cqw #6bffe483; }
+.monitor:hover span, .monitor:focus-visible span { text-decoration: underline; text-underline-offset: .2em; }
+.projects {
+  font: 400 18px/1.28 var(--pixel); color: #f6efe0; background: #1e203a; border: 3px solid #9fe9d2; padding: 20px 24px 24px;
+  box-shadow: 0 0 0 5px #241b36, 8px 9px 0 4px #110e2444;
+  width: min(90vw, 36rem); max-height: 88dvh; --chip: #323457; --panel: #191e34;
+  --edge: #7dc8c0; --accent: #a8ffe0; --ink: #f6efe0;
+}
+.projects::backdrop { background: #100f29a8; }
+.projects header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 2px dashed #6d789d; }
+.projects header h3 { font-size: 23px; color: #97ffe1; }
+.projects form { margin: 0; flex-shrink: 0; }
+.projects .pbtn { padding: 8px; }
+.projects .list p { font-size: 17px; }
+.projects .list h3 { color: #ffd68f; font-size: 19px; }
+@media (max-width: 800px) {
+  .office-open .card { width: min(100%, 620px); }
+  .office-open .close { top: 12px; right: 4%; font-size: 14px; padding-inline: 8px; }
+  .office h2 { top: 14px; font-size: clamp(18px, 5cqw, 28px); }
+  .portraits { --dot: max(1px, .33cqw); gap: 2.7cqw; margin-inline: 6cqw; padding-block: max(62px, 14cqw) 5cqw; }
+  .portrait { position: static; }
+  .pick-job { font-size: clamp(12px, 3.07cqw, 18px); }
+  .plaque { padding: .51em .25em; width: 98%; }
+  .company { gap: .32em; }
+  .caption { width: min(86cqw, 370px); top: calc(100% - 1cqw); font-size: 16px; padding: .55em .7em; }
+  .caption div span { display: block; }
+  .caption div span + span::before { content: none; }
+  .portrait:first-child .caption { --tail: 12%; }
+  .portrait:last-child .caption { --tail: 88%; }
+  .desk { height: 45.333cqw; }
+  .monitor { left: 24.33%; width: 31.33%; font-size: max(11px, 2.8cqw); }
+}
+@media (max-width: 460px) {
+  .office h2 { left: 43%; }
+  .projects { padding: 14px; }
+  .projects header h3 { font-size: 19px; }
+  .projects .pbtn { font-size: 13px; }
+}
+
+@media (max-width: 380px) {
+  .office h2 { left: 39%; top: 16px; font-size: 5.2cqw; }
+  .office-open .close { right: 5%; font-size: 13px; }
+}
+@media (max-width: 570px), (min-width: 801px) and (max-width: 940px) {
+  /* The complete dates remain in the note when the wall is narrow. */
+  .plaque small { display: none; }
+}
+@media (max-width: 370px) {
+  .company { flex-direction: column; min-height: 2.8em; }
+}

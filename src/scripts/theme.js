@@ -5,6 +5,9 @@ const root = document.documentElement;
 const darkMQ = matchMedia("(prefers-color-scheme: dark)");
 const btn = document.getElementById("mode");
 
+const mode = new URLSearchParams(location.search).get("mode");
+if (mode === "night" || mode === "day") root.dataset.theme = mode === "night" ? "dark" : "light";
+
 export function currentMode() {
   const t = root.getAttribute("data-theme");
   if (t === "dark") return "night";
@@ -18,7 +21,7 @@ const MOON = [[2,0],[3,0],[4,0],[1,1],[2,1],[0,2],[1,2],[0,3],[1,3],[0,4],[1,4],
 
 export function paintToggle(mode) {
   const night = mode === "night";
-  root.dataset.mode = mode; // lets CSS restyle things by the mode actually showing (e.g. neon job signs)
+  root.dataset.mode = mode; // lets CSS restyle things by the mode actually showing
   document.getElementById("mode-label").textContent = night ? "Day" : "Night";
   btn.setAttribute("aria-pressed", String(night));
   btn.setAttribute("aria-label", night ? "Switch to day" : "Switch to night");

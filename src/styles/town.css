@@ -1,4 +1,4 @@
-/* One full-bleed pixel scene; the UI floats over it as small signs. Day = golden hour, night = neon. */
+/* One full-bleed pixel scene; the UI floats over it as small signs. Sunshine by day, lantern light by night. */
 :root {
   --page: #fbe8c5;
   --panel: #fff8ea;
@@ -10,25 +10,24 @@
   --chip: #f6dcc0;
   --scrim: rgba(58, 43, 38, .35);
   --pixel: "Pixelify Sans", "Courier New", monospace;
-  --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --page: #060918; --panel: #10133a; --ink: #eef0ff; --muted: #a3a9da; --edge: #ff4fa3;
-    --shadow: rgba(63, 240, 255, .35); --accent: #3ff0ff; --chip: #1d2052; --scrim: rgba(3, 4, 14, .6);
+    --page: #101931; --panel: #20223d; --ink: #fff2d4; --muted: #d9cbce; --edge: #d9a578;
+    --shadow: #110f26a6; --accent: #ffd488; --chip: #31314f; --scrim: #090d27a3;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --page: #060918; --panel: #10133a; --ink: #eef0ff; --muted: #a3a9da; --edge: #ff4fa3;
-  --shadow: rgba(63, 240, 255, .35); --accent: #3ff0ff; --chip: #1d2052; --scrim: rgba(3, 4, 14, .6);
+  --page: #101931; --panel: #20223d; --ink: #fff2d4; --muted: #d9cbce; --edge: #d9a578;
+  --shadow: #110f26a6; --accent: #ffd488; --chip: #31314f; --scrim: #090d27a3;
   color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 var(--body); overflow: hidden; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.4 var(--pixel); overflow: hidden; }
 #app { position: relative; height: 100%; }
 
 #scroller { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
@@ -44,47 +43,13 @@ body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 var
 
 .pix { background: var(--panel); color: var(--ink); box-shadow: 0 0 0 2px var(--edge), 4px 4px 0 2px var(--shadow); }
 
-#tag { position: absolute; z-index: 3; pointer-events: none; transform: translate(-50%, calc(-100% - 10px)); padding: 5px 10px 6px; white-space: nowrap; text-align: center; font-family: var(--pixel); font-size: 15px; line-height: 1.2; }
-#tag small { display: block; font-family: var(--body); font-size: 12px; color: var(--muted); }
+#tag { position: absolute; z-index: 3; pointer-events: none; transform: translate(-50%, calc(-100% - 18px)); padding: 5px 12px; white-space: nowrap; text-align: center; font-family: var(--pixel); font-size: 18px; line-height: 1.2; }
+#tag small { display: block; font-size: 14px; color: var(--muted); }
 
-.hud { position: absolute; left: 0; right: 0; z-index: 4; display: flex; justify-content: space-between; gap: 12px; pointer-events: none;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.hud > * { pointer-events: auto; }
-.hud.top { top: 0; align-items: flex-start; padding-block: 16px 0; }
-.hud.bottom { bottom: 0; align-items: flex-end; padding-block: 0 16px; }
-
-/* The welcome sign: a wooden plank hanging on chains from the top of the screen,
-   with a smaller plank hung under it. At night the wood goes dark and the town name turns neon. */
-:root { --plank: #8f5d3c; --plank-lo: #744a2e; --plank-hi: #a8734c; --paint: #fff3d6; --paint-dim: #f3dcb4; --carve: rgba(46, 26, 14, .6); --chain: #5b5560; --chain-lo: #3a363f; --nail: #e8c98a; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --plank: #1b1740; --plank-lo: #120f2e; --plank-hi: #2b2560; --paint: #3ff0ff; --paint-dim: #c9cdf5; --carve: #05061a; --chain: #4a4f86; --chain-lo: #2c3060; --nail: #ff4fa3; } }
-:root[data-theme="dark"] { --plank: #1b1740; --plank-lo: #120f2e; --plank-hi: #2b2560; --paint: #3ff0ff; --paint-dim: #c9cdf5; --carve: #05061a; --chain: #4a4f86; --chain-lo: #2c3060; --nail: #ff4fa3; }
-.welcome { display: grid; min-width: 0; margin-top: 6px; text-align: center; transform-origin: 50% -22px; animation: sway 1.8s ease-out both; }
-/* grain: a highlight along the top edge, dark lines across, and a nail in each top corner */
-.plank { position: relative; color: var(--paint); background:
-    linear-gradient(var(--nail), var(--nail)) 5px 5px / 3px 3px no-repeat,
-    linear-gradient(var(--nail), var(--nail)) calc(100% - 5px) 5px / 3px 3px no-repeat,
-    linear-gradient(var(--plank-hi), var(--plank-hi)) 0 0 / 100% 2px no-repeat,
-    repeating-linear-gradient(transparent 0 11px, var(--plank-lo) 11px 13px),
-    var(--plank);
-  box-shadow: 0 0 0 2px var(--edge), 4px 4px 0 2px var(--shadow); }
-/* chains: square links on a thin core, running up past the top of the screen (main) or to the plank above (sub) */
-.plank::before, .plank::after { content: ""; position: absolute; bottom: calc(100% + 2px); width: 4px; height: 40px; background:
-    repeating-linear-gradient(var(--chain) 0 4px, transparent 4px 7px),
-    linear-gradient(var(--chain-lo), var(--chain-lo)) center / 2px 100% no-repeat; }
-.plank::before { left: 12px; }
-.plank::after { right: 12px; }
-.plank.main { padding: 7px 16px 9px; }
-.plank.main h1 { margin: 0; font: 400 30px/1 var(--pixel); letter-spacing: .1em; text-transform: uppercase; text-shadow: 2px 2px 0 var(--carve); }
-.plank.main small { display: block; margin-bottom: 3px; font: 600 13px/1.2 var(--pixel); letter-spacing: .12em; text-transform: uppercase; color: var(--paint-dim); text-shadow: 1px 1px 0 var(--carve); }
-.plank.sub { margin: 12px 10px 0; padding: 5px 10px 6px; color: var(--paint-dim); }
-.plank.sub::before, .plank.sub::after { height: 8px; }
-/* body font here: the pixel face's small c reads as an o at this size */
-.plank.sub p { margin: 0; font: 600 13px/1.35 var(--body); white-space: nowrap; text-shadow: 1px 1px 0 var(--carve); }
-[data-mode="night"] .plank.main h1 { text-shadow: 0 0 8px var(--paint), 0 0 20px color-mix(in srgb, var(--paint) 60%, transparent); }
-[data-mode="night"] .plank.main small { color: #ff4fa3; text-shadow: 0 0 6px #ff4fa3; }
-[data-mode="night"] .plank { box-shadow: 0 0 0 2px var(--edge), 0 0 10px color-mix(in srgb, var(--edge) 70%, transparent), 4px 4px 0 2px var(--shadow); }
-/* swings once when the page loads, then hangs still */
-@keyframes sway { 0% { transform: rotate(-4deg); } 30% { transform: rotate(2.6deg); } 55% { transform: rotate(-1.5deg); } 78% { transform: rotate(.6deg); } 100% { transform: none; } }
+.hud { position: absolute; left: 0; right: 0; z-index: 4; display: flex; justify-content: space-between; gap: 12px; pointer-events: none; }
+.hud > button { pointer-events: auto; }
+.hud.top { top: 0; align-items: flex-start; }
+.hud.bottom { bottom: 0; align-items: flex-end; }
 
 .pbtn { font: 600 15px/1 var(--pixel); color: var(--ink); background: var(--panel); border: 0; padding: 9px 12px 10px; cursor: pointer;
   box-shadow: 0 0 0 2px var(--edge), 3px 3px 0 2px var(--shadow); display: inline-flex; align-items: center; gap: 8px; }
@@ -92,8 +57,6 @@ body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 var
 .pbtn:active { transform: translate(1px, 1px); box-shadow: 0 0 0 2px var(--edge), 1px 1px 0 2px var(--shadow); }
 .pbtn:focus-visible { outline: 2px dashed var(--accent); outline-offset: 4px; }
 .pbtn svg { width: 16px; height: 16px; shape-rendering: crispEdges; }
-
-.hint { font-family: var(--pixel); font-size: 13px; padding: 6px 10px; color: var(--muted); }
 
 #panel { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: var(--scrim);
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px; }
@@ -117,20 +80,101 @@ body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 var
 .dir a { font-family: var(--pixel); font-size: 16px; }
 .dir span { color: var(--muted); font-size: 14px; text-align: right; }
 .mailrow { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 6px 0 8px; }
-.mailrow code { font: 600 15px/1.4 ui-monospace, "SF Mono", Menlo, monospace; padding: 8px 10px; background: var(--chip); user-select: all; min-width: 0; overflow-wrap: anywhere; }
+.mailrow code { font: 600 16px/1.4 var(--pixel); padding: 8px 10px; background: var(--chip); user-select: all; min-width: 0; overflow-wrap: anywhere; }
 
-@media (max-width: 520px) {
-  .plank.main { padding-inline: 12px; }
-  .plank.main h1 { font-size: 26px; }
-  .plank.sub p { font-size: 12px; }
-  .hint { display: none; }
-}
 @media (prefers-reduced-motion: reduce) {
   .pbtn:hover, .pbtn:active { transform: none; }
-  .welcome { animation: none; }
 }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* The harbor HUD uses a stepped rim like the lantern caps on the pier. */
+#app {
+  --rim: #e9a460;
+  --plate: #fff6dc;
+  --frame: #523439;
+  --label: #493039;
+  --subtitle: #8e4630;
+  --letter-shadow: #ffc78a;
+  --symbol: #336379;
+  --hot-plate: #fffce9;
+  --hot-rim: #dc7550;
+  --hint-bg: #472a35dc;
+}
+[data-mode="night"] #app {
+  --rim: #e4ae75;
+  --plate: #1e213c;
+  --frame: #16132a;
+  --label: #fff0c8;
+  --subtitle: #f5c593;
+  --letter-shadow: #844549;
+  --sub-shadow: 1px 1px rgba(46, 26, 14, .6);
+  --symbol: #ffd079;
+  --hot-plate: #353250;
+  --hot-rim: #ffdf9b;
+  --hint-bg: #0f122cc9;
+}
+.harbor-moon, [data-mode="night"] .harbor-sun { display: none; }
+[data-mode="night"] .harbor-moon { display: block; filter: drop-shadow(0 0 8px #ffae533b); }
+.hud {
+  padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right));
+}
+.hud.top { padding-top: max(24px, env(safe-area-inset-top)); }
+.hud.bottom { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+:is(.welcome, .hud .pbtn, #tag) {
+  color: var(--label);
+  background: var(--plate);
+  box-shadow: 3px 0 var(--plate), -3px 0 var(--plate), 0 3px var(--plate), 0 -3px var(--plate),
+    0 0 0 2px var(--rim), 5px 0 var(--rim), -5px 0 var(--rim), 0 -5px var(--rim), 0 5px var(--rim),
+    0 0 0 4px var(--frame), 7px 0 var(--frame), -7px 0 var(--frame), 0 -7px var(--frame), 0 7px var(--frame),
+    0 4px 0 4px var(--frame), 0 10px var(--frame), 0 8px 18px #070b2580;
+}
+.welcome {
+  margin: 0;
+  grid-template-columns: auto 1fr;
+  text-align: left;
+  align-items: center;
+  column-gap: 10px;
+  padding: 5px 15px 8px 8px;
+  display: grid;
+  pointer-events: none;
+}
+.welcome svg { grid-row: span 2; width: 46px; }
+.welcome h1 { margin: 0; font: 700 32px/1 var(--pixel); letter-spacing: .02em; text-shadow: 2px 2px var(--letter-shadow); }
+.welcome p { margin: 0; font: 400 14px/1.25 var(--pixel); color: var(--subtitle); text-shadow: var(--sub-shadow, none); }
+.hud .pbtn { font-size: 18px; padding: 8px 12px; gap: 10px; }
+.hud .pbtn:hover { --plate: var(--hot-plate); --rim: var(--hot-rim); }
+.hud .pbtn:focus-visible { outline-offset: 10px; }
+.hud .pbtn svg { display: block; color: var(--symbol); }
+.pbtn .harbor-map { width: 20px; height: 18px; }
+.hint {
+  font: 400 15px/1.5 var(--pixel);
+  color: #fff1d2;
+  background: var(--hint-bg);
+  box-shadow: 3px 0 var(--hint-bg), -3px 0 var(--hint-bg);
+  padding: 6px 9px;
+}
+#tag::after {
+  content: "";
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  background: #ffce90;
+  box-shadow: 0 -3px #ffce90, 3px -3px #ffce90, -3px -3px #ffce90;
+}
+@media (max-width: 600px), (max-height: 520px) {
+  .hud { padding-inline: max(18px, env(safe-area-inset-left)) max(18px, env(safe-area-inset-right)); }
+  .hud.top { padding-top: max(18px, env(safe-area-inset-top)); }
+  .hud.bottom { padding-bottom: max(21px, env(safe-area-inset-bottom)); }
+  .welcome { column-gap: 6px; padding: 3px 9px 5px 4px; }
+  .welcome svg { width: 33px; }
+  .welcome h1 { font-size: 24px; }
+  .welcome p { font-size: 12px; }
+  .hud .pbtn { padding: 7px 8px; font-size: 16px; gap: 7px; }
+  .hint { font-size: 13px; }
+}
 
 /* Shown only without JavaScript */
 .nojs { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: var(--page); }
@@ -201,66 +245,4 @@ body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 var
 @media (prefers-reduced-motion: reduce) {
   .book { transition: none; }
   .book:hover, .book.on { transform: none; }
-}
-
-/* Section heading inside a card: a label with a dashed rule running to the edge */
-.card .sec { display: flex; align-items: center; gap: 12px; margin: 26px 0 0; font: 600 14px/1.2 var(--pixel); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.sec::after { content: ""; flex: 1; border-top: 2px dashed var(--muted); opacity: .55; }
-.sec + .list { margin-top: 14px; }
-
-/* ---------- Kernel works: job signs, each hanging from its own pushpin ---------- */
-.jobs { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
-.jobs li { padding: 34px 8px 0; }
-/* Each sign is a little cork board in a wooden frame; the logo is on a note pinned to it. */
-:root { --cork: #d3a56c; --cork-lo: #b98a52; --cork-hi: #e4c08c; --wood: #7a5a45; --pin: #c4504a; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --cork: #b48a58; --cork-lo: #987043; --cork-hi: #c9a172; --wood: #54405a; --pin: #ff4fa3; } }
-:root[data-theme="dark"] { --cork: #b48a58; --cork-lo: #987043; --cork-hi: #c9a172; --wood: #54405a; --pin: #ff4fa3; }
-.sign { position: relative; display: block; width: 100%; height: 100%; margin: 0; border: 4px solid var(--wood); padding: 10px 6px 10px; color: var(--paper-ink);
-  background-color: var(--cork);
-  background-image: radial-gradient(var(--cork-lo) 1px, transparent 1.3px), radial-gradient(var(--cork-hi) 1px, transparent 1.3px), radial-gradient(var(--cork-lo) 1px, transparent 1.3px);
-  background-size: 11px 9px, 13px 11px, 17px 15px; background-position: 2px 3px, 7px 6px, 11px 1px; font: inherit; text-align: center; cursor: pointer;
-  box-shadow: 0 0 0 2px var(--edge), 4px 4px 0 2px var(--shadow); transform: rotate(var(--tilt, 0deg)); transform-origin: 50% -26px; transition: transform .14s ease-out; }
-.jobs li:nth-child(3n+1) .sign { --tilt: -1.6deg; }
-.jobs li:nth-child(3n+2) .sign { --tilt: 1deg; }
-.jobs li:nth-child(3n) .sign { --tilt: -0.6deg; }
-/* the picked sign hangs straight and gets an accent frame */
-.jobs li .sign.on { --tilt: 0deg; box-shadow: 0 0 0 2px var(--edge), 0 0 0 5px var(--accent), 6px 6px 0 4px var(--shadow); }
-.sign:focus-visible { outline: 2px dashed var(--accent); outline-offset: 8px; }
-/* the string runs from the sign's top corners up to the pin, and the sign pivots on the pin */
-.sign .hang { position: absolute; left: -4px; bottom: calc(100% + 4px); width: calc(100% + 8px); height: 24px; color: var(--edge); overflow: visible; }
-.sign .pin { position: absolute; left: 50%; bottom: calc(100% + 20px); width: 10px; height: 10px; margin-left: -5px; background: var(--pin);
-  box-shadow: 0 0 0 2px var(--edge), inset 3px 3px 0 rgba(255, 255, 255, .4); }
-.sign span { display: block; }
-.sign .logo { position: relative; width: 78px; max-width: 100%; height: 60px; display: grid; place-items: center; margin: 4px auto 10px; background: var(--paper); box-shadow: 2px 2px 0 rgba(58, 43, 38, .28); }
-.sign .logo::before { content: ""; position: absolute; top: -4px; left: 50%; width: 6px; height: 6px; margin-left: -3px; background: var(--pin); box-shadow: 1px 1px 0 rgba(58, 43, 38, .45), inset 2px 2px 0 rgba(255, 255, 255, .35); }
-.pxlogo { display: block; max-width: 100%; height: auto; }
-.sign .name { font: 600 16px/1.25 var(--pixel); }
-.sign .role { margin-top: 2px; font-size: 13px; line-height: 1.3; }
-.jobs-wrap { margin: 0 0 6px; }
-.jobs-wrap .blurbs { margin-top: 20px; }
-.points { margin: 0 0 8px; padding-left: 18px; font-size: 15px; }
-.points li + li { margin-top: 2px; }
-/* Night: the cork boards turn into neon signs on a dark LED panel, one color each.
-   theme.js sets data-mode on <html> to the mode that's showing. */
-.jobs li:nth-child(3n+1) { --neon: #3ff0ff; }
-.jobs li:nth-child(3n+2) { --neon: #ff4fa3; }
-.jobs li:nth-child(3n) { --neon: #ffb347; }
-[data-mode="night"] .sign { border-color: var(--neon); color: #c9cdf5; background-color: #070920;
-  background-image: radial-gradient(rgba(255, 255, 255, .1) 1px, transparent 1.3px); background-size: 6px 6px; background-position: 1px 1px;
-  box-shadow: 0 0 0 2px #05061a, 0 0 10px var(--neon), inset 0 0 10px color-mix(in srgb, var(--neon) 35%, transparent); }
-/* the picked sign burns brighter */
-[data-mode="night"] .jobs li .sign.on { box-shadow: 0 0 0 2px #05061a, 0 0 8px 2px var(--neon), 0 0 30px 6px var(--neon), inset 0 0 18px color-mix(in srgb, var(--neon) 60%, transparent); }
-[data-mode="night"] .sign .hang { color: #4a4f86; }
-[data-mode="night"] .sign .pin { background: #4a4f86; box-shadow: 0 0 0 2px #05061a; }
-[data-mode="night"] .sign .logo { background: none; box-shadow: none; }
-[data-mode="night"] .sign .logo::before { display: none; }
-[data-mode="night"] .sign .pxlogo { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--neon) 70%, transparent)); }
-[data-mode="night"] .sign .name { color: var(--neon); text-shadow: 0 0 8px var(--neon); }
-@media (max-width: 420px) {
-  .jobs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .jobs li:nth-child(odd) .sign { --tilt: -1.4deg; }
-  .jobs li:nth-child(even) .sign { --tilt: 1deg; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sign { transition: none; }
 }

@@ -4,8 +4,6 @@ import path from "node:path";
 import "@fontsource/pixelify-sans/latin-400.css";
 import "@fontsource/pixelify-sans/latin-600.css";
 import "@fontsource/pixelify-sans/latin-700.css";
-import "@fontsource/figtree/latin-400.css";
-import "@fontsource/figtree/latin-600.css";
 import "../styles/town.css";
 import Panels from "../components/Panels.astro";
 import { site, places, directory, links } from "../content/site.js";
@@ -35,7 +33,7 @@ const ext = { target: "_blank", rel: "noopener" };
     <meta name="description" content={site.description} />
     <link rel="canonical" href={pageUrl} />
     <meta name="theme-color" content="#fbe8c5" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#060918" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#101931" media="(prefers-color-scheme: dark)" />
 
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <link rel="icon" href={`${base}favicon-32.png`} type="image/png" sizes="32x32" />
@@ -49,7 +47,7 @@ const ext = { target: "_blank", rel: "noopener" };
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A pixel-art street at golden hour with a library, a photo booth, a kernel shop, an ice cream cart, and a mall." />
+    <meta property="og:image:alt" content="A sunlit pixel-art harbor with a library, shops, a lighthouse, and a cat on the pier." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content={site.twitter} />
 
@@ -80,12 +78,20 @@ const ext = { target: "_blank", rel: "noopener" };
 
       <header class="hud top">
         <div class="welcome">
-          <div class="plank main">
-            <h1><small>{site.sign.welcome}</small> {site.sign.town}</h1>
-          </div>
-          <div class="plank sub">
-            {site.sign.lines.map((l) => <p>{l}</p>)}
-          </div>
+          <svg class="harbor-moon" aria-hidden="true" viewBox="0 0 22 22" shape-rendering="crispEdges">
+            <path fill="#eb9660" d="M7 3h3v2H8v6h2v2h2v1h5v-1h2v3h-2v2h-2v1H6v-1H4v-2H2V7h2V5h3z"/>
+            <path fill="#ffe59a" d="M7 3h3v1H8v1H7v6h2v2h2v2h5v-1h2v2h-2v1H6v-1H4v-2H3V7h2V5h2z"/>
+            <path fill="#fff6c5" d="M7 3h2v1H7v2H5v2H4v4H3V7h2V5h2zm8 1h1v2h2v1h-2v2h-1V7h-2V6h2zm-4 6h1v1h-1zm9 1h1v1h-1z"/>
+          </svg>
+          <svg class="harbor-sun" aria-hidden="true" viewBox="0 0 22 22" shape-rendering="crispEdges">
+            <path fill="#da643c" d="M10 0h2v3h-2zM10 19h2v3h-2zM0 10h3v2H0zM19 10h3v2h-3zM3 3h2v1h1v2H4V5H3zM16 4h1V3h2v2h-1v1h-2zM3 17h1v-1h2v2H5v1H3zM16 16h2v1h1v2h-2v-1h-1z"/>
+            <path fill="#da643c" d="M8 4h6v1h2v2h1v1h1v6h-1v1h-1v2h-2v1H8v-1H6v-2H5v-1H4V8h1V7h1V5h2z"/>
+            <path fill="#ffb22f" d="M8 5h6v2h2v2h1v4h-2v2h-2v1H8v-1H6V9H5V8h2V6h1z"/>
+            <path fill="#ffe773" d="M8 5h6v2h2v3h-1v2h-2v1H7v-2H6V8h1V7h1z"/>
+            <path fill="#fff9d4" d="M9 6h3v1H9v2H8v2H7V8h1V7h1z"/>
+          </svg>
+          <h1><span class="sr-only">{site.sign.welcome} </span>{site.sign.town}</h1>
+          <p>{site.sign.lines[0]}<span class="sr-only">. {site.sign.lines[1]}</span></p>
         </div>
         <button id="mode" class="pbtn" type="button" aria-pressed="false">
           <svg viewBox="0 0 8 8" aria-hidden="true"><g id="mode-icon" fill="currentColor"></g></svg>
@@ -95,7 +101,12 @@ const ext = { target: "_blank", rel: "noopener" };
 
       <footer class="hud bottom">
         <div class="hint pix" id="hint">Hover around town. Click a place to go in.</div>
-        <button id="dir-btn" class="pbtn" type="button">Directory</button>
+        <button id="dir-btn" class="pbtn" type="button">
+          <svg class="harbor-map" aria-hidden="true" viewBox="0 0 18 16" fill="currentColor">
+            <path fill-rule="evenodd" d="M1 3h2V2h2V1h2v1h2v1h3V2h2V1h3v13h-2v1h-3v1H9v-1H7v-1H5v1H3v1H1zM3 5v8h2v-1h1V4H5v1zm5 0v8h2v1h1V6h-1V5zm5 0v8h1v-1h1V4h-1v1z"/>
+          </svg>
+          Directory
+        </button>
       </footer>
     </div>
 

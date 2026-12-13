@@ -34,6 +34,14 @@ async function boot() {
   initPanels();
   initHotspots($("stage"), $("tag"), activate);
   initScene({ scroller: $("scroller"), stage: $("stage"), canvas: $("town"), hint: $("hint") });
+
+  // A preview URL can lead straight inside a building. Only internal doors
+  // participate, so a link can never activate an external destination.
+  const panel = new URLSearchParams(location.search).get("panel");
+  if (panel) {
+    const door = [...document.querySelectorAll(".spot[data-panel]")].find(el => el.dataset.panel === panel);
+    if (door) openPanel(panel, door);
+  }
 }
 
 boot();

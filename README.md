@@ -9,6 +9,8 @@ npm run dev        # http://localhost:4321
 npm run build      # -> dist/
 ```
 
+The town follows the system color scheme. The Day/Night button changes the light and weather without moving the camera. While the dev server is running, preview the harbor [in daylight](http://localhost:4321/?mode=day) or [at night](http://localhost:4321/?mode=night). On narrow screens, swipe sideways to explore and tap a place twice to enter.
+
 ## Where things live
 
 | To change… | Edit |
@@ -24,41 +26,49 @@ The scene code in `src/scripts/`:
 | File | What it does |
 | --- | --- |
 | `main.js` | Boot: loads art, wires everything up |
-| `scene.js` | Sizing to the screen, sky/skyline/street/side houses, frame loop |
-| `sprites.js` | Code-drawn placeholder sprites + the `OBJECTS` table (positions, sizes) |
+| `scene.js` | Shared viewport, theme transitions and frame loop |
+| `sprites.js` | Shared sprite sizes and positions in `harbor`, diagonal storefront hit areas in `mallSpot` |
+| `harbor/buildings.js`, `harbor/neighbors.js` | Buildings, cart, booth, mailbox and characters |
+| `harbor/index.js`, `harbor/street.js`, `harbor/bay.js` | Scene drawing order, promenade, pier, boats and lighthouse |
+| `harbor/pixels.js`, `harbor/weather.js` | Pixel geometry, pools of light, bloom, reflections, smoke and rain |
+| `harbor/morning.js` | Daytime birds, fluttering flag, sun glints and drifting petals |
 | `art.js` | PNG loading with fallback to code sprites; alpha masks |
-| `effects.js` | Neon flicker, reflections, rain/petals, clouds, stars, cat tail, hearts, day/night fade |
+| `effects.js` | Hearts and the day/night fade |
 | `hotspots.js` | Clickable shapes (from alpha), hover outlines and labels, touch tap-twice |
-| `panels.js` | Opening/closing cards, focus handling, copy email |
+| `panels.js` | Opening/closing cards and the office, focus handling, copy email |
+| `office/index.js`, `office/room.js`, `office/furniture.js` | Kernel works layout, lighting, window, bookcase and furniture |
+| `office/prints.js`, `office/desk.js`, `office/computer.js` | Framed landscapes, desk, monitor and PC |
 | `photobooth.js` | The photo booth's print grid and viewer |
-| `picker.js` | Pick-one rows in panels: the Library's bookshelf and the Kernel works job signs |
+| `picker.js` | Preview books on the Library shelf |
 | `theme.js` | Day/night toggle |
-| `palette.js`, `pixel.js` | Colors and small drawing helpers |
+| `palette.js`, `pixel.js` | Day and night palettes and shared pixel helpers |
 
 ## Art pipeline
 
 Each object loads `public/art/day/<name>.png` and `public/art/night/<name>.png` if they exist. If one is missing, the code-drawn sprite is used, so you can replace art one piece (and one mode) at a time.
 
-| name | size (px) | top-left in the 320×180 scene |
+Both modes use the same 544 × 306 grid. The renderer extends the edges or crops the margins to fit the viewport. Positions are measured from the top left of the map before those adjustments. To start drawing your own sprites, use the same transparent canvas size for both versions of a place.
+
+| name | size (px) | top-left |
 | --- | --- | --- |
-| `library` | 76 × 66 | 6, 62 |
-| `booth` | 22 × 42 | 86, 86 |
-| `shop` | 62 × 62 | 114, 66 |
-| `cart` | 40 × 46 | 182, 82 |
-| `mailbox` | 10 × 16 | 226, 112 |
-| `cat` | 10 × 9 | 226, 103 |
-| `mall` | 80 × 70 | 238, 58 |
+| `library` | 158 × 153 | 108, 25 |
+| `booth` | 46 × 73 | 136, 154 |
+| `shop` | 134 × 128 | 240, 6 |
+| `cart` | 62 × 73 | 238, 114 |
+| `mailbox` | 32 × 42 | 188, 170 |
+| `cat` | 15 × 16 | 364, 234 |
+| `mall` | 154 × 146 | −12, 94 |
 
 Exporting from Pixquare:
 - Export at **1×** (no upscaling) as PNG with a **transparent background**. The page scales it up with crisp pixels.
 - Transparent pixels don't count: hotspots, hover outlines, and label positions all come from the PNG's alpha.
 - A PNG of a different size still works. It's anchored to the object's bottom-left so it stays on the sidewalk, and the browser console warns you.
-- The mall's storefront links (GitHub, X, LinkedIn) are rectangles inside the mall: x 3, 29, 55 (each 22 wide), y 43 to 70. Keep storefronts roughly there, or edit `SPOTS` in `hotspots.js`.
+- The mall's three storefronts (GitHub, X, LinkedIn) run diagonally up and right from (46, 238). Each spans 30 horizontal pixels and the bottom 32 pixels of wall. Adjust `mallSpot` in `sprites.js` if you move them.
 - Which PNGs exist is checked at build time, so missing files never cause 404s. In `npm run dev`, just refresh after adding one.
 
-Once an object uses a PNG, the code-only animations drawn on top of it switch off so they don't paint over your art: the shop's monitor and chimney smoke, the cat's tail and blink, the cart's string lights, that object's neon signs, and the reading cat's glowing eye. Lamps, rain/petals, and the sky keep running. To bring a neon glow back for your art, add its sign rectangle to `NEON` in `effects.js`.
+Supplying a PNG disables the animations attached to that sprite, including the shop smoke and the cat's tail and blink. Bright pixels in the artwork catch a soft glow. Daytime shadows and nighttime pools of light on the street are drawn separately in `harbor/street.js`. Reposition those if you move a doorway or lamp.
 
-To add a new building: draw it, add a row to `OBJECTS` in `sprites.js` (a `draw` function is optional if you only ship PNGs; give it `draw: () => {}`), a hotspot in `SPOTS` in `hotspots.js`, and its text in `places` in `src/content/site.js`.
+To add a building, register it in `harbor` in `sprites.js`. Draw it in `harbor/index.js` in the same order as the table so hover outlines respect overlaps. Add the matching spot to `SPOTS` in `hotspots.js` and its text to `places` in `src/content/site.js`.
 
 ### Third-party art
 
@@ -79,9 +89,17 @@ cwebp -q 75 -resize 480 0 photo.jpg -o public/photos/name-thumb.webp
 
 Landscape 4:3 photos fit the frames best; other shapes are center-cropped in the thumbnail and shown whole when opened.
 
-## Job signs
+## Kernel works
 
-The signs on a string in the Kernel works panel come from `panels.work.jobs` in `src/content/site.js`: the sign shows the logo, name, and short role, and picking one shows its dates, place, one-line description, and link below. Logos are pixel grids in `src/content/logos.js`; to add a company, draw its grid there and use the key as `logo`.
+Open the shop or follow a preview link for [day](http://localhost:4321/?mode=day&panel=work) or [night](http://localhost:4321/?mode=night&panel=work). Choose **Projects** on the monitor to read the project writeups. Escape returns to the desk, then to town.
+
+Edit `panels.work` in `src/content/site.js`. Each job has a framed landmark and a plaque with the company logo and `name`. Dates (`when`) appear under the name when space permits and always in the job note. Hover or focus a frame for details. Click or tap to pin the note and again to dismiss it. The company name in the note links to its website. Escape dismisses an open note first. The monitor opens `body` and `items` in a separate window inside the room.
+
+`src/components/Office.astro` and `src/styles/office.css` position the text and controls. Each print has an 80 × 49 landscape in `src/scripts/office/prints.js` and a pixel logo in `src/content/logos.js`, both keyed by the job’s `logo`. Set the landmark description in `print` and the job title in `role`. If you abbreviate the role, add the full `title` for screen readers.
+
+The storefront and office sign share the `kernel` cube face in the same logo file. The pier cat in `harbor/cat.js` is 16 pixels tall. The 24-pixel tuxedo in `office/cat.js` uses the same pose on the room’s pixel grid. The PC and its animated duck display live in `office/computer.js`.
+
+The room is 480 art pixels wide. On phones it shows the middle 300px of the desk, moves the llama plush onto the PC and seats the cat beside the drawers. If you move the monitor in `desk.js`, update both widths in `office.css`.
 
 ## Library books
 
@@ -96,7 +114,7 @@ The Library panel shows the five newest posts from [blog.echen.io](https://blog.
 
 - Every place is a real `<button>` or `<a>` in tab order; focusing one shows its label.
 - Panels trap focus (the page behind is `inert`) and Escape closes them.
-- With reduced motion on, rain, petals, flicker, the fade, and other animation stop; neon stays lit.
+- With reduced motion on, the lights stay on and the water, weather and characters hold still. Theme changes are instant.
 - Without JavaScript, a plain list of links is shown.
 
 Deploying: see [DEPLOY.md](DEPLOY.md).

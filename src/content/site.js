@@ -3,12 +3,12 @@
 
 export const site = {
   name: "Eric Chen",
-  // The welcome sign hanging in the top corner: a small line over the town name,
-  // then the lines on the little plank hung underneath.
+  // The compact harbor sign shows the town and its first line. The full
+  // greeting and population are read aloud by screen readers.
   sign: { welcome: "Welcome to", town: "Echen", lines: ["Home of Eric Chen", "Pop. 1 (and a cat)"] },
   title: "Eric Chen · echen.io",
   description:
-    "Eric Chen's pixel town. Essays, photos, GPU kernels, and a cat, all in one little street.",
+    "Eric Chen's pixel town. Essays, photos, GPU kernels, and a cat, all in one little harbor.",
   url: "https://echen.io",
   twitter: "@below_ocean",
 };
@@ -41,47 +41,55 @@ export const places = {
 //   items: cards with a title, a small chip, text, and a link
 //   link:  one link under the text
 //   email: shows the address with a Copy button
-//   jobs:  hanging signs with pixel logos (Kernel works only)
-//   jobsTitle, itemsTitle: section headings above the signs and the cards
+//   jobs:  framed prints on the office wall (Kernel works only)
+//   jobsTitle, itemsTitle: section headings for the gallery and project list
 //   shelf: the bookshelf of recent blog posts (Library only)
 export const panels = {
   work: {
     title: "Kernel works",
-    lede: true,
     body: [
       "I write GPU kernels and work on LLM inference, at Together AI from December. Before this I was a machine learning engineer at Meta, working on ranking for Facebook Reels.",
     ],
-    // Cork-board signs hanging from pushpins, one per place I've worked. Picking a sign shows its details.
+    scene: "A cutaway of my office with three framed prints, a tuxedo cat, popcorn and a llama plush. A duck floats on the little screen on my PC.",
+    back: "Harbor",
+    monitor: "Projects",
+    desktop: "Back to desk",
+    // Framed prints with a landmark, company plaque and pop-up details.
     //   logo:   a key in src/content/logos.js (pixel art)
-    //   role:   short, written on the sign.  title: longer version for the details (optional)
+    //   role:   the job title shown in the note. Use title for its full accessible name.
     //   when, where, text, link: shown in the details; leave any out to skip it
     //   points: optional bullet list, if one line of `text` isn't enough
     jobsTitle: "Where I've worked",
     jobs: [
       {
         logo: "together",
+        print: "Golden Gate Bridge, San Francisco",
         name: "Together AI",
-        role: "Kernels & inference",
+        role: "Systems research engineer",
+        where: "San Francisco",
         when: "From Dec 2026",
         text: "GPU kernels and LLM inference for the AI cloud.",
         link: { label: "together.ai →", href: "https://together.ai" },
       },
       {
         logo: "meta",
+        print: "1 Hacker Way sign, Menlo Park",
         name: "Meta",
         role: "ML engineer",
         title: "Machine learning engineer",
+        where: "Menlo Park",
         when: "Aug 2025 to May 2026",
         text: "User engagement research for Facebook Reels (sorry for your addiction).",
         link: { label: "meta.com →", href: "https://meta.com" },
       },
       {
         logo: "viam",
+        print: "Columbus Circle, New York City",
         name: "Viam",
         role: "SWE intern",
         title: "Software engineer intern",
         when: "May to Aug 2024",
-        where: "New York",
+        where: "Columbus Circle, NYC",
         text: "Fixing GPU drivers for Raspberry Pi robots and pinpoint GPS control.",
         link: { label: "viam.com →", href: "https://viam.com" },
       },

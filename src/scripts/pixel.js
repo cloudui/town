@@ -1,11 +1,8 @@
 // Small pixel-drawing helpers shared by every module.
 
-// The scene is drawn at 320x180 "art pixels" and scaled up to fit the screen.
-export const BW = 320;
-export const BH = 180;
-
-// 4x4 ordered-dither matrix, used for sky gradients, halos, and tree shading.
-export const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+// Native harbor grid. Wider displays reveal more of the map.
+export const BW = 544;
+export const BH = 306;
 
 // 3x5 pixel font for signs. Each glyph is 15 bits, row by row.
 const FONT = {A:"010101111101101",B:"110101110101110",C:"011100100100011",D:"110101101101110",E:"111100110100111",F:"111100110100100",G:"011100101101011",H:"101101111101101",I:"111010010010111",J:"001001001101010",K:"101101110101101",L:"100100100100111",M:"101111111101101",N:"110101101101101",O:"010101101101010",P:"110101110100100",Q:"010101101110011",R:"110101110101101",S:"011100010001110",T:"111010010010010",U:"101101101101111",V:"101101101101010",W:"101101111111101",X:"101101010101101",Y:"101101010010010",Z:"111001010100111"," ":"000000000000000"};
@@ -35,10 +32,6 @@ export function txt(c, s, x, y, col, sc = 1) {
       for (let k = 0; k < 3; k++)
         if (g[r * 3 + k] === "1") c.fillRect(x + i * 4 * sc + k * sc, y + r * sc, sc, sc);
   }
-}
-
-export function textW(s, sc = 1) {
-  return s.length * 4 * sc - sc;
 }
 
 export function rgba(hex, a) {

@@ -1,0 +1,54 @@
+---
+// The room is painted behind real headings, captions and controls.
+import PixelLogo from "./PixelLogo.astro";
+import "../styles/office.css";
+
+const { work } = Astro.props;
+const ext = { target: "_blank", rel: "noopener" };
+---
+<section class="office" data-office data-exit={work.back} aria-labelledby="panel-title">
+  <canvas class="room" role="img" aria-label={work.scene}></canvas>
+  <h2 id="panel-title"><PixelLogo name="kernel" label="" />{work.title}</h2>
+  <h3 class="sr-only">{work.jobsTitle}</h3>
+  <div class="portraits">
+    {work.jobs.map((job, i) => (
+      <div class="portrait">
+        <button type="button" class="pick-job" aria-expanded="false" aria-controls={`job-${i}`} aria-label={`${job.name}, ${job.title || job.role}. ${job.print}`}>
+          <canvas class="picture" width="80" height="49" aria-hidden="true" data-painting={job.logo}></canvas>
+          <span class="plaque">
+            <span class="company"><PixelLogo name={job.logo} label="" />{job.name}</span>
+            {job.when && <small>{job.when}</small>}
+          </span>
+        </button>
+        <article class="caption" id={`job-${i}`} hidden>
+          <h3>{job.link ? <a href={job.link.href} {...ext}>{job.name} <svg aria-hidden="true" viewBox="0 0 9 9"><path fill="currentColor" d="M2 0h7v7H7V3H6v1H5v1H4v1H3v1H2v1H1v1H0V6h1V5h1V4h1V3h1V2H2z"/></svg></a> : job.name}</h3>
+          <strong>{job.role}</strong>
+          <div>{[job.where, job.when].filter(Boolean).map(detail => <span>{detail}</span>)}</div>
+          {job.text && <p>{job.text}</p>}
+          {job.points && <ul>{job.points.map((t) => <li>{t}</li>)}</ul>}
+        </article>
+      </div>
+    ))}
+  </div>
+  <div class="desk">
+    <button type="button" class="monitor" aria-haspopup="dialog">
+      <span>{work.monitor}</span>
+    </button>
+  </div>
+  <dialog class="projects" closedby="any" aria-labelledby="projects-title">
+    <header>
+      <h3 id="projects-title">{work.itemsTitle}</h3>
+      <form method="dialog"><button type="submit" class="pbtn" autofocus>← {work.desktop}</button></form>
+    </header>
+    {work.body.map(text => <p>{text}</p>)}
+    <ul class="list">
+      {work.items.map((it) => (
+        <li>
+          <div class="head"><h3>{it.title}</h3>{it.chip && <span class="chip">{it.chip}</span>}</div>
+          <p>{it.text}</p>
+          {it.link && <a href={it.link.href} {...ext}>{it.link.label}</a>}
+        </li>
+      ))}
+    </ul>
+  </dialog>
+</section>

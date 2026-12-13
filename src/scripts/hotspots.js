@@ -7,11 +7,11 @@
 // against the pixels, so clicks on transparent corners fall through.
 
 import { mk } from "./pixel.js";
-import { sprite, OBJECTS } from "./art.js";
+import { sprite } from "./art.js";
+import { mallSpot, harbor } from "./sprites.js";
 import { state } from "./state.js";
 
-// `obj` is the sprite that defines the shape. `rect` (optional, in the object's local
-// coordinates) narrows it to one part, like a single mall storefront.
+// Each diagonal storefront has its own link, sharing one mall sprite.
 export const SPOTS = [
   { id: "library", obj: "library" },
   { id: "booth",   obj: "booth" },
@@ -19,16 +19,14 @@ export const SPOTS = [
   { id: "cart",    obj: "cart" },
   { id: "cat",     obj: "cat" },
   { id: "mail",    obj: "mailbox" },
-  { id: "mall",    obj: "mall", rect: [0, 0, 80, 43] },
-  { id: "gh",      obj: "mall", rect: [3, 43, 22, 27] },
-  { id: "x",       obj: "mall", rect: [29, 43, 22, 27] },
-  { id: "in",      obj: "mall", rect: [55, 43, 22, 27] },
+  { id: "mall",    obj: "mall" },
+  { id: "gh",      obj: "mall" },
+  { id: "x",       obj: "mall" },
+  { id: "in",      obj: "mall" },
 ];
 
-const objIndex = Object.fromEntries(OBJECTS.map((o, i) => [o.id, i]));
-const objById = Object.fromEntries(OBJECTS.map((o) => [o.id, o]));
-// Topmost first, so the cat wins over the mailbox it sits on.
-const hitOrder = [...SPOTS].sort((a, b) => objIndex[b.obj] - objIndex[a.obj]);
+const order = Object.keys(harbor);
+const hitOrder = [...SPOTS].sort((a, b) => order.indexOf(b.obj) - order.indexOf(a.obj));
 
 let stage, tagEl, els = {}, geo = {}, onActivate;
 let lastPT = "mouse", armed = false;
@@ -39,34 +37,45 @@ let lastPT = "mouse", armed = false;
  */
 export function buildHotspots(outlineColor) {
   geo = {};
-  for (const sp of SPOTS) {
+  // The nearest roof or storefront claims each visible pixel first. Keep
+  // the source alpha intact so a resize can reveal the rest of an object.
+  const claimed = new Uint8Array(state.W * state.H);
+  for (const sp of hitOrder) {
     const s = sprite(sp.obj, state.mode);
-    let x0 = 0, y0 = 0, x1 = s.w, y1 = s.h;
-    if (sp.rect) {
-      const dy = objById[sp.obj].h - s.h; // PNGs are bottom-anchored
-      const [rx, ry, rw, rh] = sp.rect;
-      x0 = Math.max(0, rx); y0 = Math.max(0, ry - dy);
-      x1 = Math.min(s.w, rx + rw); y1 = Math.min(s.h, ry - dy + rh);
-    }
-    // shrink to the opaque pixels
-    let tx0 = x1, ty0 = y1, tx1 = x0, ty1 = y0;
-    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-      if (!s.mask[y * s.w + x]) continue;
+    const mask = s.mask.slice();
+    let tx0 = s.w, ty0 = s.h, tx1 = 0, ty1 = 0;
+    for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) {
+      const i = y * s.w + x;
+      if (!mask[i]) continue;
+      const px = state.ox + s.x + x, py = state.oy + s.y + y;
+      const index = px + py * state.W;
+      const otherStore = sp.obj === "mall" && mallSpot(s.x + x, s.y + y) !== sp.id;
+      if (otherStore || px < 0 || px >= state.W || py < 0 || py >= state.H || claimed[index]) {
+        mask[i] = 0;
+        continue;
+      }
+      claimed[index] = 1;
       if (x < tx0) tx0 = x; if (x >= tx1) tx1 = x + 1;
       if (y < ty0) ty0 = y; if (y >= ty1) ty1 = y + 1;
     }
     if (tx1 <= tx0) continue; // nothing to click
     const w = tx1 - tx0, h = ty1 - ty0;
 
-    const crop = mk(w, h);
-    crop.getContext("2d").drawImage(s.canvas, tx0, ty0, w, h, 0, 0, w, h);
+    const crop = mk(w, h), cc = crop.getContext("2d");
+    const pixels = cc.createImageData(w, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (mask[(ty0 + y) * s.w + tx0 + x]) pixels.data[(y * w + x) * 4 + 3] = 255;
+    }
+    cc.putImageData(pixels, 0, 0);
     const o = mk(w + 2, h + 2), oc = o.getContext("2d");
     for (const [dx, dy] of [[0, 1], [2, 1], [1, 0], [1, 2]]) oc.drawImage(crop, dx, dy);
     oc.globalCompositeOperation = "source-in";
     oc.fillStyle = outlineColor;
     oc.fillRect(0, 0, w + 2, h + 2);
 
-    geo[sp.id] = { s, x0: tx0, y0: ty0, x1: tx1, y1: ty1, crop, outline: o };
+    oc.globalCompositeOperation = "destination-out";
+    oc.drawImage(crop, 1, 1);
+    geo[sp.id] = { s, x0: tx0, y0: ty0, x1: tx1, y1: ty1, mask, outline: o };
   }
   positionSpots();
 }
@@ -106,7 +115,7 @@ function hitTest(e, tol) {
     for (let dy = -tol; dy <= tol; dy++) for (let dx = -tol; dx <= tol; dx++) {
       const x = lx + dx, y = ly + dy;
       if (x < g.x0 || x >= g.x1 || y < g.y0 || y >= g.y1) continue;
-      if (g.s.mask[y * g.s.w + x]) return sp.id;
+      if (g.mask[y * g.s.w + x]) return sp.id;
     }
   }
   return null;
@@ -118,7 +127,6 @@ export function drawHover(ctx) {
   if (!b) return;
   const g = geo[state.hover];
   ctx.drawImage(g.outline, b.x - 1, b.y - 1);
-  ctx.drawImage(g.crop, b.x, b.y);
 }
 
 export function setHover(id) {
@@ -133,9 +141,18 @@ export function placeTag() {
   const name = el.dataset.name, p = state.pets;
   const sub = el.dataset.pet !== undefined && p ? `Petted ${p} ${p === 1 ? "time" : "times"}` : el.dataset.blurb;
   tagEl.replaceChildren(name, Object.assign(document.createElement("small"), { textContent: sub }));
-  tagEl.style.left = (b.x + b.w / 2) * state.S + "px";
-  tagEl.style.top = b.y * state.S + "px";
   tagEl.hidden = false;
+  const scroller = stage.parentElement;
+  const center = (b.x + b.w / 2) * state.S;
+  const pad = tagEl.offsetWidth / 2 + 12;
+  const left = scroller.scrollLeft;
+  if ((b.x + b.w) * state.S < left || b.x * state.S > left + scroller.clientWidth) {
+    tagEl.hidden = true;
+    return;
+  }
+  tagEl.style.left = Math.max(left + pad, Math.min(left + scroller.clientWidth - pad, center)) + "px";
+  const minY = scroller.clientWidth < 720 ? 146 : 82;
+  tagEl.style.top = Math.max(minY, b.y * state.S) + "px";
 }
 
 /**
@@ -146,6 +163,10 @@ export function initHotspots(stageEl, tag, activate) {
   stage = stageEl;
   tagEl = tag;
   onActivate = activate;
+  stage.parentElement.addEventListener("scroll", () => {
+    if (state.hover && (lastPT === "touch" || !els[state.hover]?.matches(":focus"))) setHover(null);
+    else if (state.hover) placeTag();
+  });
 
   for (const el of stage.querySelectorAll("[data-spot]")) {
     const id = el.dataset.spot;

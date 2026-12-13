@@ -8,9 +8,8 @@
 
 import { mk } from "./pixel.js";
 import { P } from "./palette.js";
-import { OBJECTS } from "./sprites.js";
+import { harbor } from "./sprites.js";
 
-const byId = Object.fromEntries(OBJECTS.map((o) => [o.id, o]));
 const images = {}; // "day/library" -> loaded <img>
 const cache = {};  // "day/library" -> sprite record
 
@@ -19,9 +18,9 @@ export async function loadArt(manifest, base = "/art/") {
   const jobs = [];
   for (const mode of ["day", "night"]) {
     for (const id of manifest[mode] || []) {
-      const obj = byId[id];
+      const obj = harbor[id];
       if (!obj) {
-        console.warn(`art/${mode}/${id}.png doesn't match any object. Known names: ${Object.keys(byId).join(", ")}`);
+        console.warn(`art/${mode}/${id}.png doesn't match any object. Known names: ${Object.keys(harbor).join(", ")}`);
         continue;
       }
       jobs.push(
@@ -56,7 +55,7 @@ export async function loadArt(manifest, base = "/art/") {
 export function sprite(id, mode) {
   const key = `${mode}/${id}`;
   if (cache[key]) return cache[key];
-  const obj = byId[id], img = images[key];
+  const obj = harbor[id], img = images[key];
   let canvas;
   if (img) {
     canvas = mk(img.naturalWidth, img.naturalHeight);
@@ -71,5 +70,3 @@ export function sprite(id, mode) {
   for (let i = 0; i < mask.length; i++) mask[i] = px[i * 4 + 3] > 0 ? 1 : 0;
   return (cache[key] = { id, canvas, mask, w, h, x: obj.x, y: obj.y + obj.h - h, custom: !!img });
 }
-
-export { OBJECTS };

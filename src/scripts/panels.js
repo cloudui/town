@@ -3,26 +3,37 @@
 
 import { photoClick, photoKey } from "./photobooth.js";
 import { initPickers } from "./picker.js";
+import { enterOffice } from "./office/index.js";
 
 const app = document.getElementById("app");
 const panel = document.getElementById("panel");
 const body = document.getElementById("panel-body");
 const closeBtn = document.getElementById("panel-close");
 const card = panel.querySelector(".card");
+const closeText = closeBtn.textContent;
 let returnFocus = null;
+let leaveOffice;
 
 export function openPanel(id, from) {
   const tpl = document.getElementById("t-" + id);
   if (!tpl) return;
   if (panel.hidden) returnFocus = from || document.activeElement;
+  leaveOffice?.();
   body.replaceChildren(tpl.content.cloneNode(true));
+  const office = body.querySelector("[data-office]");
+  panel.classList.toggle("office-open", !!office);
+  closeBtn.textContent = office ? "← " + office.dataset.exit : closeText;
   card.classList.toggle("wide", tpl.dataset.wide !== undefined);
   panel.hidden = false;
+  card.scrollTop = 0;
+  leaveOffice = office && enterOffice(office);
   app.inert = true; // keep Tab inside the card
   closeBtn.focus();
 }
 
 export function closePanel() {
+  leaveOffice?.();
+  leaveOffice = null;
   panel.hidden = true;
   app.inert = false;
   if (returnFocus && returnFocus.focus) returnFocus.focus();
@@ -58,7 +69,7 @@ export function initPanels() {
     if (btn) copy(btn);
   });
   addEventListener("keydown", (e) => {
-    if (panel.hidden) return;
+    if (panel.hidden || body.querySelector("dialog[open]")) return;
     if (photoKey(e, body)) return e.preventDefault();
     if (e.key === "Escape") closePanel();
   });

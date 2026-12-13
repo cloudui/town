@@ -1,4 +1,4 @@
-// Pick-one rows inside a panel: the Library's bookshelf and the Kernel works job signs.
+// Pick-one rows inside a panel: the Library's bookshelf.
 // Hovering, focusing, or clicking an item shows its blurb in the box below the row.
 //
 // Markup (see Panels.astro): a [data-picker] wrapper holding the items ([data-pick])
