@@ -127,7 +127,7 @@ export const panels = {
       {
         title: "Blue Shoes",
         icon: "heart",
-        screenshot: { file: "life-connections.webp", focus: "36%", alt: "Two friends walk along the water by the Golden Gate Bridge at dusk." },
+        screenshot: { file: "blue-shoes.webp", focus: "40%", alt: "Three pixel friends stand between two tents at a campsite. Jason says, Ah. Seems like you took my shoes." },
         text: "My short pixel film about a friendship that began when I went home in the wrong shoes. It grew out of Life Connections, my simulation of how people meet and drift apart.",
         link: { label: "Watch the film", href: "https://cloudui.github.io/lifesim/?film=blue-shoes" },
       },
