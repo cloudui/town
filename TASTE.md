@@ -56,9 +56,9 @@ Eric wants the site to be his, and he is learning pixel art to get there. Code-d
 
 ## Still to collect
 
-Eric is building these lists over time. Add to them only when he says so.
+Eric is building these lists over time. Add to them only when he says so. Ideas he liked but hasn't committed to are in `IDEAS.md`.
 
 - **Places from his life** that could become scenes: _not decided yet_
 - **Objects for the rooms**: Rubik's cube, camera. _More to come._
 - **Books he's reading or that shaped him**, for the Library: _not decided yet_
-- **Easter eggs**: the lighthouse conversation. _More to come._
+- **Easter eggs**: the lighthouse conversation. More candidates are in `IDEAS.md`.
