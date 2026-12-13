@@ -253,7 +253,7 @@ function popcorn(c, night) {
   c.restore();
 }
 
-export function desk(c, p, compact) {
+export function desk(c, p, compact, lights) {
   const night = !p.day;
   if (night) {
     light(c, 194, 48, 83, 61, "#65ffff", 0.15);
@@ -271,7 +271,7 @@ export function desk(c, p, compact) {
   computer(c, night, compact);
   if (christmas) {
     cocoa(c, p);
-    indoorTree(c, p, compact ? 120 : 410, 114, compact ? 44 : 67, true);
+    indoorTree(c, p, compact ? 120 : 410, 114, compact ? 44 : 67, lights, true);
     if (compact) stockings(c, p, 267, 78);
   } else popcorn(c, night);
   // The bookshelves are out of frame on phones.

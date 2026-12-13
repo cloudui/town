@@ -3,7 +3,7 @@ import { sittingCat } from "./cat.js";
 import { R } from "../pixel.js";
 import { christmas } from "../season.js";
 import { santaHat, scarf } from "../christmas/finery.js";
-import { counter, mittens } from "../christmas/street.js";
+import { cameraSign, cocoaSign, counter, mittens, winterBench, canopyLift } from "../christmas/street.js";
 import { block, cream, honey, ink, line, oval, poly, spriteGrid, wall } from "./pixels.js";
 
 export function booth(c, p) {
@@ -41,6 +41,7 @@ export function booth(c, p) {
   });
   R(c, 147, 157, 2, 17, ink);
   R(c, 156, 157, 2, 15, ink);
+  if (christmas) return cameraSign(c, p);
   spriteGrid(
     c,
     141,
@@ -107,16 +108,20 @@ export function cart(c, p) {
   wall(c, 262, 177, 28, 13, -1, (f) => {
     R(f, 1, 1, 26, 11, "#ebb67f");
     for (let i = 2; i < 28; i += 4) R(f, i, 2, 2, 10, "#db7665");
+    if (christmas) return;
     oval(f, 14, 6, 6, 5, "#bc4852");
-    if (christmas) spriteGrid(f, 10, 2, [".w.w....", "..w.w...", ".w.w....", "wwwwwww.", "wwwww.w.", "wwwwwww.", ".www...."], { w: cream });
-    else spriteGrid(f, 11, 2, ["..ww..", ".wwww.", "wpwwpw", "ppwwpp", ".yyyy.", "..yy..", "..yy.."], { w: cream, p: "#ffb4b2", y: honey });
+    spriteGrid(f, 11, 2, ["..ww..", ".wwww.", "wpwwpw", "ppwwpp", ".yyyy.", "..yy..", "..yy.."], { w: cream, p: "#ffb4b2", y: honey });
   });
   block(c, 262, 165, 30, 18, 3, "#ae4f52", "#723750", p.day ? "#ffd993" : "#ca8773");
-  R(c, 255, 130, 4, 24, "#863d47");
-  R(c, 256, 131, 1, 23, "#ffc27e");
-  line(c, 256, 147, 246, 142, "#784153", 2);
-  if (christmas) counter(c, p);
-  else for (let i = 0; i < 3; i++) {
+  const lift = christmas ? canopyLift : 0;
+  const pole = christmas ? 253 : 255;
+  R(c, pole, 130 - lift, 4, 24 + lift, "#863d47");
+  R(c, pole + 1, 131 - lift, 1, 23 + lift, "#ffc27e");
+  line(c, pole + 1, 147 - lift, 246, 142 - lift, "#784153", 2);
+  if (christmas) {
+    cocoaSign(c, p);
+    counter(c, p);
+  } else for (let i = 0; i < 3; i++) {
     const x = 264 + i * 7,
       y = 155 - i * 3;
     poly(
@@ -136,7 +141,7 @@ export function cart(c, p) {
   wheel(c, 286, 166);
   // Scalloped parasol. Stripes fan out from the finial.
   const x = 260,
-    y = 114;
+    y = 114 - lift;
   oval(c, x, y + 18, 26, 6, "#9f4350");
   for (let i = -4; i < 4; i++) {
     const a = Math.round(27 * Math.sin((i * Math.PI) / 8)),
@@ -168,7 +173,8 @@ export function cart(c, p) {
 }
 
 // The slatted bench at the end of the pier. The figure is a separate sprite so a PNG can replace it.
-export function bench(c) {
+export function bench(c, p) {
+  if (christmas) return winterBench(c, p);
   for (const x of [331, 351]) {
     R(c, x, 246 + ((x - 331) >> 1), 3, 15, ink);
     R(c, x + 9, 242 + ((x - 331) >> 1), 2, 13, ink);

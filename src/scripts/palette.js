@@ -43,7 +43,9 @@ const reading = {
 export const P = {
   day: {
     day: true,
+    heart: { k: "#702541", r: "#f04b65", w: "#ffe7c8" },
     winter: {
+      bench: ["#66344a", "#b55b40", "#f4a360"],
       sea: [[65, 106, 148], [139, 179, 201]],
       foam: ["#c2def16a", "#f0f9ff77", "#273e6b28"],
       shadows: ["#344e7288", "#243961c2", "#385b7b", "#aff1ff55"],
@@ -108,7 +110,9 @@ export const P = {
   },
   night: {
     day: false,
+    heart: { k: "#58203f", r: "#ff8474", w: "#fff6cf" },
     winter: {
+      bench: ["#482439", "#8d4242", "#e7854f"],
       smoke: "#c6c8e6",
       melt: "#4d557f",
       snow: ["#40466d", "#596599", "#778bc0", "#a5bde5", "#d0e3ff"],

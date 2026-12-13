@@ -7,6 +7,7 @@ import { christmas } from "../season.js";
 import { harborLights } from "../christmas/lights.js";
 import { snowman, snowCat } from "../christmas/finery.js";
 import { pierFir } from "../christmas/tree.js";
+import { prepareVisitor } from "../christmas/visitor.js";
 import { P } from "../palette.js";
 import { mk } from "../pixel.js";
 import { sprite } from "../art.js";
@@ -42,8 +43,8 @@ export function buildHarbor() {
     oval(c, pierFir.x - (p.day ? 10 : 0), pierFir.y, 25, 9, p.reading.shadow);
     draw("tree");
   }
-  bench(c);
-  draw("visitor");
+  bench(c, p);
+  if (!christmas || !prepareVisitor(sprite("visitor", mode), p)) draw("visitor");
   draw("cat");
   rail(c, p);
   if (christmas) harborLights(c, p, id => sprite(id, mode).custom);

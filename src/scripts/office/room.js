@@ -1,9 +1,8 @@
 // Elevation of the shop with its front removed. The window faces the lighthouse.
 import { R, rng } from "../pixel.js";
 import { christmas } from "../season.js";
-import { indoorGarland, stockings } from "../christmas/rooms.js";
+import { indoorGarland, roomBulb, stockings } from "../christmas/rooms.js";
 import { officeFrost, windowSnow } from "../christmas/windows.js";
-import { bulb } from "../christmas/lights.js";
 import { line, oval, poly, light, pick, ink } from "../harbor/pixels.js";
 import { trim, wood, wash, plant, books, stack, vine, drawer, llama, edge, gold, cream } from "./furniture.js";
 
@@ -68,7 +67,7 @@ export function structure(c, w, h, p, roof = p.jade) {
   }
 }
 
-function fixtures(c, w, p, title, prints) {
+function fixtures(c, w, p, title, prints, lights) {
   const night = !p.day;
   const [cx, top, tw, th] = title;
   const compact = w === 300,
@@ -90,7 +89,7 @@ function fixtures(c, w, p, title, prints) {
     if (x % 23 !== 8 || Math.abs(x - cx) < signW / 2) continue;
     R(c, x - 1, y, 3, 3, edge);
     if (christmas) {
-      bulb(c, p, x, y + 4, Math.floor(x / 23) % 6);
+      roomBulb(c, p, x, y + 4, Math.floor(x / 23) % 6, lights);
       continue;
     }
     oval(c, x, y + 4, 2, 2, "#bc6b50");
@@ -317,14 +316,14 @@ export function room(c, scene, title, prints) {
     seaWindow(c, base, scene.palette);
     bookcase(c, base, night);
     if (christmas) {
-      indoorGarland(c, scene.palette, 405, 66, 56);
+      indoorGarland(c, scene.palette, 405, 66, 56, scene.lights);
       stockings(c, scene.palette, 417, 129);
     }
     nook(c, base);
     if (scene.cat.custom) c.drawImage(scene.cat.canvas, 42, base + 59 - scene.cat.h);
   }
   for (const [x, y] of prints) light(c, x, y + 40, 76, 102, "#ffa44f", night ? 0.095 : 0.045);
-  fixtures(c, w, scene.palette, title, prints);
+  fixtures(c, w, scene.palette, title, prints, scene.lights);
 }
 
 // Leave the eave and foundation transparent. Only the interior catches the

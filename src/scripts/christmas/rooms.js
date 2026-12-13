@@ -76,14 +76,34 @@ function smallGpuGift(c, p, x, y) {
   bow(c, p, x, y - 15);
 }
 
-export function indoorTree(c, p, x, y, height, office = false) {
+// The rooms darken the wall and furniture after painting. Save the bulbs in
+// room coordinates so their cores stay bright through that last shadow pass.
+export function roomBulb(c, p, x, y, i, lights, onTree = false) {
+  if (p.day) return bulb(c, p, x, y, i);
+  const { e, f } = c.getTransform();
+  lights.push([x + e, y + f, i, onTree]);
+}
+
+export function lightRoom(c, p, lights) {
+  for (const [x, y, i, onTree] of lights) {
+    bulb(c, p, x, y, i);
+    // Tree lights are close enough to share the glow of their neighbors.
+    if (onTree) continue;
+    const color = p.winter.bulbs[i];
+    light(c, x, y, 11, 10, color, 0.26);
+    light(c, x, y, 4, 4, color, 0.4);
+    R(c, x, y, 1, 1, cream);
+  }
+}
+
+export function indoorTree(c, p, x, y, height, lights, office = false) {
   const tree = { x, y, height };
   const { fir: green, gold } = p.winter;
   const radius = Math.floor(height * 0.43);
   oval(c, x, y - 1, radius, 4, p.reading.shadow);
   light(c, x, y - height / 2, height, height, gold[1], p.day ? 0.1 : 0.18);
   fir(c, p, tree);
-  trimFir(tree, (u, v, i) => R(c, u, v, 1, 1, gold[i % 2 ? 0 : 2]), (u, v, i) => bulb(c, p, u, v, i));
+  trimFir(tree, (u, v, i) => R(c, u, v, 1, 1, gold[i % 2 ? 0 : 2]), (u, v, i) => roomBulb(c, p, u, v, i, lights, true));
   light(c, x, y - height - 3, 12, 12, gold[2], p.day ? 0.25 : 0.55);
   if (office) {
     wrapped(c, p, x - 12, y + 2, 16, 14, green);
@@ -181,10 +201,11 @@ export function cocoa(c, p) {
   ], { k: ink, r: red[1], R: red[2], h: red[3], w: cream, d: p.reading.pages[2], c: cocoa, y: gold[2] });
 }
 
-export function indoorGarland(c, p, x, y, width) {
+export function indoorGarland(c, p, x, y, width, lights, title) {
   const span = Math.round(width / Math.max(1, Math.round(width / 40)));
   garland(c, p, x, y, width, 0, span, (u, v, i) => {
-    if (i % 2 === 0) bulb(c, p, u, v, i);
+    if (title !== undefined && Math.abs(u - title) < 50) return;
+    if (i % 2 === 0) roomBulb(c, p, u, v, Math.floor((u - x) / 16) % 6, lights);
     else R(c, u, v - 1, 2, 2, p.winter.red[2]);
   });
 }

@@ -1,24 +1,29 @@
 // Map transitions and hearts. Ambient animation lives in harbor/weather.js.
-import { R, HEART } from "./pixel.js";
+import { spriteGrid } from "./harbor/pixels.js";
+import { P } from "./palette.js";
 import { sprite } from "./art.js";
 import { state, reduceMQ } from "./state.js";
 
 const fx = { hearts: [], fade: null };
+const heart = ["..k.k..", ".krkrk.", "krwrrrk", ".krrrk.", "..krk..", "...k..."];
+const heartDuration = 1300, heartRise = 19, heartGap = heart.length + 2;
+// Leave the whole flight path clear, including the tip of the label's arrow.
+export const heartClearance = heartGap + heartRise + 2;
 
 /** A heart floats up from the cat when it's petted. */
 export function addHeart() {
   if (reduceMQ.matches) return;
   const c = sprite("cat", state.mode);
-  fx.hearts.push({ x: state.ox + c.x + 2 + ((Math.random() * 4) | 0), y: state.oy + c.y - 4, t0: performance.now() });
+  fx.hearts.push({ x: state.ox + c.x + 1 + ((Math.random() * 4) | 0), y: state.oy + c.y - heartGap, t0: performance.now() });
 }
 
 export function drawHearts(ctx, t) {
-  fx.hearts = fx.hearts.filter((h) => t - h.t0 < 1300);
-  const col = state.mode === "night" ? "#ff8474" : "#e9737f";
+  fx.hearts = fx.hearts.filter((h) => t - h.t0 < heartDuration);
   for (const h of fx.hearts) {
-    const y = Math.round(h.y - (t - h.t0) / 70);
-    ctx.globalAlpha = 1 - (t - h.t0) / 1300;
-    HEART.forEach((row, ry) => { for (let rx = 0; rx < 5; rx++) if (row[rx] === "1") R(ctx, h.x + rx, y + ry, 1, 1, col); });
+    const progress = (t - h.t0) / heartDuration;
+    const y = Math.round(h.y - progress * heartRise);
+    ctx.globalAlpha = 1 - progress * progress;
+    spriteGrid(ctx, h.x, y, heart, P[state.mode].heart);
   }
   ctx.globalAlpha = 1;
 }

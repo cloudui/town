@@ -145,14 +145,19 @@ body { margin: 0; background: var(--page); color: var(--ink); font: 20px/1.4 var
   position: relative;
   --snow: #f6fcff;
   --ice: #b7d9f0;
-  --holly: #23755a;
-  --leaf: #46a46e;
-  --berry: #df3e42;
+  --leaf-rim: #173f43;
+  --holly: #227558;
+  --leaf: #73c770;
+  --berry-rim: #752039;
+  --berry: #f0443e;
 }
 [data-season="christmas"][data-mode="night"] .welcome {
   --snow: #c9dcfa;
   --ice: #7f98c4;
-  --holly: #256759;
+  --leaf-rim: #101830;
+  --holly: #248263;
+  --leaf: #62c488;
+  --berry: #ff5a49;
 }
 [data-season="christmas"] .welcome::before {
   content: "";
@@ -165,17 +170,13 @@ body { margin: 0; background: var(--page); color: var(--ink); font: 20px/1.4 var
   box-shadow: inset 0 -3px var(--ice);
   clip-path: polygon(0 30%, 9% 30%, 9% 0, 39% 0, 39% 30%, 57% 30%, 57% 60%, 100% 60%, 100% 90%, 20% 90%, 20% 100%, 0 100%);
 }
-[data-season="christmas"] .welcome::after {
-  content: "";
+.welcome .holly { display: none; }
+[data-season="christmas"] .welcome .holly {
+  display: block;
   position: absolute;
-  top: -4px;
-  right: 4px;
-  width: 4px;
-  height: 4px;
-  background: var(--berry);
-  box-shadow: 4px 4px var(--berry), -4px 4px var(--berry),
-    -4px 0 var(--holly), -8px 0 var(--leaf), -12px 0 var(--holly), -8px -4px var(--leaf), -12px -4px var(--holly), -16px -4px var(--holly),
-    4px 0 var(--leaf), 8px 0 var(--holly), 4px -4px var(--leaf), 8px -4px var(--holly), 8px -8px var(--holly);
+  top: -16px;
+  right: -17px;
+  width: 55px;
 }
 .welcome h1 { margin: 0; font: 700 32px/1 var(--pixel); letter-spacing: .02em; text-shadow: 2px 2px var(--letter-shadow); }
 .welcome p { margin: 0; font: 400 14px/1.25 var(--pixel); color: var(--subtitle); text-shadow: var(--sub-shadow, none); }
@@ -195,7 +196,7 @@ body { margin: 0; background: var(--page); color: var(--ink); font: 20px/1.4 var
   content: "";
   position: absolute;
   bottom: -14px;
-  left: 50%;
+  left: clamp(9px, 50% + var(--tip-offset, 0px) - 3px, 100% - 15px);
   width: 6px;
   height: 6px;
   background: #ffce90;
@@ -207,6 +208,7 @@ body { margin: 0; background: var(--page); color: var(--ink); font: 20px/1.4 var
   .hud.bottom { padding-bottom: max(21px, env(safe-area-inset-bottom)); }
   .welcome { column-gap: 6px; padding: 3px 9px 5px 4px; }
   .welcome svg { width: 33px; }
+  [data-season="christmas"] .welcome .holly { width: 44px; right: -15px; top: -13px; }
   .welcome h1 { font-size: 24px; }
   .welcome p { font-size: 12px; }
   .hud .pbtn { padding: 7px 8px; font-size: 16px; gap: 7px; }

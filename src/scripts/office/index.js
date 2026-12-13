@@ -10,6 +10,7 @@ import { room, lighting, windowWeather } from "./room.js";
 import { desk, animateDesk } from "./desk.js";
 import { christmas } from "../season.js";
 import { localDay, adventCalendar } from "../christmas/calendar.js";
+import { lightRoom } from "../christmas/rooms.js";
 import { december } from "../../content/site.js";
 
 // A frame previews on hover or keyboard focus. Press to keep the note
@@ -120,7 +121,7 @@ export function enterOffice(office) {
     office.querySelectorAll("[data-painting]").forEach((print) => paintPrint(print, palette));
     const base = h - 136;
     const cat = sprite("cat", theme);
-    scene = { image, night, compact, base, palette, cat };
+    scene = { image, night, compact, base, palette, cat, lights: [] };
     const box = (el) => {
       const b = el.getBoundingClientRect();
       return [
@@ -134,10 +135,11 @@ export function enterOffice(office) {
     c.save();
     c.translate(compact ? -90 : 0, base);
     if (christmas) adventCalendar(c, palette, today);
-    desk(c, palette, compact);
+    desk(c, palette, compact, scene.lights);
     c.restore();
     glowHighlights(c, palette.day);
     lighting(c, scene);
+    if (christmas && night) lightRoom(c, palette, scene.lights);
     draw(0);
     if (!reduceMQ.matches) frame = requestAnimationFrame(tick);
   }

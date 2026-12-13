@@ -9,8 +9,10 @@
 import { mk } from "./pixel.js";
 import { sprite } from "./art.js";
 import { mallSpot, harbor } from "./sprites.js";
-import { state } from "./state.js";
+import { state, reduceMQ } from "./state.js";
+import { heartClearance } from "./effects.js";
 import { christmas } from "./season.js";
+import { overSteam } from "./christmas/street.js";
 
 // Each diagonal storefront has its own link, sharing one mall sprite.
 export const SPOTS = [
@@ -120,6 +122,8 @@ function hitTest(e, tolerance) {
     if (!g) continue;
     const lx = px - (state.ox + g.s.x), ly = py - (state.oy + g.s.y);
     if (lx < g.x0 - tol || lx >= g.x1 + tol || ly < g.y0 - tol || ly >= g.y1 + tol) continue;
+    // Animated steam lives outside the static alpha mask of the stand.
+    if (christmas && sp.id === "cart" && !g.s.custom && overSteam(px - state.ox, py - state.oy)) return sp.id;
     for (let dy = -tol; dy <= tol; dy++) for (let dx = -tol; dx <= tol; dx++) {
       const x = lx + dx, y = ly + dy;
       if (x < g.x0 || x >= g.x1 || y < g.y0 || y >= g.y1) continue;
@@ -158,9 +162,13 @@ export function placeTag() {
     tagEl.hidden = true;
     return;
   }
-  tagEl.style.left = Math.max(left + pad, Math.min(left + scroller.clientWidth - pad, center)) + "px";
+  const tagCenter = Math.max(left + pad, Math.min(left + scroller.clientWidth - pad, center));
+  tagEl.style.left = tagCenter + "px";
+  tagEl.style.setProperty("--tip-offset", (center - tagCenter) + "px");
   const minY = scroller.clientWidth < 720 ? 146 : 82;
-  tagEl.style.top = Math.max(minY, b.y * state.S) + "px";
+  const pet = el.dataset.pet !== undefined && !reduceMQ.matches;
+  const top = pet ? state.oy + geo[state.hover].s.y - heartClearance : b.y;
+  tagEl.style.top = Math.max(minY, top * state.S) + "px";
 }
 
 /**

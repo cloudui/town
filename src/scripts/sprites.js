@@ -3,6 +3,7 @@ import { library, mall, shop } from "./harbor/buildings.js";
 import { booth, cart, cat, mail, visitor } from "./harbor/neighbors.js";
 import { christmas } from "./season.js";
 import { pierTree } from "./christmas/tree.js";
+import { canopyLift } from "./christmas/street.js";
 
 function place(x, y, w, h, draw, headroom = 0) {
   return {
@@ -23,7 +24,7 @@ export const harbor = {
   library: place(108, 25, 158, 153, library),
   mall: place(-12, 94, 154, 146, mall),
   booth: place(136, 154, 46, 73, booth),
-  cart: place(238, 114, 62, 73, cart),
+  cart: place(238, 114, 62, 73, cart, christmas ? canopyLift : 0),
   mailbox: place(188, 170, 32, 42, mail),
   tree: place(281, 154, 55, 85, pierTree),
   // Roomy enough for a hat above the head and a scarf blowing to the left.

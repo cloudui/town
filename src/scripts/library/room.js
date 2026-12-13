@@ -155,7 +155,7 @@ function pendant(c, x, y, a) {
   light(c, x, y + 5, 13, 13, a.glow, 0.55);
 }
 
-export function room(c, { w, h, compact, p, title }) {
+export function room(c, { w, h, compact, p, title, lights }) {
   const a = p.reading;
   structure(c, w, h, p, p.clay);
   wash(c, 15, 21, w - 30, h - 99, ...a.wallpaper.slice(0, 3));
@@ -185,7 +185,7 @@ export function room(c, { w, h, compact, p, title }) {
     vine(c, 298, 19, 42);
     vine(c, 332, 19, 24);
   }
-  if (christmas) indoorGarland(c, p, 12, 18, w - 24);
+  if (christmas) indoorGarland(c, p, 12, 18, w - 24, lights, title);
   trim(c, title - 47, 5, 94, 24, a.dark, gold, a.brass[0]);
   for (const d of [-1, 1]) R(c, title + d * 42, 16, 2, 2, gold);
   if (!compact) {

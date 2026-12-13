@@ -3,6 +3,7 @@ import { R } from "../pixel.js";
 import { cream, light, ink } from "../harbor/pixels.js";
 import { reduceMQ } from "../state.js";
 import { pierFir, starY, trimFir } from "./tree.js";
+import { canopyLift } from "./street.js";
 
 let bulbs = [], start = -Infinity, steady = false, hasTree;
 export const lanterns = [[64,75], [95,227], [181,197], [321,122], [391,85], [243,222], [321,260], [388,234], [462,42]];
@@ -82,7 +83,7 @@ export function harborLights(c, p, custom) {
   if (!custom("cart")) {
     for (let i = -3; i <= 3; i++) {
       const angle = i * Math.PI / 8;
-      hang(266 + Math.round(27 * Math.sin(angle)), 138 + Math.round(6 * Math.cos(angle)), (i + 3) % 6);
+      hang(266 + Math.round(27 * Math.sin(angle)), 138 - canopyLift + Math.round(6 * Math.cos(angle)), (i + 3) % 6);
     }
   }
   hasTree = !custom("tree");

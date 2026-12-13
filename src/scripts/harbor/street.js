@@ -421,7 +421,7 @@ export function pier(c, p) {
       ],
       "#56345566",
     );
-    poly(
+    if (!christmas) poly(
       c,
       [
         [316, 258],
@@ -451,7 +451,7 @@ export function pier(c, p) {
 
   if (!christmas) crates(c);
   if (!p.day) light(c, 349, 253, 53, 35, "#ff9a4e", 0.25);
-  oval(c, 349, 259, 22, 7, "#2d153d77");
+  if (!christmas) oval(c, 349, 259, 22, 7, "#2d153d77");
   oval(c, 372, 249, 11, 4, "#2d153d70");
 }
 

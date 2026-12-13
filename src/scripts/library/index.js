@@ -6,7 +6,7 @@ import { light } from "../harbor/pixels.js";
 import { room } from "./room.js";
 import { furniture, lectern, reader } from "./furniture.js";
 import { christmas } from "../season.js";
-import { indoorTree, stockings } from "../christmas/rooms.js";
+import { indoorTree, lightRoom, stockings } from "../christmas/rooms.js";
 import { windowSnow } from "../christmas/windows.js";
 import { countdown } from "../christmas/calendar.js";
 
@@ -58,7 +58,8 @@ function paint(c, scene) {
     // These lights sit in front of the bookcase shadows. On phones the
     // tree fits between the card catalog and the underside of the lectern.
     if (!compact) stockings(c, p, 44, 181);
-    indoorTree(c, p, compact ? 198 : 444, compact ? h - 61 : scene.floor, compact ? 32 : 62);
+    indoorTree(c, p, compact ? 198 : 444, compact ? h - 61 : scene.floor, compact ? 32 : 62, scene.lights);
+    if (!p.day) lightRoom(c, p, scene.lights);
   }
 }
 
@@ -98,6 +99,7 @@ export function enterLibrary(library) {
     canvas.height = h;
     scene = {
       w, h, compact,
+      lights: [],
       p: P[document.documentElement.dataset.mode],
       image: mk(w, h),
       title: Math.round((heading.left + heading.width / 2 - bounds.left) * scale),

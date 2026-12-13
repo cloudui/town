@@ -3,7 +3,7 @@
 import { loadArt } from "./art.js";
 import { state } from "./state.js";
 import { initScene, setMode } from "./scene.js";
-import { initHotspots, placeTag, setHover } from "./hotspots.js";
+import { initHotspots, setHover } from "./hotspots.js";
 import { initPanels, openPanel } from "./panels.js";
 import { initTheme, currentMode, paintToggle } from "./theme.js";
 import { addHeart } from "./effects.js";
@@ -24,7 +24,6 @@ function activate(id, el) {
     state.pets++;
     addHeart();
     setHover(id);
-    placeTag();
     return;
   }
   if (el.dataset.panel) openPanel(el.dataset.panel, el);

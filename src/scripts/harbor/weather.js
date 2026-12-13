@@ -9,6 +9,7 @@ import { christmas } from "../season.js";
 import { seedSnow, snowfall } from "../christmas/snow.js";
 import { animateLights, lanterns } from "../christmas/lights.js";
 import { warmAir } from "../christmas/street.js";
+import { animateVisitor } from "../christmas/visitor.js";
 import { P } from "../palette.js";
 
 // Separable box blur with a running sum. Keeps the light identical in browsers
@@ -128,6 +129,7 @@ export function animateHarbor(c, time) {
   c.save();
   c.translate(state.ox, state.oy);
   // A few small animations, independent of the rain.
+  if (christmas) animateVisitor(c, sprite("visitor", state.mode), t, still);
   if (!sprite("cat", state.mode).custom) animateCat(c, 364, 234, t, still);
   if (christmas) warmAir(c, P[state.mode], t, id => sprite(id, state.mode).custom);
   else if (!still && !sprite("shop", state.mode).custom) {

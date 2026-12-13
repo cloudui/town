@@ -42,6 +42,7 @@ The scene code in `src/scripts/`:
 | `harbor/morning.js` | Daytime birds, fluttering flag, sun glints and drifting petals |
 | `christmas/snow.js`, `christmas/lights.js` | Snow on the ground and in the air, garlands and lighting |
 | `christmas/street.js`, `christmas/windows.js`, `christmas/calendar.js` | Cocoa, steam and smoke, frosted panes, Advent doors and the chalkboard countdown |
+| `christmas/visitor.js` | Eric's hat, scarf and blink, drawn from the two Christmas PNGs |
 | `christmas/tree.js`, `christmas/finery.js`, `christmas/rooms.js`, `christmas/signs.js` | Firs, winter clothes, room decorations and seasonal copy |
 | `art.js` | PNG loading with fallback to code sprites; alpha masks |
 | `effects.js` | Hearts and the day/night fade |
@@ -77,6 +78,8 @@ Both modes use the same 544 × 306 grid. The renderer extends the edges or crops
 
 A December version of any sprite goes in `public/art/christmas/{day,night}/<name>.png`. It replaces both the code-drawn sprite and the year-round PNG while the Christmas scene is showing. The Santa figure there is Eric's drawing. Its day file is the night drawing with each Christmas color swapped for the daytime value in `palette.js`.
 
+The winter bench faces out over the end of the pier. The code-drawn cocoa cart extends 9 pixels above its usual box for the raised canopy. The bottom anchor and the PNG sizes stay the same.
+
 Exporting from Pixquare:
 - Export at **1×** (no upscaling) as PNG with a **transparent background**. The page scales it up with crisp pixels.
 - Transparent pixels don't count: hotspots, hover outlines, and label positions all come from the PNG's alpha.
@@ -84,7 +87,9 @@ Exporting from Pixquare:
 - The mall's three storefronts (GitHub, X, LinkedIn) run diagonally up and right from (46, 238). Each spans 30 horizontal pixels and the bottom 32 pixels of wall. Adjust `mallSpot` in `sprites.js` if you move them.
 - Which PNGs exist is checked at build time, so missing files never cause 404s. In `npm run dev`, just refresh after adding one.
 
-Supplying a PNG disables the animations attached to that sprite, including the shop smoke and the cat's tail and blink. Bright pixels in the artwork catch a soft glow. Daytime shadows and nighttime pools of light on the street are drawn separately in `harbor/street.js`. Reposition those if you move a doorway or lamp.
+Supplying a PNG normally disables animations attached to that sprite, including the shop smoke and the cat's tail and blink. The December visitor has a custom animation. `christmas/visitor.js` shades the hat and moves the fabric in memory, leaving the original PNGs intact. If you move or recolor the eyes or scarf, update the checks in `prepareVisitor` and the blink coordinates in `animateVisitor`. Other drawings fall back to a still pose.
+
+Bright pixels in the artwork catch a soft glow. Daytime shadows and nighttime pools of light on the street are drawn separately in `harbor/street.js`. Reposition those if you move a doorway or lamp.
 
 To add a building, register it in `harbor` in `sprites.js`. Draw it in `harbor/index.js` in the same order as the table so hover outlines respect overlaps. Add the matching spot to `SPOTS` in `hotspots.js` and its text to `places` in `src/content/site.js`.
 
