@@ -1,50 +1,84 @@
-# echen.io: the town
+# echen.io · Eric’s pixel harbor
 
-Eric Chen's homepage: a single-page pixel-art street where each building is a link or opens a card. Astro 7, no UI framework, shipped as static files to GitHub Pages. `README.md` is the owner-facing manual (art sizes, photo conversion, icons); `DEPLOY.md` covers domains. Keep both current when you change what they describe.
+Eric Chen’s homepage is a small harbor you can explore. Buildings lead to his work, writing, photos and links. The **isometric harbor is the visual reference** for the whole site. Use a front-facing 2D cutaway when going inside a building makes its contents easier to explore. Kernel Works and the Library are the two rooms so far. A simple action like opening an email link can stay simple.
 
-## Commands
+Eric’s latest direction takes precedence. Feel free to rework the implementation when it helps the design. Keep the work easy for Eric to draw on, edit and make his own.
+
+## What the harbor is going for
+
+Two scenes by another artist set the mood for this site. They aren’t in the repo and shouldn’t be added to it. Take their ideas about light and composition. Leave their characters, buildings and layouts alone.
+
+- **The little street at dusk.** Warm shop windows light the pavement. Roofs overlap, awnings cast shadows, and a bench, a patch of grass and a cat give the street a human scale. The eye can follow a clear path between buildings. Give each place one recognizable silhouette or sign.
+- **The pier in the rain.** Two lanterns make a small patch of wood feel inviting against a large dark bay. A seated figure, moored boats, broken reflections and a few bright ripples tell the story. Preserve stretches of quiet water and shadow. The brightest pixels matter because they’re scarce.
+
+Use those ideas to draw original scenes. The figure on the pier is a placeholder until Eric draws his own. For exact color, pixel density and light intensity, open the current harbor in the matching mode. Compare the new work beside it at normal browser size. An isolated close-up can make a tiny prop seem like it needs far more detail than the scene can support.
+
+## Outside in the harbor
+
+- Keep the elevated isometric view. The two ground axes step two pixels across for one up or down. Verticals stay vertical. Follow those axes through rooflines, paving, windows, signs, shadows and dock boards. Give objects a visible top, a lit side and a shaded side where the camera can see them.
+- Let overlap, contact shadows and the waterline establish depth. Leave space around doors and landmarks so visitors can tell what they can enter. Background buildings should recede behind the clickable ones.
+- Keep the same camera, landmarks and paths through both modes. In daylight use warm plaster, clay and jade roofs, clear teal water and directional shadows. At night use indigo water, cool violet shadows and warm cream or amber lights. Preserve the material colors in shadow.
+- Draw a crisp source first, then the light it casts on nearby surfaces. A lantern picks out a few planks and breaks into reflections on the water. A desk lamp catches the mug, book and desk edge. Use soft falloff for light and atmosphere. Keep the underlying pixel edges sharp. Reserve the strongest glow for actual light sources.
+- Use small motions that belong to the place, such as rain rings, a moving reflection, steam or a tail flick. Leave most of the scene still. The composition should also work as a single frame.
+
+## Inside a building
+
+A room is a dollhouse with the front wall removed. Keep the front view readable. Carry the harbor’s materials, palette, outline weight, light and personality through the door. **Change the projection and keep the same level of detail.**
+
+1. **Block out the room first.** Start with the wall, floor, window and largest piece of furniture. Leave enough quiet wall for the things visitors came to see. Show depth with a tabletop lip, a frame casting a short shadow, feet touching the floor and a foreground object overlapping the desk.
+2. **Set scale using neighbors.** Compare the pet with the seat and stuffed toy, the PC with the monitor, and the mug with the keyboard. Check the whole room before adding texture. If something dominates, try a smaller silhouette or lower contrast first.
+3. **Draw at the room’s native pixel size.** Scale the finished canvas as a unit. Redraw an object that changes size between views. Enlarging one sprite with `ctx.scale(2, 2)` doubles its outline and makes it look pasted in. Adding every feature from a photo makes it look like a different illustrator drew it.
+4. **Keep the few marks that identify the subject.** The 16-pixel pier cat and 24-pixel office cat share a seated shape, simple eyes, red collar and curling tail. Eric’s photo supplied the office cat’s black mask, white bib and socks. She’s a little taller than the 20-pixel llama plush. Use those proportions as a starting point and judge each new pose against its surroundings.
+5. **Let real objects carry the content.** At Kernel Works, the framed prints are jobs and the monitor opens Projects. Keep the company name on a small plaque, add dates where they fit, and reveal the role and description on hover, focus or tap. Opening a note should leave the room and other controls in place.
+6. **Make the small details personal.** The scrambled cube face doubles as a tensor, popcorn hints at kernels, and the llama points to Eric’s inference engine. The little PC reads through its twin-fan GPU and softly lit duck screen. Skip model numbers, RGB strips and generic tech badges. Pick details specific to each new place.
+
+### Signs, text and art
+
+- Draw simple pixel symbols and use matte signs with stepped edges, a narrow rim and a small cast shadow. Avoid glossy gradients, glass effects and halos around every label. Use `var(--pixel)` (Pixelify Sans) for signs, controls, notes and body copy. Keep readable text in HTML and make room for it before shrinking the type.
+- Respect the facts in `src/content/site.js`. Together AI’s print is San Francisco’s Golden Gate Bridge, Meta’s is the 1 Hacker Way sign in Menlo Park, and Viam’s is Columbus Circle in NYC. Use first person, short plain sentences and no em dashes in site copy.
+- Draw original pixel art in code or use Eric’s own art. Keep reference photos as guides for distinctive shapes and markings. No AI-generated images in `public/art` or `public/photos`. License and credit any third-party art in the README table.
+
+## Implementation
+
+Astro 7, plain JS modules, static files on GitHub Pages. No new dependencies without asking. Open each module with a brief comment about what it owns. Explain unusual choices near the code. Keep `README.md` current for owner-facing changes and `DEPLOY.md` current for domain and deployment changes.
+
+### Scene and art
+
+- Paths here are relative to `src/scripts/`. `scene.js` handles the viewport, scrolling, theme transitions and frame loop. `pixel.js` defines the **544 × 306** reference grid. The canvas can extend or crop it. Use `state.ox` and `state.oy` when moving between map and canvas coordinates.
+- `harbor/index.js` assembles the static scene. `harbor/weather.js` and `harbor/morning.js` animate it. `effects.js` owns hearts and the mode fade. Use `R`, `spriteGrid`, `line`, `poly`, `oval`, `block` and `wall` from `pixel.js` and `harbor/pixels.js`. Keep geometry on integer art pixels. Use seeded `rng()` for static texture and isolate new random sequences so existing details stay put.
+- Put new sprite colors in `P.day` and `P.night` in `palette.js`. Reuse material ramps and the harbor’s `light` and `glowHighlights` helpers. For UI colors use CSS variables and `[data-mode="night"]`. `theme.js` follows the system until overridden and sets the effective `data-mode`.
+- Adding or moving a place affects the `harbor` bounds in `sprites.js`, paint order in `harbor/index.js`, `SPOTS` in `hotspots.js`, `places` and any panel in `src/content/site.js`, and the README size table. A sprite id and its place key can differ: the mailbox sprite and PNG are `mailbox`, while its spot and place are `mail`. The `SPOTS` entry links the two. Match registry order to draw order so the frontmost sprite wins a click. Check `mallSpot` for the three diagonal storefronts. Move attached shadows, light pools, reflections and animation anchors with the art.
+- `art.js` loads bottom-left-anchored PNG overrides from `public/art/{day,night}/<id>.png`. Keep the alpha mask intact. Skip effects tied to code art when `sprite(id, mode).custom` is true. Use `import.meta.env.BASE_URL` for site assets so subpath builds work.
+
+### Rooms and interaction
+
+- `src/pages/index.astro` supplies real links and buttons for the harbor. `src/components/Panels.astro` renders templates and `panels.js` opens them. Keep visitor-facing content in `src/content/site.js` and pixel logos in `src/content/logos.js`.
+- `Office.astro`, `office.css` and `office/index.js` align real controls with the room. The office measures the heading and frames, anchors the desk to the floor and lets the wall stretch. At 800 CSS pixels and below it shows the center 300 of 480 art pixels. Keep the drawing, monitor target and CSS breakpoints in sync. Move key props into view on phones. Clean up observers, events and animation frames on close.
+- Keep the harbor swipeable on phones. Touch previews a place on the first tap and enters on the second. In the office a tap pins a note and another dismisses it. Keep keyboard focus visible, the background inert while a panel is open, and Escape closing the innermost view first. Restore focus on return. Respect `reduceMQ.matches` and CSS reduced motion with a deliberate still frame.
+- `Library.astro`, `library.css` and `library/index.js` do the same for the Library. Its shelves, open book and card catalog are real links over a 480-pixel room, redrawn 240 pixels wide at 800 CSS pixels and below. It reuses the furniture helpers in `office/furniture.js`, the shell in `office/room.js` and the office cat. `picker.js` shows a spine’s title and description on the chalkboard, which keeps its height so the room stays put. Keep full titles accessible when a spine is shortened.
+- `scripts/sync-books.mjs` saves the five newest posts and the newest post’s opening in `src/content/books.json`. Preserve the committed file as the fallback when the blog is unreachable. The other shelves and the chalkboard quotes are set by hand in `panels.writing`. The current books are placeholders, so expect the shelves to change.
+
+## Check the result
 
 ```sh
-nvm use            # Node 24 (.nvmrc). The default shell Node may be older; Astro 7 needs 22.12+
-npm run dev        # http://localhost:4321
-npm run build      # runs `npm run books` first, then builds to dist/
-npm run books      # refresh src/content/books.json from the live blog
-npm run og         # re-screenshot public/og.png from dist/ (needs local Chrome)
+nvm use             # Node 24 from .nvmrc
+npm run dev         # http://localhost:4321
+npm run build       # runs npm run books first, then builds dist/
+npm run og          # refresh public/og.png from dist/ with local Chrome
 ```
 
-There are no tests or linters. Verify changes by building and looking at the page in both day and night mode, at a desktop size and a phone size. `scripts/og-image.mjs` shows how to drive headless Chrome over the DevTools protocol with no extra packages, if you need screenshots.
+For visual changes, build and inspect the affected views at desktop and phone sizes in both modes. There is no test or lint script. `scripts/og-image.mjs` shows how to capture the page with local Chrome. Refresh the link preview when the exterior changes and rebuild to include it.
 
-## How it fits together
+| Compare | Day | Night |
+| --- | --- | --- |
+| Harbor | [Sunlight](http://localhost:4321/?mode=day) | [Lanterns](http://localhost:4321/?mode=night) |
+| Kernel Works | [Day office](http://localhost:4321/?mode=day&panel=work) | [Night office](http://localhost:4321/?mode=night&panel=work) |
+| Library | [Day library](http://localhost:4321/?mode=day&panel=writing) | [Night library](http://localhost:4321/?mode=night&panel=writing) |
 
-- **Content** is all in `src/content/site.js` (name, links, `places`, `panels`, `directory`). Text changes belong there, not in components.
-- **Markup**: `src/pages/index.astro` renders the HUD, one invisible `<button>`/`<a>` per place (for keyboard and screen readers), and `src/components/Panels.astro`, which renders every panel into a `<template id="t-<name>">`. `panels.js` clones the right template into the card.
-- **Scene**: one `<canvas>` drawn at 320×180 "art pixels" and scaled up with crisp pixels. `scene.js` builds two static layers per mode (sky, street) and runs a ~30 fps loop that draws animated effects from `effects.js` on top.
-- **Sprites**: each street object is a row in `OBJECTS` (`sprites.js`) with a code-drawn `draw(ctx, palette)` function in its own local coordinates. A PNG at `public/art/{day,night}/<id>.png` replaces the code-drawn version for that mode (`art.js`), bottom-left anchored.
-- **Hotspots**: `hotspots.js` derives click areas, hover outlines, and label positions from each sprite's alpha mask. Pointer input is hit-tested against pixels; the DOM elements only handle focus and activation.
-- **Job signs**: `panels.work.jobs` in `site.js` renders as signs on a string in the Kernel works panel, with pixel logos drawn from character grids in `src/content/logos.js` by `PixelLogo.astro`. They share `picker.js` and the stacked `.blurbs` box with the bookshelf: every blurb sits in one grid cell so the box keeps the height of the tallest. Don't swap text into a single blurb; that makes the card jump.
-- **Modes**: "day" and "night" follow the system color scheme until the toggle sets `data-theme` on `<html>` (`theme.js`). Canvas colors come from `P.day` / `P.night` in `palette.js`; UI colors are CSS variables in `town.css`. `theme.js` also sets `data-mode="day|night"` on `<html>` for the mode actually showing; use `[data-mode="night"]` when a component needs a different look at night (the job signs turn neon), rather than duplicating rules for the media query and `data-theme`.
-- **Library shelf**: `scripts/sync-books.mjs` scrapes the five newest posts from blog.echen.io's front page into `src/content/books.json` (committed, used as the fallback when the fetch fails). `picker.js` handles hover/focus/tap on the books. The blog's source is a separate Hugo repo, usually checked out at `../blogstack`; this repo never reads it directly.
+Look at the full scene first. Can you find the entrance or the main interaction? Does any prop pull more attention than the content? Then zoom in to check pixel size, outlines, shadows and contact with surfaces. Return to normal size to judge the result.
 
-## Rules that are easy to break
+For a new interior, compare it with the harbor, Kernel Works and the Library side by side. If it looks flat, check overlap and cast shadows before adding texture. If it looks busy, quiet the brightest prop and remove details that disappear at viewing size. If a sprite feels out of place, compare the width of its outline with the furniture beside it. Make another pass on the mismatches you see.
 
-- **Coordinates are coupled.** If you move or resize a sprite, also update: its `OBJECTS` row, anything in `effects.js` positioned relative to it (`NEON` sign rectangles, the shop monitor and chimney smoke, cat tail, cart lights, the reading cat's eye), `SPOTS` rects in `hotspots.js` (mall storefronts), and the size table in `README.md`. Objects stand on the sidewalk at y = 128, so `y + h` should stay 128.
-- **Effects tied to code-drawn art must go through `coded(id)`** in `effects.js`, so they switch off when the owner supplies a PNG for that object.
-- **Every color goes in `palette.js` for both modes.** Don't hardcode a color in a sprite; night is a full neon repaint, not a darkened day.
-- **Respect reduced motion.** Anything animated checks `reduceMQ.matches` and draws a sensible still frame. CSS transitions get a `prefers-reduced-motion` override.
-- **Keep it deterministic.** Static layers use the seeded `rng()` from `pixel.js`; adding or removing `r()` calls in `scene.js` reshuffles everything drawn after them. `Math.random()` is only for per-frame effects.
-- **Adding a place** means four edits: sprite + `OBJECTS` row, `SPOTS` entry, `places` entry (key must match the spot id), and a panel in `panels` if it opens one. The 320px street is full; a new building needs room made for it.
-- **Paths must honor the base path.** The site is served from a subpath on GitHub Pages until the custom domain is switched. Build URLs from `import.meta.env.BASE_URL` (see `Panels.astro`), never a leading `/`.
-- **Accessibility is part of the design**: panels trap focus via `inert`, Escape closes, everything reachable by keyboard, and touch uses "tap to preview, tap again to enter". New interactive pieces should follow the same pattern.
-- **No AI-generated images** in `public/art` or `public/photos`. Third-party art must be licensed and listed in the README table.
-- **No new dependencies** without asking. The scripts in `scripts/` deliberately use only Node built-ins.
+Test affected hover, focus, touch, Escape and reduced-motion behavior. Check that switching modes and opening notes leave the layout steady.
 
-## Style
-
-Plain modern JS modules, terse but commented: each file opens with a short comment saying what it owns, and non-obvious lines get a "why" comment. Pixel drawing uses the `R(ctx, x, y, w, h, color)` and `txt()` helpers. Copy on the site is first person, short, and plain; no em dashes.
-
-## Deploy
-
-Pushing to `main` builds and publishes via `.github/workflows/deploy.yml`, which also runs weekly so new blog posts reach the Library shelf. Don't commit or push unless asked.
-
-## Note
-You as the AI own the codebase. Feel free to make sweeping changes and code modifications to fit the necessary problems at hand. Don't have allegiance to the code already written in this repository. This may change as I (eric) take more control of the design. 
+Only commit or push when Eric asks. Pushing to `main` publishes via `.github/workflows/deploy.yml`, which also runs weekly.

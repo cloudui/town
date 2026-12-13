@@ -1,6 +1,6 @@
-# echen.io: the town
+# echen.io: the harbor
 
-A single-page pixel-art town. Buildings are links. Built with [Astro](https://astro.build), shipped as plain static files.
+A pixel-art harbor on a single page. Each building is a link or opens a room you can look around: Kernel works is an office and the Library is a reading room. Built with [Astro](https://astro.build), shipped as plain static files.
 
 ```sh
 nvm use            # Node 24 (Astro 7 needs 22.12+)
@@ -35,11 +35,12 @@ The scene code in `src/scripts/`:
 | `art.js` | PNG loading with fallback to code sprites; alpha masks |
 | `effects.js` | Hearts and the day/night fade |
 | `hotspots.js` | Clickable shapes (from alpha), hover outlines and labels, touch tap-twice |
-| `panels.js` | Opening/closing cards and the office, focus handling, copy email |
+| `panels.js` | Opening/closing cards and rooms, focus handling, copy email |
 | `office/index.js`, `office/room.js`, `office/furniture.js` | Kernel works layout, lighting, window, bookcase and furniture |
 | `office/prints.js`, `office/desk.js`, `office/computer.js` | Framed landscapes, desk, monitor and PC |
 | `photobooth.js` | The photo booth's print grid and viewer |
-| `picker.js` | Preview books on the Library shelf |
+| `library/index.js`, `library/room.js`, `library/furniture.js` | Library layout, window, shelves, clock, reading stand and nook |
+| `picker.js` | Preview books on the Library chalkboard |
 | `theme.js` | Day/night toggle |
 | `palette.js`, `pixel.js` | Day and night palettes and shared pixel helpers |
 
@@ -97,17 +98,27 @@ Edit `panels.work` in `src/content/site.js`. Each job has a framed landmark and 
 
 `src/components/Office.astro` and `src/styles/office.css` position the text and controls. Each print has an 80 × 49 landscape in `src/scripts/office/prints.js` and a pixel logo in `src/content/logos.js`, both keyed by the job’s `logo`. Set the landmark description in `print` and the job title in `role`. If you abbreviate the role, add the full `title` for screen readers.
 
-The storefront and office sign share the `kernel` cube face in the same logo file. The pier cat in `harbor/cat.js` is 16 pixels tall. The 24-pixel tuxedo in `office/cat.js` uses the same pose on the room’s pixel grid. The PC and its animated duck display live in `office/computer.js`.
+The storefront and office sign share the `kernel` cube face in the same logo file. The pier cat in `harbor/cat.js` is 16 pixels tall. The 24-pixel tuxedo in `office/cat.js` uses the same pose on the room’s pixel grid. Edit its day and night colors under `tuxedo` in `palette.js`. The PC and its animated duck display live in `office/computer.js`.
 
 The room is 480 art pixels wide. On phones it shows the middle 300px of the desk, moves the llama plush onto the PC and seats the cat beside the drawers. If you move the monitor in `desk.js`, update both widths in `office.css`.
 
-## Library books
+## Library
 
-The Library panel shows the five newest posts from [blog.echen.io](https://blog.echen.io) as books; hovering one shows its title and description. The list lives in `src/content/books.json` and is refreshed from the blog's live front page by `npm run books`, which also runs before every `npm run build`. Drafts never appear because they aren't published. The deploy workflow also rebuilds weekly, so a new post shows up within a week without touching this repo (or right away via Actions → Deploy to GitHub Pages → Run workflow). If the blog can't be reached, the committed `books.json` is used as is.
+Open the Library in [daylight](http://localhost:4321/?mode=day&panel=writing) or [at night](http://localhost:4321/?mode=night&panel=writing). Hover or focus a spine to see its full title and a short description on the chalkboard. Tap once to preview and again to read. The open book links to the newest post. The card catalog opens the full archive.
+
+`npm run books` saves the five newest published posts from [the blog](https://blog.echen.io) in `src/content/books.json`. It also fetches the opening of the newest post, including the next sentence if the first is very short. If that page fails, the stand uses the saved opening for that post or its description. If the blog front page fails, the existing file stays in place. Every build runs the sync, including the weekly deploy.
+
+Edit `panels.writing` in `src/content/site.js` to change the other shelves.
+
+- Add a book with `book("post-slug/", "Short spine", "Full title", "One line about it.")`. Use the part of the blog URL after `/p/`. A chapter can include its heading anchor, as on the GPU shelf.
+- Keep three or four books in `favourites.books`. The `essays` and `kernels` shelves are also independent of the sync. Use `spines` for recent posts without a short label on another shelf and `compact` for narrow screens.
+- Each entry in `quotes` links a line to its source book. The chalkboard cycles through them on entry. The unlabelled stack by the mug is a placeholder for a reading list.
+
+`Library.astro` and `library.css` position the links over a 480-pixel room. At 800 CSS pixels and below the room is redrawn 240 pixels wide, with the open book below the shelves and the chalkboard below the nook. The cat shares the office sprite. The room measures the book pages to keep the stand aligned as the text changes.
 
 ## Icons and link preview
 
-- `npm run build && npm run og && npm run build` re-screenshots the town into `public/og.png` (the image shown when the link is shared). It uses your local Chrome.
+- `npm run build && npm run og && npm run build` re-screenshots the harbor into `public/og.png` (the image shown when the link is shared). It uses your local Chrome.
 - `node scripts/make-icons.mjs` regenerates the favicon from the pixel grid in that file. Or export your own `favicon.svg` / `favicon-32.png` / `apple-touch-icon.png` (180×180) into `public/`.
 
 ## Accessibility
