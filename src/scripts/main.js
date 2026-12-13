@@ -31,6 +31,10 @@ function activate(id, el) {
 
 async function boot() {
   if (christmas) christmasSigns();
+  // The tab's cat wears a Santa hat for the month.
+  if (christmas) for (const icon of document.querySelectorAll('link[rel="icon"]')) {
+    icon.href = icon.href.replace("favicon", "favicon-christmas");
+  }
   await loadArt(data.art, data.artBase);
 
   state.mode = currentMode();

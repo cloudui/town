@@ -1,6 +1,7 @@
-// Generates the favicon set from a 16x16 pixel grid (the town cat).
+// Generates the favicon set from 16x16 pixel grids (the town cat, and the cat in a Santa hat).
 //   node scripts/make-icons.mjs
-// Writes public/favicon.svg, public/favicon-32.png, public/apple-touch-icon.png.
+// Writes public/favicon.svg, public/favicon-32.png, public/apple-touch-icon.png,
+// and the December pair public/favicon-christmas.svg and public/favicon-christmas-32.png.
 // To use your own Pixquare icon instead, export PNGs over these files and skip this.
 
 import fs from "node:fs";
@@ -13,8 +14,12 @@ const PALETTE = {
   L: "#f6c48f", // muzzle
   E: "#2b1d14", // eyes
   N: "#e07a78", // nose / inner ear
+  R: "#d63847", // hat
+  D: "#a3294a", // hat shade
+  F: "#fff6cf", // fur trim
+  B: "#a1bbd8", // fur trim shade
 };
-const GRID = [
+const CAT = [
   "................",
   ".XX..........XX.",
   ".XOX........XOX.",
@@ -32,20 +37,30 @@ const GRID = [
   "...XXXXXXXXXX...",
   "................",
 ];
-for (const row of GRID) if (row.length !== 16) throw new Error(`row is ${row.length} wide: ${row}`);
+// The hat covers the ears and forehead. The face below it is unchanged.
+const SANTA = [
+  ".....XXXXX.XXX..",
+  "...XXRRRRRXFFFX.",
+  "..XRRRRRRRDXFBX.",
+  ".XRRRRRRRRRDXXX.",
+  "XFFFFFFFFFFFFFFX",
+  "XBFFFFFFFFFFFFBX",
+  "XOOOOOOOOOOOOOOX",
+  ...CAT.slice(7),
+];
+for (const row of [...CAT, ...SANTA]) if (row.length !== 16) throw new Error(`row is ${row.length} wide: ${row}`);
 
 // SVG: one rect per pixel, crisp edges.
-const rects = [];
-GRID.forEach((row, y) => [...row].forEach((ch, x) => {
-  if (PALETTE[ch]) rects.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="${PALETTE[ch]}"/>`);
-}));
-fs.writeFileSync(
-  "public/favicon.svg",
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">${rects.join("")}</svg>\n`,
-);
+function svg(grid) {
+  const rects = [];
+  grid.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (PALETTE[ch]) rects.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="${PALETTE[ch]}"/>`);
+  }));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">${rects.join("")}</svg>\n`;
+}
 
 // PNG: nearest-neighbour upscale, optional solid background and padding.
-function png(size, { bg = null, pad = 0 } = {}) {
+function png(grid, size, { bg = null, pad = 0 } = {}) {
   const scale = Math.floor((size - pad * 2) / 16), off = Math.floor((size - scale * 16) / 2);
   const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   const raw = Buffer.alloc((size * 4 + 1) * size);
@@ -53,7 +68,7 @@ function png(size, { bg = null, pad = 0 } = {}) {
     raw[y * (size * 4 + 1)] = 0; // filter: none
     for (let x = 0; x < size; x++) {
       const gx = Math.floor((x - off) / scale), gy = Math.floor((y - off) / scale);
-      const ch = GRID[gy]?.[gx];
+      const ch = grid[gy]?.[gx];
       const col = PALETTE[ch] ? [...hex(PALETTE[ch]), 255] : bg ? [...hex(bg), 255] : [0, 0, 0, 0];
       col.forEach((v, i) => (raw[y * (size * 4 + 1) + 1 + x * 4 + i] = v));
     }
@@ -81,6 +96,9 @@ function png(size, { bg = null, pad = 0 } = {}) {
   ]);
 }
 
-fs.writeFileSync("public/favicon-32.png", png(32));
-fs.writeFileSync("public/apple-touch-icon.png", png(180, { bg: "#fbe8c5", pad: 20 }));
-console.log("Wrote public/favicon.svg, public/favicon-32.png, public/apple-touch-icon.png");
+fs.writeFileSync("public/favicon.svg", svg(CAT));
+fs.writeFileSync("public/favicon-32.png", png(CAT, 32));
+fs.writeFileSync("public/apple-touch-icon.png", png(CAT, 180, { bg: "#fbe8c5", pad: 20 }));
+fs.writeFileSync("public/favicon-christmas.svg", svg(SANTA));
+fs.writeFileSync("public/favicon-christmas-32.png", png(SANTA, 32));
+console.log("Wrote the favicon set and its December pair to public/");

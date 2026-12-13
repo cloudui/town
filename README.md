@@ -141,7 +141,7 @@ Edit `panels.writing` in `src/content/site.js` to change the other shelves.
 ## Icons and link preview
 
 - `npm run build && npm run og && npm run build` captures both `public/og.png` and `public/og-christmas.png` using local Chrome. The build date selects the static share image. The weekly deploy picks up month changes on its next run.
-- `node scripts/make-icons.mjs` regenerates the favicon from the pixel grid in that file. Or export your own `favicon.svg` / `favicon-32.png` / `apple-touch-icon.png` (180×180) into `public/`.
+- `node scripts/make-icons.mjs` regenerates the favicon from the pixel grids in that file, including the Santa hat version the tab shows in December. Or export your own `favicon.svg` / `favicon-32.png` / `apple-touch-icon.png` (180×180) into `public/`.
 
 ## Accessibility
 
