@@ -7,4 +7,8 @@ export function seasonFor(date, preview) {
 }
 
 const preview = new URLSearchParams(globalThis.location?.search).get("season");
-export const christmas = seasonFor(new Date(), preview) === "christmas";
+const today = new Date();
+export const christmas = seasonFor(today, preview) === "christmas";
+// The decorations come down in January, but the ducklings wait until March.
+// Keep the base preview (including its share image) independent of the date.
+export const winterBirds = christmas || (preview !== "base" && today.getMonth() < 2);

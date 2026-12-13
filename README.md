@@ -13,7 +13,7 @@ The town follows the system color scheme. The Day/Night button changes the light
 
 ## Seasons
 
-The harbor, rooms, mailbox and photo booth dress up for December using the visitor's local date at page load. January brings back the usual town. Preview [Christmas](http://localhost:4321/?season=christmas) or the [base scene](http://localhost:4321/?season=base) any time. The override lasts only for that URL. Combine it with `mode` and `panel`, for example [Kernel works on a winter night](http://localhost:4321/?season=christmas&mode=night&panel=work).
+The harbor, rooms, mailbox and photo booth dress up for December using the visitor's local date at page load. The decorations come down in January. The daytime mallard pair stays through February, and the two yellow ducklings return in March. Preview [Christmas](http://localhost:4321/?season=christmas) or the [base scene with ducklings](http://localhost:4321/?season=base&mode=day) any time. The override lasts only for that URL. Combine it with `mode` and `panel`, for example [Kernel works on a winter night](http://localhost:4321/?season=christmas&mode=night&panel=work).
 
 In December, the ice cream cart serves hot chocolate. The office Advent calendar and the countdown on the Library lectern update at local midnight. On December 25 the sign wishes visitors a merry Christmas, then counts down to New Year's Day.
 

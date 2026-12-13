@@ -37,4 +37,5 @@ Things Eric liked the sound of but hasn't decided to build. Nothing here is a pl
 
 ## Seasons
 
+- **Spring 2027 • check in on the mallards.** The original [daytime harbor](http://localhost:4321/?season=base&mode=day) has one green-headed duck leading two yellow ducklings in a staggered line beside the pier. Their sprites and route are still in `src/scripts/harbor/morning.js`. That family returns automatically in March. Try keeping the brown hen from the [winter pair](http://localhost:4321/?season=christmas&mode=day) with them so visitors see both adults with their ducklings. Later the young could grow and roam farther in summer, then join a small flock in the fall.
 - **Other months,** using the same date switch as December: blossom in spring, a pumpkin in October.

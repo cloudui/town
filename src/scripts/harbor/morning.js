@@ -1,7 +1,8 @@
 // Daylight on the water. The birds and petals only depend on the frame
 // timestamp, so the reduced-motion view uses the same tableau at t = 0.
 import { R, rng } from "../pixel.js";
-import { christmas } from "../season.js";
+import { P } from "../palette.js";
+import { christmas, winterBirds } from "../season.js";
 import { cream, ink, oval, spriteGrid } from "./pixels.js";
 
 const gull = [
@@ -30,6 +31,63 @@ const duck = [
   "....kkkkkkkkk.....",
 ];
 const duckling = ["....kkk.", "...kyyyk", "...kykyo", "k..kyyk.", ".kkyyyk.", ".kbyyyk.", "..kkkk.."];
+
+// The hen has a buff eyebrow, a speckled breast and a blue wing bar.
+// Each pose ends at the waterline, even when her bill is submerged.
+const hen = [
+  "...........kkkk...",
+  "..........kmmttk..",
+  "..........kthhhk..",
+  "..........kmkttoo.",
+  "..........kmthhk..",
+  "kk..kkkkkkkmttk...",
+  ".kkmtmtmtmktmtk...",
+  "..kmwwwwmtmthtk...",
+  "...kaaaamthmtk....",
+  "...ktwwthtttk.....",
+  "....kkkkkkkk......",
+];
+const crouch = [
+  "............kkkk..",
+  "...........kmmttk.",
+  "kk..kkkkkk.kthhhk.",
+  ".kkmtmtmtmkkmktooo",
+  "..kmwwwwmtmmthhk..",
+  "...kaaaamthmtkk...",
+  "...ktwwthtttk.....",
+  "....kkkkkkkk......",
+];
+const reach = [
+  "kk..kkkkkk...kkk..",
+  ".kkmtmtmtmkkkmmtk.",
+  "..kmwwwwmtmmkthhk.",
+  "...kaaaamthtmkkto.",
+  "...kttwthttmkthko.",
+  "....kkkkkkkk.kk...",
+];
+const tip = [
+  ".kk...............",
+  "..kbkk............",
+  "..kttbkk..........",
+  "...kwtbtk.........",
+  "...kawbtbkk.......",
+  "....kaatbtbk......",
+  "....kwtthtbtk.....",
+  ".....khtbtbtk.....",
+  "......kkkkkk......",
+];
+const tail = [
+  "......kk..........",
+  "......ktk.........",
+  ".....kbwbk........",
+  ".....ktwtk........",
+  ".....kbwak........",
+  "....ktbaabk.......",
+  "....kttwtbk.......",
+  "....kbthttk.......",
+  ".....ktbtbk.......",
+  ".....kkkkkk.......",
+];
 const plumage = {
   o: "#cb6939",
   k: ink,
@@ -40,26 +98,57 @@ const plumage = {
   b: "#ad5d37",
   a: "#365e90",
   y: "#ffca47",
+  m: P.day.boards[0],
+  t: P.day.reading.pages[1],
+  h: P.day.clay[5],
 };
 
-function swim(c, x, y, small, phase) {
-  const w = small ? 4 : 8;
+function swim(c, rows, phase) {
+  const small = rows === duckling;
+  const w = small || rows === tail ? 4 : 8;
   // The wake spreads from the stern and dissipates as the bird moves.
   for (let i = 0; i < 3; i++) {
     const a = (phase + i / 3) % 1,
       dx = Math.floor(a * 14);
-    c.globalAlpha = 0.8 * (1 - a);
+    c.globalAlpha = (rows === tail ? 0.25 : 0.8) * (1 - a);
     for (const sign of [-1, 1]) {
       const h = Math.round(1 + a * (small ? 3 : 5)) * sign;
-      R(c, x - w - dx, y + h, 3, 1, "#e3fff6");
+      R(c, -w - dx, h, 3, 1, "#e3fff6");
     }
   }
   c.globalAlpha = 1;
-  oval(c, x, y + 1, w, 2, "#1a627c8c");
-  R(c, x - w, y + 3, 2 * w - 2, 1, "#ffffe299");
-  R(c, x + w, y, 3, 1, cream);
-  const rows = small ? duckling : duck;
-  spriteGrid(c, x - w, y - rows.length + 1, rows, plumage);
+  oval(c, 0, 1, w, 2, "#1a627c8c");
+  R(c, -w, 3, 2 * w - 2, 1, "#ffffe299");
+  R(c, w, 0, 3, 1, cream);
+  spriteGrid(c, small ? -4 : -8, 1 - rows.length, rows, plumage);
+}
+
+function dabble(c, t, phase) {
+  // Two dips per crossing, well away from the turns. At t = 0 both birds
+  // are upright for reduced motion and the still preview.
+  const elapsed = t % 15000 - 4800;
+  const distance = Math.abs(elapsed - 1000);
+  if (distance >= 1000) swim(c, hen, phase);
+  else if (distance >= 860) swim(c, crouch, phase);
+  else if (distance >= 680) swim(c, reach, phase);
+  else if (distance >= 500) swim(c, tip, phase);
+  else {
+    swim(c, tail, phase);
+    const kick = Math.round(Math.sin(elapsed / 90));
+    R(c, -5, -3 + kick, 2, 2, plumage.o);
+    R(c, -6, -4 + kick, 2, 2, plumage.y);
+  }
+  // Broken arcs spread from the bill as it goes under and comes back up.
+  for (const start of [240, 1750]) {
+    const a = (elapsed - start) / 950;
+    if (a < 0 || a >= 1) continue;
+    c.globalAlpha = 1 - a;
+    for (const d of [-1, 1]) {
+      R(c, 4 + d * Math.round(5 + 8 * a), 1, 3, 1, cream);
+      R(c, 3 + d * Math.round(3 + 5 * a), 2 + Math.round(3 * a), 4, 1, cream);
+    }
+    c.globalAlpha = 1;
+  }
 }
 
 const gullPlumage = { ...plumage, o: "#564754" };
@@ -91,20 +180,24 @@ export function morning(c, t, glints) {
   }
   c.globalAlpha = 1;
 
-  // Follow a shallow loop. Mirror the family when it swims back toward the pier.
-  const drift = 18 * Math.sin(t / 9400);
-  const facing = Math.cos(t / 9400) >= 0 ? 1 : -1;
-  for (let i = 0; i < 3; i++) {
-    const x = Math.round(453 + drift + (1 - i) * 15 * Math.cos(t / 9400) + Math.sin(t / 1060 + i * 4)),
-      y = Math.round(230 + i * 8 + 3 * Math.sin(t / 3100 + i * 0.9) + Math.cos(t / 760 + i));
+  // Stagger the adults in depth so their outlines stay clear as they turn.
+  const angle = winterBirds ? t * Math.PI / 30000 : t / 9400;
+  const drift = 18 * Math.sin(angle), direction = Math.cos(angle);
+  const count = winterBirds ? 2 : 3;
+  for (let i = 0; i < count; i++) {
+    const lead = winterBirds ? 10 - 20 * i : (1 - i) * 15;
+    const x = Math.round(453 + drift + lead * direction + Math.sin(t / 1060 + i * 4)),
+      y = Math.round(230 + i * (winterBirds ? 16 : 8) + 3 * Math.sin(t / 3100 + i * 0.9) + Math.cos(t / 760 + i));
     c.save();
     c.translate(x, y);
-    c.scale(facing, 1);
-    swim(c, 0, 0, i > 0, (t / 1570 + i * 0.3) % 1);
+    c.scale(direction >= 0 ? 1 : -1, 1);
+    const phase = (t / 1570 + i * 0.3) % 1;
+    if (winterBirds && i === 1) dabble(c, t, phase);
+    else swim(c, i === 0 ? duck : duckling, phase);
     c.restore();
   }
 
-  // Gulls on the ropes, one watching the ducklings and one looking inland.
+  // Gulls on the ropes, one watching the ducks and one looking inland.
   for (const [x, y, dir] of [
     [305, 258, 1],
     christmas ? [382, 124, -1] : [365, 132, -1],
