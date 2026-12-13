@@ -65,17 +65,12 @@ const binding = (shelf, emblem, cloth, desc) => ({ shelf, emblem, cloth, desc })
 
 // Panels that open when you click a place.
 //   body:  paragraphs (the first one can be marked lede: true in `lede`)
-//   items: cards with a title, a small chip, text, and a link
 //   link:  one link under the text
 //   email: shows the address with a Copy button
 //   jobs:  framed prints on the office wall (Kernel works only)
-//   jobsTitle, itemsTitle: section headings for the gallery and project list
 export const panels = {
   work: {
     title: "Kernel works",
-    body: [
-      "I write GPU kernels and work on LLM inference, at Together AI from December. Before this I was a machine learning engineer at Meta, working on ranking for Facebook Reels.",
-    ],
     scene: "A cutaway of my office with three framed prints, a tuxedo cat, popcorn and a llama plush. A duck floats on the little screen on my PC.",
     back: "Harbor",
     monitor: "Projects",
@@ -120,20 +115,34 @@ export const panels = {
         link: { label: "viam.com →", href: "https://viam.com" },
       },
     ],
-    itemsTitle: "Things I've built",
-    items: [
+    // One window per entry, in reading order. Omit the screenshot for a terminal.
+    projects: [
+      {
+        title: "Cosmodex",
+        icon: "planet",
+        screenshot: { file: "cosmodex.webp", alt: "The Sun cut open in 3D, showing its layers and glowing core." },
+        text: "In my field guide to the universe, you can cut a star open in 3D and follow it to a supernova.",
+        link: { label: "Explore Cosmodex", href: "https://stars.echen.io" },
+      },
+      {
+        title: "Life Connections",
+        icon: "heart",
+        screenshot: { file: "life-connections.webp", focus: "36%", alt: "Two friends walk along the water by the Golden Gate Bridge at dusk." },
+        text: "I made a story where you walk through one person’s life and see who stays in it.",
+        link: { label: "Walk through a life", href: "https://cloudui.github.io/lifesim/" },
+      },
       {
         title: "Llama 3.1 8B inference engine",
-        chip: "97% of bandwidth floor",
-        text: "Written in Triton. It runs at 97% of the memory-bandwidth floor and keeps pace with vLLM from batch 1 to 128.",
-        link: { label: "Code on GitHub →", href: "https://github.com/cloudui/inference" },
+        icon: "llama",
+        text: "My Triton engine hits 97% of the memory bandwidth floor and keeps up with vLLM at batch sizes 1 to 128.",
+        link: { label: "Code on GitHub", href: "https://github.com/cloudui/inference" },
       },
       {
         title: "FlashAttention-2 in CuTe",
-        chip: "Walkthrough",
-        text: "A step-by-step build of FlashAttention-2 using CUTLASS's CuTe layouts.",
+        icon: "bolt",
+        text: "I show how I built FlashAttention-2 using CUTLASS’s CuTe layouts.",
         link: {
-          label: "Read it on the blog →",
+          label: "Read the walkthrough",
           href: "https://blog.echen.io/p/flashattention-2-in-cute-from-scratch/",
         },
       },

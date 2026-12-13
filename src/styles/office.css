@@ -104,22 +104,9 @@
   font: 600 1.48cqw/1 var(--pixel); color: #fffade; cursor: pointer;
   background: transparent; padding: 0; border: 0;
 }
-.monitor span { position: absolute; left: 44%; right: 0; top: 67%; text-shadow: 1px 2px #162139; }
+.monitor span { position: absolute; inset: 8% 0 auto; text-shadow: 1px 2px #162139; }
 .monitor:hover, .monitor:focus-visible { background: #55ffe21c; box-shadow: 0 0 0 .4cqw #adffde, 0 0 2cqw #6bffe483; }
 .monitor:hover span, .monitor:focus-visible span { text-decoration: underline; text-underline-offset: .2em; }
-.projects {
-  font: 400 18px/1.28 var(--pixel); color: #f6efe0; background: #1e203a; border: 3px solid #9fe9d2; padding: 20px 24px 24px;
-  box-shadow: 0 0 0 5px #241b36, 8px 9px 0 4px #110e2444;
-  width: min(90vw, 36rem); max-height: 88dvh; --chip: #323457; --panel: #191e34;
-  --edge: #7dc8c0; --accent: #a8ffe0; --ink: #f6efe0;
-}
-.projects::backdrop { background: #100f29a8; }
-.projects header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 2px dashed #6d789d; }
-.projects header h3 { font-size: 23px; color: #97ffe1; }
-.projects form { margin: 0; flex-shrink: 0; }
-.projects .pbtn { padding: 8px; }
-.projects .list p { font-size: 17px; }
-.projects .list h3 { color: #ffd68f; font-size: 19px; }
 @media (max-width: 800px) {
   .room-open .card { width: min(100%, 620px); }
   .room-open .close { top: 12px; right: 4%; font-size: 14px; padding-inline: 8px; }
@@ -140,9 +127,6 @@
 }
 @media (max-width: 460px) {
   .office h2 { left: 43%; }
-  .projects { padding: 14px; }
-  .projects header h3 { font-size: 19px; }
-  .projects .pbtn { font-size: 13px; }
 }
 
 @media (max-width: 380px) {

@@ -1,6 +1,6 @@
 // The foreground of Kernel works. All positions are relative to the desk area.
-import { R, rng } from "../pixel.js";
-import { oval, line, poly, light, pick } from "../harbor/pixels.js";
+import { R } from "../pixel.js";
+import { oval, line, poly, light } from "../harbor/pixels.js";
 import { trim, wood, drawer, stack, wash, llama, edge, gold, cream } from "./furniture.js";
 import { computer, animateComputer, pc } from "./computer.js";
 import { christmas } from "../season.js";
@@ -124,36 +124,41 @@ function lamp(c, night) {
   c.restore();
 }
 
-function screen(c, night) {
+function screen(c, { day, desktop: p }) {
+  const night = !day;
   light(c, 215, 40, 86, 54, "#61d1eb", night ? 0.23 : 0.075);
   trim(c, 201, 57, 17, 15, "#8799ae", "#cddbe1");
   trim(c, 193, 69, 33, 4, "#9aa5b3", cream);
   trim(c, 163, 11, 94, 54, "#212436", "#464156", "#201934");
-  wash(c, 166, 14, 88, 47, "#17213b", "#263552", "#1a2843");
-  R(c, 166, 14, 88, 4, "#414462");
-  for (const [i, color] of ["#f59580", "#ffd573", "#88e9c5"].entries()) R(c, 168 + i * 4, 15, 2, 2, color);
-  R(c, 166, 18, 6, 42, "#1c2540");
-  R(c, 170, 21, 1, 34, "#606180");
-  const r = rng(36);
-  for (let i = 0; i < 11; i++) {
-    const y = i * 3 + 21,
-      indent = 174 + 3 * (i < 2 || i === 10 ? 0 : i < 8 ? 2 : 1);
-    const w = 4 + ~~(r() * 6);
-    R(c, indent, y, w, 1, pick(r, ["#ee9ac8", "#bfa6ed", "#8dedc3"]));
-    R(c, indent + w + 2, y, 4 + ~~(r() * 12), 1, pick(r, ["#74d0ef", "#678ccc", "#ffb77e"]));
+  // A miniature of the four windows. The whole glass is one HTML button.
+  R(c, 166, 14, 88, 11, "#22243d");
+  R(c, 170, 17, 4, 2, gold);
+  R(c, 170, 18, 9, 5, gold);
+  R(c, 170, 19, 9, 1, cream);
+  for (const x of [242, 246, 250]) R(c, x, 19, 2, 2, p.sun);
+  wash(c, 166, 25, 88, 24, ...p.sky);
+  wash(c, 166, 49, 88, 12, ...p.sea);
+  for (const x of [172, 212]) {
+    R(c, x, 27, 36, 19, edge);
+    R(c, x + 1, 28, 34, 3, x === 172 ? "#b8bbff" : "#ffb392");
+    R(c, x + 1, 42, 34, 3, day ? cream : "#575572");
+    R(c, x, 48, 36, 10, "#191b33");
+    R(c, x + 1, 49, 34, 2, "#526283");
+    R(c, x + 3, 52, x === 172 ? 24 : 17, 1, cream);
+    R(c, x + 3, 55, 11, 1, "#8af5d2");
   }
-  R(c, 174, 55, 2, 2, "#80fad5");
-  R(c, 202, 19, 1, 41, "#4e5476");
-  // Folder on the desktop. The label and focus target are HTML.
-  R(c, 219, 27, 9, 6, edge);
-  R(c, 220, 26, 7, 4, gold);
-  trim(c, 218, 28, 24, 15, "#d98142", "#ffd48c");
-  R(c, 220, 30, 20, 10, cream);
-  R(c, 219, 32, 22, 11, edge);
-  wash(c, 220, 32, 21, 10, "#ffdc7e", "#ffb44d");
-  R(c, 220, 32, 21, 1, cream);
+  // The cutaway Sun and the walk along the bay.
+  R(c, 173, 31, 34, 11, "#25243a");
+  oval(c, 190, 36, 4, 4, gold);
+  poly(c, [[190,36], [194,34], [194,41]], "#d35236");
+  R(c, 189, 35, 2, 3, cream);
+  wash(c, 213, 31, 34, 8, "#644e83", "#ffc085");
+  R(c, 213, 39, 34, 3, "#44405a");
+  for (const x of [236, 243]) R(c, x, 33, 1, 6, "#b34c49");
+  R(c, 230, 36, 17, 1, "#b34c49");
+  R(c, 216, 33, 2, 2, cream);
+  for (const x of [222, 227]) R(c, x, 37, 2, 4, edge);
   R(c, 250, 62, 3, 1, "#76fcca");
-  light(c, 230, 36, 25, 23, "#ffbc51", night ? 0.07 : 0.04);
 }
 
 function mug(c) {
@@ -267,7 +272,7 @@ export function desk(c, p, compact, lights) {
   rug(c);
   table(c);
   lamp(c, night);
-  screen(c, night);
+  screen(c, p);
   computer(c, night, compact);
   if (christmas) {
     cocoa(c, p);
@@ -286,7 +291,7 @@ export function desk(c, p, compact, lights) {
 
 export function animateDesk(c, t, p) {
   animateComputer(c, t, p);
-  if (t % 1200 < 700) R(c, 178, 55, 3, 2, "#9cffe6");
+  if (t % 1200 < 700) R(c, 188, 54, 2, 3, "#9cffe6");
   for (let j = 0; j < 6; j++) {
     const k = (t / 2550 + j / 6) % 1;
     c.globalAlpha = 0.58 * (1 - k);

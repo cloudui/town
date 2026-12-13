@@ -1,6 +1,7 @@
 ---
 // The room is painted behind real headings, captions and controls.
 import PixelLogo from "./PixelLogo.astro";
+import Projects from "./Projects.astro";
 import "../styles/office.css";
 
 const { work } = Astro.props;
@@ -36,20 +37,5 @@ const ext = { target: "_blank", rel: "noopener" };
       <span>{work.monitor}</span>
     </button>
   </div>
-  <dialog class="projects" closedby="any" aria-labelledby="projects-title">
-    <header>
-      <h3 id="projects-title">{work.itemsTitle}</h3>
-      <form method="dialog"><button type="submit" class="pbtn" autofocus>← {work.desktop}</button></form>
-    </header>
-    {work.body.map(text => <p>{text}</p>)}
-    <ul class="list">
-      {work.items.map((it) => (
-        <li>
-          <div class="head"><h3>{it.title}</h3>{it.chip && <span class="chip">{it.chip}</span>}</div>
-          <p>{it.text}</p>
-          {it.link && <a href={it.link.href} {...ext}>{it.link.label}</a>}
-        </li>
-      ))}
-    </ul>
-  </dialog>
+  <Projects work={work} />
 </section>

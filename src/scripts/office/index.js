@@ -8,6 +8,7 @@ import { reduceMQ } from "../state.js";
 import { paintPrint } from "./prints.js";
 import { room, lighting, windowWeather } from "./room.js";
 import { desk, animateDesk } from "./desk.js";
+import { setupDesktop } from "./desktop.js";
 import { christmas } from "../season.js";
 import { localDay, adventCalendar } from "../christmas/calendar.js";
 import { lightRoom } from "../christmas/rooms.js";
@@ -75,8 +76,7 @@ export function enterOffice(office) {
   const leaveGallery = gallery(office);
   const canvas = office.querySelector(".room");
   const ctx = canvas.getContext("2d");
-  const projects = office.querySelector("dialog");
-  office.querySelector(".monitor").onclick = () => projects.showModal();
+  const desktop = setupDesktop(office);
 
   let scene,
     frame,
@@ -158,12 +158,16 @@ export function enterOffice(office) {
   const resize = new ResizeObserver(layout);
   resize.observe(office);
   resize.observe(office.querySelector("h2"));
-  const mode = new MutationObserver(layout);
+  const mode = new MutationObserver(() => {
+    layout();
+    desktop.paint();
+  });
   mode.observe(document.documentElement, { attributes: true, attributeFilter: ["data-mode"] });
   reduceMQ.addEventListener("change", layout);
   return () => {
     cancelAnimationFrame(frame);
     leaveGallery();
+    desktop.stop();
     stopDay?.();
     resize.disconnect();
     mode.disconnect();

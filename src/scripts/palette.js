@@ -52,6 +52,12 @@ const reading = {
 export const P = {
   day: {
     day: true,
+    desktop: {
+      sky: ["#527ab0", "#8cb6d0", "#ffca9a", "#fc946e"], cloud: "#fff1ce", haze: "#efd7c3",
+      sea: ["#778eac", "#40658f", "#2b456d"], ripple: "#d8d5c0", sun: "#fff7c9",
+      far: "#82708d", hill: "#514c70", shore: "#222940", pine: "#344463",
+      tower: ["#bc5360", "#ffebbd", "#c69489", "#ffdb83"],
+    },
     kiosk: {
       enamel: ["#462037", "#792938", "#a6373e", "#d84941", "#f46a47", "#ffa56b"],
       curtain: ["#3f192e", "#72233b", "#962d43", "#bb3741", "#de5043", "#ff8655"],
@@ -128,6 +134,12 @@ export const P = {
   },
   night: {
     day: false,
+    desktop: {
+      sky: ["#131934", "#303669", "#67518b", "#c57689"], cloud: "#62547e", haze: "#454379",
+      sea: ["#4b497f", "#2d3059", "#181f42"], ripple: "#858aba", sun: "#fff5ce",
+      far: "#483e68", hill: "#302b55", shore: "#15172f", pine: "#252143",
+      tower: ["#a04a5a", "#ccb7b0", "#665074", "#fff7ac"],
+    },
     kiosk: {
       enamel: ["#241831", "#411832", "#641d39", "#92253c", "#be3e49", "#e37962"],
       curtain: ["#15132e", "#211b42", "#302556", "#46376e", "#62528e", "#8977b2"],

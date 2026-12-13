@@ -1,9 +1,99 @@
-// Pixel-art logos for the framed landscape prints in Kernel works.
+// Pixel art for the framed prints and the desktop in Kernel works.
 // Each logo is a grid of characters: "." is empty, any other character is looked up
 // in `colors`. Every row must be the same length. `px` is the size of one cell on screen.
 // To add one: draw the grid here, then use its key as `logo` in a `jobs` entry in site.js.
 
 export const logos = {
+  folder: {
+    colors: { k: "#201930", o: "#d87740", y: "#ffbd51", h: "#ffe299", p: "#fff3d0" },
+    rows: [
+      ".kkkkk........",
+      "khhhhykkkkkk..",
+      "kyyyyyhhhhhhk.",
+      "kyooooooooook.",
+      "kokpppppppppk.",
+      "kokkkkkkkkkkkk",
+      "kkhhhhhhhhhhyk",
+      "kkyyyyyyyyyyyk",
+      "kkyyyyyyyyyyyk",
+      "kkyyyyyyyyyyyk",
+      "kkoooooooooook",
+      ".kkkkkkkkkkkk.",
+    ],
+  },
+  // Small project icons. Each key is the icon in a panels.work.projects entry.
+  planet: {
+    colors: { k: "#211d36", v: "#7f5cc0", b: "#928afc", c: "#72e7fb", w: "#fff6d9", y: "#ffbf58" },
+    rows: [
+      ".....kkkk......",
+      "...kkcccbkk....",
+      "..kccwwwcbbkkkk",
+      "..kcwcbbbbbkyyk",
+      ".kcccbbbbbkkykk",
+      ".kbbbbbbbkwwkk.",
+      ".kbbbbbkwykkvk.",
+      ".kbbbkwykbbvvk.",
+      ".kbkwykkbbvvvk.",
+      ".kwwkkbbvvvvk..",
+      "kwkkbbvvvvvkk..",
+      "kykkvvvvvvk....",
+      "kk..kkkkkk.....",
+    ],
+  },
+  heart: {
+    colors: { k: "#382038", r: "#bc3555", m: "#f75d72", p: "#ff9c90", w: "#fff6d9" },
+    rows: [
+      "..kkkk...kkkk..",
+      ".kppppk.kppppk.",
+      "kpwwwmpkpmmmmrk",
+      "kpwmmmmmmmmmmrk",
+      "kpmmmmmmmmmmmrk",
+      "kmmmmmmmmmmmrrk",
+      ".kmmmmmmmmmrrk.",
+      "..kmmmmmmmrrk..",
+      "...kmmmmmrrk...",
+      "....kmmmrrk....",
+      ".....kmrrk.....",
+      "......krk......",
+      ".......k.......",
+    ],
+  },
+  llama: {
+    colors: { k: "#231b31", w: "#fff9e2", s: "#e6b98b", m: "#b96e5e", p: "#ff927e" },
+    rows: [
+      ".kk.......kk.",
+      "kwsk.....kswk",
+      "kwpkkkkkkkpwk",
+      "kwkwwwwwwsksk",
+      ".kwwwwwwwwwk.",
+      "kwwwwwwwwwwsk",
+      "kwwkwwwwwkwsk",
+      "kwwkwssswkwsk",
+      "kwppssmssppsk",
+      ".kwwsmkmswsk.",
+      "..kwwsssssk..",
+      "..kwwwwwwsk..",
+      "..kkkkkkkkk..",
+    ],
+  },
+  bolt: {
+    colors: { k: "#271f36", w: "#fff8bb", y: "#ffdc53", o: "#ff8e38" },
+    rows: [
+      ".....kkkkkkk.",
+      "....kwwwwyok.",
+      "...kwwyyyok..",
+      "..kwyyyook...",
+      ".kwyyyokkkkk.",
+      "kwyyyyyyyyyok",
+      "kkoooyyyyook.",
+      "..kkyyyookk..",
+      "...kyyook....",
+      "..kyyokk.....",
+      "..kyok.......",
+      ".kokk........",
+      ".kk..........",
+    ],
+  },
   // One scrambled 3 × 3 face shared by the shop sign and office nameplate.
   kernel: {
     colors: { k: "#211d36", r: "#f96754", y: "#ffcc59", w: "#fff4d7", b: "#609ce3", g: "#64c5a3", o: "#ff9454" },

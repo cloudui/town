@@ -127,9 +127,13 @@ Landscape 4:3 photos fit the frames best; other shapes are center-cropped in the
 
 ## Kernel works
 
-Open the shop or follow a preview link for [day](http://localhost:4321/?mode=day&panel=work) or [night](http://localhost:4321/?mode=night&panel=work). Choose **Projects** on the monitor to read the project writeups. Escape returns to the desk, then to town.
+Open the shop or follow a preview link for [day](http://localhost:4321/?mode=day&panel=work) or [night](http://localhost:4321/?mode=night&panel=work). Choose **Projects** to zoom in on the monitor. Each window opens its project in a new tab. Escape returns to the desk, then to town.
 
-Edit `panels.work` in `src/content/site.js`. Each job has a framed landmark and a plaque with the company logo and `name`. Dates (`when`) appear under the name when space permits and always in the job note. Hover or focus a frame for details. Click or tap to pin the note and again to dismiss it. The company name in the note links to its website. Escape dismisses an open note first. The monitor opens `body` and `items` in a separate window inside the room.
+Edit `panels.work` in `src/content/site.js`. Each job has a framed landmark and a plaque with the company logo and `name`. Dates (`when`) appear under the name when space permits and always in the job note. Hover or focus a frame for details. Click or tap to pin the note and again to dismiss it. The company name in the note links to its website. Escape dismisses an open note first.
+
+Add a window to `panels.work.projects` with `title`, `icon`, `text` and `link` (label and href). The desktop lays them out in order. Give a large window a `screenshot` with `file` and `alt`, or leave it out for a terminal. The [Cosmodex](https://stars.echen.io) and [Life Connections](https://cloudui.github.io/lifesim/) captures live in `public/projects/` as 1040 × 408 WebPs. Use `screenshot.focus` to keep the subject in view when the image is cropped on short phones.
+
+Redraw a title bar icon by editing its grid in `src/content/logos.js`. The monitor on the desk is a miniature drawing in `office/desk.js`. The close-up uses `Projects.astro` and `projects.css`, with the zoom, clock and bay wallpaper in `office/desktop.js`.
 
 `src/components/Office.astro` and `src/styles/office.css` position the text and controls. Each print has an 80 × 49 landscape in `src/scripts/office/prints.js` and a pixel logo in `src/content/logos.js`, both keyed by the job’s `logo`. Set the landmark description in `print` and the job title in `role`. If you abbreviate the role, add the full `title` for screen readers.
 
