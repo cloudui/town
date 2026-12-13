@@ -2,7 +2,7 @@
 
 Eric Chen’s homepage is a small harbor you can explore. Buildings lead to his work, writing, photos and links. The **isometric harbor is the visual reference** for the whole site. Use a front-facing 2D cutaway when going inside a building makes its contents easier to explore. Kernel Works and the Library are the two rooms so far. A simple action like opening an email link can stay simple.
 
-Eric’s latest direction takes precedence. Feel free to rework the implementation when it helps the design. Keep the work easy for Eric to draw on, edit and make his own.
+Read `TASTE.md` for what Eric likes and what feels like him before adding a place, filling a room or writing copy. Eric’s latest direction takes precedence. Feel free to rework the implementation when it helps the design. Keep the work easy for Eric to draw on, edit and make his own.
 
 ## What the harbor is going for
 
