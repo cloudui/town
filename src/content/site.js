@@ -8,7 +8,7 @@ export const site = {
   sign: { welcome: "Welcome to", town: "Echen", lines: ["Home of Eric Chen", "Pop. 1 (and a cat)"] },
   title: "Eric Chen · echen.io",
   description:
-    "Eric Chen's pixel town. Essays, photos, GPU kernels, and a cat, all in one little harbor.",
+    "Eric Chen's pixel town. Essays, photos, projects, and a cat, all in one little harbor.",
   url: "https://echen.io",
   twitter: "@below_ocean",
 };
@@ -26,7 +26,7 @@ export const links = {
 export const places = {
   library: { name: "Library", blurb: "Writing & blog", panel: "writing" },
   booth: { name: "Photo booth", blurb: "Photography", panel: "photos" },
-  shop: { name: "Kernel works", blurb: "GPU kernels & inference", panel: "work" },
+  shop: { name: "Kernel works", blurb: "Work & projects", panel: "work" },
   cart: { name: "Ice cream stand", blurb: "About me", panel: "about" },
   cat: { name: "Town cat", blurb: "Say hi", pet: true },
   mail: { name: "Mailbox", blurb: "Email me", panel: "contact" },
@@ -253,7 +253,7 @@ export const panels = {
 export const directory = {
   title: "Town directory",
   places: [
-    { panel: "work", name: "Kernel works", note: "GPU kernels & projects" },
+    { panel: "work", name: "Kernel works", note: "Work & projects" },
     { panel: "writing", name: "Library", note: "Writing" },
     { panel: "photos", name: "Photo booth", note: "Photography" },
     { panel: "about", name: "Ice cream stand", note: "About me" },

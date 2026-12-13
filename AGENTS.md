@@ -34,7 +34,7 @@ A room is a dollhouse with the front wall removed. Keep the front view readable.
 
 ### Signs, text and art
 
-- Draw simple pixel symbols and use matte signs with stepped edges, a narrow rim and a small cast shadow. Avoid glossy gradients, glass effects and halos around every label. Use `var(--pixel)` (Pixelify Sans) for signs, controls, notes and body copy. Keep readable text in HTML and make room for it before shrinking the type.
+- Draw simple pixel symbols and use matte signs with stepped edges, a narrow rim and a small cast shadow. Avoid glossy gradients, glass effects and halos around every label. Use `var(--pixel)` (Tiny5, which has one weight, so bold is synthesized) for signs, controls, notes and body copy. Keep readable text in HTML and make room for it before shrinking the type.
 - Respect the facts in `src/content/site.js`. Together AI’s print is San Francisco’s Golden Gate Bridge, Meta’s is the 1 Hacker Way sign in Menlo Park, and Viam’s is Columbus Circle in NYC. Use first person, short plain sentences and no em dashes in site copy.
 - Draw original pixel art in code or use Eric’s own art. Keep reference photos as guides for distinctive shapes and markings. No AI-generated images in `public/art` or `public/photos`. License and credit any third-party art in the README table.
 

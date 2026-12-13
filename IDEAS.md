@@ -36,10 +36,6 @@ Things Eric liked the sound of but hasn't decided to build. Nothing here is a pl
 - **A small pixel icon on each spine** in place of sideways text, with books of different heights, some leaning, and objects between them.
 - **One odd book that opens the lighthouse scene.**
 
-## Text
-
-- **Pixel digits that can't be misread.** The pixel font's "2" looks like an "8" and its "c" like an "o", so the advent calendar reads "Dec 18" on the 12th and "CuTe" reads "OuTe". Hand-drawn digits would fix the calendar. A different font for sentences would fix it everywhere.
-
 ## Seasons
 
 - **Other months,** using the same date switch as December: blossom in spring, a pumpkin in October.
