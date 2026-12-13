@@ -125,11 +125,11 @@ export const panels = {
         link: { label: "Explore Cosmodex", href: "https://stars.echen.io" },
       },
       {
-        title: "Life Connections",
+        title: "Blue Shoes",
         icon: "heart",
         screenshot: { file: "life-connections.webp", focus: "36%", alt: "Two friends walk along the water by the Golden Gate Bridge at dusk." },
-        text: "I made a story where you walk through one person’s life and see who stays in it.",
-        link: { label: "Walk through a life", href: "https://cloudui.github.io/lifesim/" },
+        text: "My short pixel film about a friendship that began when I went home in the wrong shoes. It grew out of Life Connections, my simulation of how people meet and drift apart.",
+        link: { label: "Watch the film", href: "https://cloudui.github.io/lifesim/?film=blue-shoes" },
       },
       {
         title: "Llama 3.1 8B inference engine",
