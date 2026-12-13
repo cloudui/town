@@ -3,10 +3,12 @@
 
 export const site = {
   name: "Eric Chen",
-  tagline: "GPU kernels & LLM inference · San Francisco",
+  // The welcome sign hanging in the top corner: a small line over the town name,
+  // then the lines on the little plank hung underneath.
+  sign: { welcome: "Welcome to", town: "Echen", lines: ["Home of Eric Chen", "Pop. 1 (and a cat)"] },
   title: "Eric Chen · echen.io",
   description:
-    "Eric Chen's pixel town. GPU kernels, LLM inference, writing, and photos, all in one little street.",
+    "Eric Chen's pixel town. Essays, photos, GPU kernels, and a cat, all in one little street.",
   url: "https://echen.io",
   twitter: "@below_ocean",
 };

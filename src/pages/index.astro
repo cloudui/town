@@ -79,9 +79,13 @@ const ext = { target: "_blank", rel: "noopener" };
       </div>
 
       <header class="hud top">
-        <div class="plate pix">
-          <h1>{site.name}</h1>
-          <p>{site.tagline}</p>
+        <div class="welcome">
+          <div class="plank main">
+            <h1><small>{site.sign.welcome}</small> {site.sign.town}</h1>
+          </div>
+          <div class="plank sub">
+            {site.sign.lines.map((l) => <p>{l}</p>)}
+          </div>
         </div>
         <button id="mode" class="pbtn" type="button" aria-pressed="false">
           <svg viewBox="0 0 8 8" aria-hidden="true"><g id="mode-icon" fill="currentColor"></g></svg>
@@ -108,7 +112,7 @@ const ext = { target: "_blank", rel: "noopener" };
       <div class="nojs">
         <div class="card pix">
           <h2>{site.name}</h2>
-          <p>{site.tagline}. The town needs JavaScript; here are the links.</p>
+          <p>The town needs JavaScript; here are the links.</p>
           <ul class="dir">
             {directory.links.map((l) => <li><a href={l.href}>{l.label}</a><span>{l.handle}</span></li>)}
             <li><a href={`mailto:${links.email}`}>Email</a><span>{links.email}</span></li>

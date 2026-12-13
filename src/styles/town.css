@@ -53,9 +53,38 @@ body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 var
 .hud.top { top: 0; align-items: flex-start; padding-block: 16px 0; }
 .hud.bottom { bottom: 0; align-items: flex-end; padding-block: 0 16px; }
 
-.plate { padding: 8px 12px 9px; min-width: 0; }
-.plate h1 { margin: 0; font: 600 20px/1.1 var(--pixel); letter-spacing: .02em; }
-.plate p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+/* The welcome sign: a wooden plank hanging on chains from the top of the screen,
+   with a smaller plank hung under it. At night the wood goes dark and the town name turns neon. */
+:root { --plank: #8f5d3c; --plank-lo: #744a2e; --plank-hi: #a8734c; --paint: #fff3d6; --paint-dim: #f3dcb4; --carve: rgba(46, 26, 14, .6); --chain: #5b5560; --chain-lo: #3a363f; --nail: #e8c98a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --plank: #1b1740; --plank-lo: #120f2e; --plank-hi: #2b2560; --paint: #3ff0ff; --paint-dim: #c9cdf5; --carve: #05061a; --chain: #4a4f86; --chain-lo: #2c3060; --nail: #ff4fa3; } }
+:root[data-theme="dark"] { --plank: #1b1740; --plank-lo: #120f2e; --plank-hi: #2b2560; --paint: #3ff0ff; --paint-dim: #c9cdf5; --carve: #05061a; --chain: #4a4f86; --chain-lo: #2c3060; --nail: #ff4fa3; }
+.welcome { display: grid; min-width: 0; margin-top: 6px; text-align: center; transform-origin: 50% -22px; animation: sway 1.8s ease-out both; }
+/* grain: a highlight along the top edge, dark lines across, and a nail in each top corner */
+.plank { position: relative; color: var(--paint); background:
+    linear-gradient(var(--nail), var(--nail)) 5px 5px / 3px 3px no-repeat,
+    linear-gradient(var(--nail), var(--nail)) calc(100% - 5px) 5px / 3px 3px no-repeat,
+    linear-gradient(var(--plank-hi), var(--plank-hi)) 0 0 / 100% 2px no-repeat,
+    repeating-linear-gradient(transparent 0 11px, var(--plank-lo) 11px 13px),
+    var(--plank);
+  box-shadow: 0 0 0 2px var(--edge), 4px 4px 0 2px var(--shadow); }
+/* chains: square links on a thin core, running up past the top of the screen (main) or to the plank above (sub) */
+.plank::before, .plank::after { content: ""; position: absolute; bottom: calc(100% + 2px); width: 4px; height: 40px; background:
+    repeating-linear-gradient(var(--chain) 0 4px, transparent 4px 7px),
+    linear-gradient(var(--chain-lo), var(--chain-lo)) center / 2px 100% no-repeat; }
+.plank::before { left: 12px; }
+.plank::after { right: 12px; }
+.plank.main { padding: 7px 16px 9px; }
+.plank.main h1 { margin: 0; font: 400 30px/1 var(--pixel); letter-spacing: .1em; text-transform: uppercase; text-shadow: 2px 2px 0 var(--carve); }
+.plank.main small { display: block; margin-bottom: 3px; font: 600 13px/1.2 var(--pixel); letter-spacing: .12em; text-transform: uppercase; color: var(--paint-dim); text-shadow: 1px 1px 0 var(--carve); }
+.plank.sub { margin: 12px 10px 0; padding: 5px 10px 6px; color: var(--paint-dim); }
+.plank.sub::before, .plank.sub::after { height: 8px; }
+/* body font here: the pixel face's small c reads as an o at this size */
+.plank.sub p { margin: 0; font: 600 13px/1.35 var(--body); white-space: nowrap; text-shadow: 1px 1px 0 var(--carve); }
+[data-mode="night"] .plank.main h1 { text-shadow: 0 0 8px var(--paint), 0 0 20px color-mix(in srgb, var(--paint) 60%, transparent); }
+[data-mode="night"] .plank.main small { color: #ff4fa3; text-shadow: 0 0 6px #ff4fa3; }
+[data-mode="night"] .plank { box-shadow: 0 0 0 2px var(--edge), 0 0 10px color-mix(in srgb, var(--edge) 70%, transparent), 4px 4px 0 2px var(--shadow); }
+/* swings once when the page loads, then hangs still */
+@keyframes sway { 0% { transform: rotate(-4deg); } 30% { transform: rotate(2.6deg); } 55% { transform: rotate(-1.5deg); } 78% { transform: rotate(.6deg); } 100% { transform: none; } }
 
 .pbtn { font: 600 15px/1 var(--pixel); color: var(--ink); background: var(--panel); border: 0; padding: 9px 12px 10px; cursor: pointer;
   box-shadow: 0 0 0 2px var(--edge), 3px 3px 0 2px var(--shadow); display: inline-flex; align-items: center; gap: 8px; }
@@ -91,12 +120,14 @@ body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 var
 .mailrow code { font: 600 15px/1.4 ui-monospace, "SF Mono", Menlo, monospace; padding: 8px 10px; background: var(--chip); user-select: all; min-width: 0; overflow-wrap: anywhere; }
 
 @media (max-width: 520px) {
-  .plate h1 { font-size: 18px; }
-  .plate p { font-size: 12px; }
+  .plank.main { padding-inline: 12px; }
+  .plank.main h1 { font-size: 26px; }
+  .plank.sub p { font-size: 12px; }
   .hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pbtn:hover, .pbtn:active { transform: none; }
+  .welcome { animation: none; }
 }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

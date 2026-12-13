@@ -13,7 +13,7 @@ npm run build      # -> dist/
 
 | To change… | Edit |
 | --- | --- |
-| Any text: name, tagline, panel copy, jobs, links, email | `src/content/site.js` |
+| Any text: name, welcome sign, panel copy, jobs, links, email | `src/content/site.js` |
 | Page title, description, Open Graph tags | `src/content/site.js` (`site`) and `src/pages/index.astro` |
 | Colors of the UI (cards, buttons) | `src/styles/town.css` |
 | Art | `public/art/{day,night}/<name>.png` (see below) |
