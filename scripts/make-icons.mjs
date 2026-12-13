@@ -1,4 +1,4 @@
-// Generates the favicon set from 16x16 pixel grids (the pier cat's face, with and without a Santa hat).
+// Generates the favicon set from pixel grids (the pier cat's head on a night-blue tile, with and without a Santa hat).
 //   node scripts/make-icons.mjs
 // Writes public/favicon.svg, public/favicon-32.png, public/apple-touch-icon.png,
 // and the December pair public/favicon-christmas.svg and public/favicon-christmas-32.png.
@@ -22,38 +22,53 @@ const PALETTE = {
   D: "#b62943", // hat shade
   F: "#fff6cf", // fur trim
   B: "#c4dded", // fur trim shade
+  I: "#1b2247", // night tile
 };
-// Her face fills the square so it still reads at 16 pixels in a browser tab.
-const CAT = [
-  "................",
-  ".XX..........XX.",
-  ".XOX........XOX.",
-  ".XOOX......XOOX.",
-  ".XOOOXXXXXXOOOX.",
-  "XOOOWWWWWWWWOOOX",
-  "XOOWWWWWWWWWWOOX",
-  "XWWEEWWWWWWEEWWX",
-  "XWWEEWWWWWWEEWWX",
-  "XWWWWWWNNWWWWWWX",
-  "XWWWWWWWWWWWWWWX",
-  ".XWWWWWWWWWWWWX.",
-  "..XXWWWWWWWWXX..",
-  "...XCCCTTCCCX...",
-  "....XXXXXXXX....",
-  "................",
+// Her head, pixel for pixel as she sits on the pier.
+const HEAD = [
+  ".XX.......XX.",
+  ".XWX.....XWX.",
+  ".XOWXXXXWWOX.",
+  ".XWWWWWWWOOX.",
+  "XOOOWWWWWWOOX",
+  "XOWEWOWWEWWWX",
+  "XWWEWOWWEWWWX",
+  "XWWWWWNWWWWWX",
+  ".XOWWWWWWOWX.",
+  "..XCCCCCCCX..",
+  "..XXXXXXXXX..",
 ];
-// The hat covers her ears and forehead.
-const SANTA = [
-  ".....AAAAA.EEE..",
-  "...AARHRRRAFFFE.",
-  "..ARHRRRRDDAFBE.",
-  ".ARRRRRRRDDDEEE.",
-  "EFFFFFFFFFFFFFFE",
-  "EBBFFFFFFFFFFBBE",
-  ...CAT.slice(6, 15),
-  "................",
+// The same head in the Santa hat she wears there in December.
+const SANTA_HEAD = [
+  ".......AAAA....",
+  ".....AARHRRA...",
+  "....ARHRRDDDA..",
+  "...ARHRRDDADDA.",
+  "..ARHRRDDDAAFA.",
+  "..ARRRDDDDAFFFA",
+  ".EFFFFFFFFFEBE.",
+  ".EFFFFFFFFFE...",
+  ".XEBBBBBBBEX...",
+  ".XWWWWWWWOOX...",
+  "XOOOWWWWWWOOX..",
+  "XOWEWOWWEWWWX..",
+  "XWWEWOWWEWWWX..",
+  "XWWWWWNWWWWWX..",
+  ".XOWWWWWWOWX...",
+  "..XCCCCCCCX....",
+  "..XXXXXXXXX....",
 ];
-for (const row of [...CAT, ...SANTA]) if (row.length !== 16) throw new Error(`row is ${row.length} wide: ${row}`);
+
+// Set a drawing on a square night-blue tile with clipped corners, so the pale
+// cat keeps an edge on light and dark browser tabs alike.
+function tile(art, size, ox, oy) {
+  const rows = Array.from({ length: size }, () => Array(size).fill("I"));
+  for (const [x, y] of [[0, 0], [size - 1, 0], [0, size - 1], [size - 1, size - 1]]) rows[y][x] = ".";
+  art.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== ".") rows[y + oy][x + ox] = ch; }));
+  return rows.map((row) => row.join(""));
+}
+const CAT = tile(HEAD, 15, 1, 2);
+const SANTA = tile(SANTA_HEAD, 19, 2, 1);
 
 // SVG: one rect per pixel, crisp edges.
 function svg(grid) {
@@ -61,18 +76,18 @@ function svg(grid) {
   grid.forEach((row, y) => [...row].forEach((ch, x) => {
     if (PALETTE[ch]) rects.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="${PALETTE[ch]}"/>`);
   }));
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">${rects.join("")}</svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${grid.length} ${grid.length}" shape-rendering="crispEdges">${rects.join("")}</svg>\n`;
 }
 
 // PNG: nearest-neighbour upscale, optional solid background and padding.
 function png(grid, size, { bg = null, pad = 0 } = {}) {
-  const scale = Math.floor((size - pad * 2) / 16), off = Math.floor((size - scale * 16) / 2);
+  const n = grid.length, inner = size - pad * 2;
   const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   const raw = Buffer.alloc((size * 4 + 1) * size);
   for (let y = 0; y < size; y++) {
     raw[y * (size * 4 + 1)] = 0; // filter: none
     for (let x = 0; x < size; x++) {
-      const gx = Math.floor((x - off) / scale), gy = Math.floor((y - off) / scale);
+      const gx = Math.floor(((x - pad) * n) / inner), gy = Math.floor(((y - pad) * n) / inner);
       const ch = grid[gy]?.[gx];
       const col = PALETTE[ch] ? [...hex(PALETTE[ch]), 255] : bg ? [...hex(bg), 255] : [0, 0, 0, 0];
       col.forEach((v, i) => (raw[y * (size * 4 + 1) + 1 + x * 4 + i] = v));
@@ -103,7 +118,7 @@ function png(grid, size, { bg = null, pad = 0 } = {}) {
 
 fs.writeFileSync("public/favicon.svg", svg(CAT));
 fs.writeFileSync("public/favicon-32.png", png(CAT, 32));
-fs.writeFileSync("public/apple-touch-icon.png", png(CAT, 180, { bg: "#fbe8c5", pad: 20 }));
+fs.writeFileSync("public/apple-touch-icon.png", png(CAT, 180, { bg: PALETTE.I, pad: 14 }));
 fs.writeFileSync("public/favicon-christmas.svg", svg(SANTA));
 fs.writeFileSync("public/favicon-christmas-32.png", png(SANTA, 32));
 console.log("Wrote the favicon set and its December pair to public/");
