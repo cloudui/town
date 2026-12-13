@@ -1,5 +1,6 @@
 // A portable, sea-glass ITX with an exposed GPU and a tiny aquarium display.
 import { R } from "../pixel.js";
+import { christmas } from "../season.js";
 import { oval, line, poly, ink, light, spriteGrid } from "../harbor/pixels.js";
 
 const black = "#19192f";
@@ -100,13 +101,16 @@ const duck = [
   "....aaaaaa..",
 ];
 
-export function animateComputer(c, time) {
+export function animateComputer(c, time, p) {
   c.save();
   c.translate(pc.x, pc.y);
   for (const x of [13, 35]) fan(c, x, 16, -time * 0.0005);
   // A single-pixel bob with two ripples on the water.
   const wave = Math.sin(time / 480) > 0 ? 1 : 0;
   spriteGrid(c, 50, 8 + wave, duck, { y: "#ffda51", w: "#fff8b5", a: "#ffab39", o: "#ff743b", k: ink });
+  if (christmas) spriteGrid(c, 52, 5 + wave, ["...rrr..", "..rr.rr.", ".rrrr.ww", "wwwwww.w"], {
+    r: p.winter.red[2], w: p.reading.pages[5],
+  });
   R(c, 50 + wave, 16, 3, 1, "#8cfff4");
   R(c, 59 - wave, 17, 4, 1, "#8cfff4");
   c.restore();

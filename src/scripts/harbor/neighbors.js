@@ -3,6 +3,7 @@ import { sittingCat } from "./cat.js";
 import { R } from "../pixel.js";
 import { christmas } from "../season.js";
 import { santaHat, scarf } from "../christmas/finery.js";
+import { counter, mittens } from "../christmas/street.js";
 import { block, cream, honey, ink, line, oval, poly, spriteGrid, wall } from "./pixels.js";
 
 export function booth(c, p) {
@@ -26,7 +27,11 @@ export function booth(c, p) {
   });
   block(c, 146, 187, 24, 18, 4, "#fb8062", "#ad455e", "#e46765");
   block(c, 146, 184, 24, 18, 2, "#ffaf71", "#c55c65", "#ff9275");
-  if (christmas) block(c, 146, 182, 24, 18, 2, ...p.winter.snow.slice(1, 4));
+  if (christmas) {
+    block(c, 146, 183, 24, 18, 4, ...p.winter.snow.slice(1, 4));
+    line(c, 146, 179, 169, 168, p.winter.snow[4], 2);
+    line(c, 128, 170, 145, 179, p.winter.snow[3], 2);
+  }
   wall(c, 132, 215, 13, 32, 1, (f) => {
     R(f, 0, 0, 2, 32, "#893956");
     R(f, 3, 6, 8, 14, "#a54a59");
@@ -78,7 +83,8 @@ export function mail(c, p) {
   R(c, 194, 186, 5, 4, honey);
   line(c, 188, 176, 202, 183, "#ffb479");
   if (christmas) {
-    block(c, 202, 182, 15, 11, 2, ...p.winter.snow.slice(1, 4));
+    block(c, 202, 183, 16, 12, 3, ...p.winter.snow.slice(1, 4));
+    line(c, 202, 180, 217, 173, p.winter.snow[4], 2);
     spriteGrid(c, 192, 178, ["gg....g", ".gl.glg", ".ggRgg.", "...rR.."], {
       g: p.winter.fir[2], l: p.winter.fir[4], R: p.winter.red[2], r: p.winter.red[1],
     });
@@ -102,13 +108,15 @@ export function cart(c, p) {
     R(f, 1, 1, 26, 11, "#ebb67f");
     for (let i = 2; i < 28; i += 4) R(f, i, 2, 2, 10, "#db7665");
     oval(f, 14, 6, 6, 5, "#bc4852");
-    spriteGrid(f, 11, 2, ["..ww..", ".wwww.", "wpwwpw", "ppwwpp", ".yyyy.", "..yy..", "..yy.."], { w: cream, p: "#ffb4b2", y: honey });
+    if (christmas) spriteGrid(f, 10, 2, [".w.w....", "..w.w...", ".w.w....", "wwwwwww.", "wwwww.w.", "wwwwwww.", ".www...."], { w: cream });
+    else spriteGrid(f, 11, 2, ["..ww..", ".wwww.", "wpwwpw", "ppwwpp", ".yyyy.", "..yy..", "..yy.."], { w: cream, p: "#ffb4b2", y: honey });
   });
   block(c, 262, 165, 30, 18, 3, "#ae4f52", "#723750", p.day ? "#ffd993" : "#ca8773");
   R(c, 255, 130, 4, 24, "#863d47");
   R(c, 256, 131, 1, 23, "#ffc27e");
   line(c, 256, 147, 246, 142, "#784153", 2);
-  for (let i = 0; i < 3; i++) {
+  if (christmas) counter(c, p);
+  else for (let i = 0; i < 3; i++) {
     const x = 264 + i * 7,
       y = 155 - i * 3;
     poly(
@@ -159,8 +167,8 @@ export function cart(c, p) {
   R(c, x - 1, y - 2, 2, 1, cream);
 }
 
-export function visitor(c, p) {
-  // Feet dangling from a slatted bench, collar turned up against the drizzle.
+// The slatted bench at the end of the pier. The figure is a separate sprite so a PNG can replace it.
+export function bench(c) {
   for (const x of [331, 351]) {
     R(c, x, 246 + ((x - 331) >> 1), 3, 15, ink);
     R(c, x + 9, 242 + ((x - 331) >> 1), 2, 13, ink);
@@ -170,6 +178,10 @@ export function visitor(c, p) {
   R(c, 362, 243, 2, 14, ink);
   for (let i = 0; i < 3; i++) line(c, 340, 232 + 5 * i, 364, 244 + 5 * i, "#914951", 4);
   line(c, 340, 232, 364, 244, "#f39a65");
+}
+
+export function visitor(c, p) {
+  // Feet dangling from the bench, collar turned up against the drizzle.
   spriteGrid(
     c,
     334,
@@ -207,8 +219,10 @@ export function visitor(c, p) {
     ],
     { k: ink, h: "#54425b", d: "#362d45", b: "#412438", f: "#f4bc85", r: "#e6755c", y: "#ffbf31", o: "#c1612d", w: cream, s: honey },
   );
-  if (christmas) scarf(c, p);
-  if (p.day) {
+  if (christmas) {
+    scarf(c, p);
+    mittens(c, p);
+  } else if (p.day) {
     // A little camera slung around the visitor’s neck.
     line(c, 338, 244, 342, 250, ink);
     line(c, 347, 245, 346, 248, ink);

@@ -11,7 +11,6 @@ import { sprite } from "./art.js";
 import { mallSpot, harbor } from "./sprites.js";
 import { state } from "./state.js";
 import { christmas } from "./season.js";
-import { starY } from "./christmas/tree.js";
 
 // Each diagonal storefront has its own link, sharing one mall sprite.
 export const SPOTS = [
@@ -46,12 +45,6 @@ export function buildHotspots(outlineColor) {
   for (const sp of hitOrder) {
     const s = sprite(sp.obj, state.mode);
     const mask = s.mask.slice();
-    // The unmarked star is just the top of the code-drawn fir. Keep its
-    // keyboard focus ring, but never advertise it with a sign or outline.
-    if (sp.id === "star") {
-      if (s.custom) continue;
-      mask.fill(0, (starY + 8 - s.y) * s.w);
-    }
     let tx0 = s.w, ty0 = s.h, tx1 = 0, ty1 = 0;
     for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) {
       const i = y * s.w + x;
@@ -70,6 +63,11 @@ export function buildHotspots(outlineColor) {
     if (tx1 <= tx0) continue; // nothing to click
     const w = tx1 - tx0, h = ty1 - ty0;
 
+    // Use the entire fir for clicks. Only regular places get an outline and a label.
+    if (sp.id === "star") {
+      geo[sp.id] = { s, x0: tx0, y0: ty0, x1: tx1, y1: ty1, mask };
+      continue;
+    }
     const crop = mk(w, h), cc = crop.getContext("2d");
     const pixels = cc.createImageData(w, h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -112,12 +110,11 @@ function positionSpots() {
   placeTag();
 }
 
-/** Which spot is under the pointer? `tol` widens the test for fingers. */
-function hitTest(e, tolerance, hover = false) {
+/** Which spot is under the pointer? Tolerance widens the test for fingers. */
+function hitTest(e, tolerance) {
   const r = stage.getBoundingClientRect();
   const px = Math.floor((e.clientX - r.left) / state.S), py = Math.floor((e.clientY - r.top) / state.S);
   for (const sp of hitOrder) {
-    if (hover && sp.id === "star") continue;
     const tol = tolerance + (sp.id === "star" ? 2 : 0);
     const g = geo[sp.id];
     if (!g) continue;
@@ -190,8 +187,9 @@ export function initHotspots(stageEl, tag, activate) {
 
   stage.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
-    const id = hitTest(e, 0, true);
-    if (id !== state.hover) setHover(id);
+    const id = hitTest(e, 0);
+    const hover = id === "star" ? null : id;
+    if (hover !== state.hover) setHover(hover);
     stage.style.cursor = id ? "pointer" : "";
   });
   stage.addEventListener("pointerleave", (e) => {

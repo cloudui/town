@@ -11,13 +11,12 @@ import { christmas } from "../scripts/season.js";
 
 // Which hand-drawn PNGs exist? Checked at build time (and on every request in dev),
 // so the page only asks for files that are really there.
-const art = {};
-for (const mode of ["day", "night"]) {
-  const dir = path.join(process.cwd(), "public", "art", mode);
-  art[mode] = fs.existsSync(dir)
-    ? fs.readdirSync(dir).filter((f) => f.endsWith(".png")).map((f) => f.slice(0, -4))
-    : [];
-}
+const pngs = (...folders) => {
+  const dir = path.join(process.cwd(), "public", "art", ...folders);
+  return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".png")).map((f) => f.slice(0, -4)) : [];
+};
+// art/christmas/{day,night} holds December versions. The visitor's date decides whether they're used.
+const art = { day: pngs("day"), night: pngs("night"), christmas: { day: pngs("christmas", "day"), night: pngs("christmas", "night") } };
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const townData = JSON.stringify({ art, artBase: `${base}art/` });
 

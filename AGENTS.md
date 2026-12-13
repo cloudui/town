@@ -11,7 +11,7 @@ Two scenes by another artist set the mood for this site. They aren’t in the re
 - **The little street at dusk.** Warm shop windows light the pavement. Roofs overlap, awnings cast shadows, and a bench, a patch of grass and a cat give the street a human scale. The eye can follow a clear path between buildings. Give each place one recognizable silhouette or sign.
 - **The pier in the rain.** Two lanterns make a small patch of wood feel inviting against a large dark bay. A seated figure, moored boats, broken reflections and a few bright ripples tell the story. Preserve stretches of quiet water and shadow. The brightest pixels matter because they’re scarce.
 
-Use those ideas to draw original scenes. The figure on the pier is a placeholder until Eric draws his own. For exact color, pixel density and light intensity, open the current harbor in the matching mode. Compare the new work beside it at normal browser size. An isolated close-up can make a tiny prop seem like it needs far more detail than the scene can support.
+Use those ideas to draw original scenes. The code-drawn figure on the pier is a placeholder until Eric draws his everyday one. His Santa version already replaces it in December. For exact color, pixel density and light intensity, open the current harbor in the matching mode. Compare the new work beside it at normal browser size. An isolated close-up can make a tiny prop seem like it needs far more detail than the scene can support.
 
 ## Outside in the harbor
 
@@ -48,7 +48,7 @@ Astro 7, plain JS modules, static files on GitHub Pages. No new dependencies wit
 - `harbor/index.js` assembles the static scene. `harbor/weather.js` and `harbor/morning.js` animate it. `effects.js` owns hearts and the mode fade. Use `R`, `spriteGrid`, `line`, `poly`, `oval`, `block` and `wall` from `pixel.js` and `harbor/pixels.js`. Keep geometry on integer art pixels. Use seeded `rng()` for static texture and isolate new random sequences so existing details stay put.
 - Put new sprite colors in `P.day` and `P.night` in `palette.js`. Reuse material ramps and the harbor’s `light` and `glowHighlights` helpers. For UI colors use CSS variables and `[data-mode="night"]`. `theme.js` follows the system until overridden and sets the effective `data-mode`.
 - Adding or moving a place affects the `harbor` bounds in `sprites.js`, paint order in `harbor/index.js`, `SPOTS` in `hotspots.js`, `places` and any panel in `src/content/site.js`, and the README size table. A sprite id and its place key can differ: the mailbox sprite and PNG are `mailbox`, while its spot and place are `mail`. The `SPOTS` entry links the two. Match registry order to draw order so the frontmost sprite wins a click. Check `mallSpot` for the three diagonal storefronts. Move attached shadows, light pools, reflections and animation anchors with the art.
-- `art.js` loads bottom-left-anchored PNG overrides from `public/art/{day,night}/<id>.png`. Keep the alpha mask intact. Skip effects tied to code art when `sprite(id, mode).custom` is true. Use `import.meta.env.BASE_URL` for site assets so subpath builds work.
+- `art.js` loads bottom-left-anchored PNG overrides from `public/art/{day,night}/<id>.png`, and December versions from `public/art/christmas/{day,night}/<id>.png`. The pier figure is the `visitor` sprite, drawn apart from its bench so Eric’s own drawing can replace it. Keep the alpha mask intact. Skip effects tied to code art when `sprite(id, mode).custom` is true. Use `import.meta.env.BASE_URL` for site assets so subpath builds work.
 
 ### Rooms and interaction
 

@@ -4,9 +4,13 @@ import { december, links } from "../../content/site.js";
 export function christmasSigns() {
   document.documentElement.dataset.season = "christmas";
   const template = id => document.getElementById("t-" + id).content;
-  const mail = document.querySelector('[data-spot="mail"]');
-  mail.dataset.name = december.mailbox;
-  mail.setAttribute("aria-label", `${december.mailbox}: ${mail.dataset.blurb}`);
+  for (const [id, name] of [["cart", december.cart], ["mail", december.mailbox]]) {
+    const place = document.querySelector(`[data-spot="${id}"]`);
+    place.dataset.name = name;
+    place.setAttribute("aria-label", `${name}: ${place.dataset.blurb}`);
+  }
+  template("directory").querySelector('[data-open="about"]').textContent = december.cart;
+  template("about").querySelector("h2").textContent = december.cart;
   const card = template("contact");
   card.querySelector("h2").textContent = december.title;
   card.querySelector("p").textContent = december.contact;

@@ -8,6 +8,9 @@ import { reduceMQ } from "../state.js";
 import { paintPrint } from "./prints.js";
 import { room, lighting, windowWeather } from "./room.js";
 import { desk, animateDesk } from "./desk.js";
+import { christmas } from "../season.js";
+import { localDay, adventCalendar } from "../christmas/calendar.js";
+import { december } from "../../content/site.js";
 
 // A frame previews on hover or keyboard focus. Press to keep the note
 // open while following its link, or press a second time to put it away.
@@ -78,13 +81,13 @@ export function enterOffice(office) {
     frame,
     last = 0;
   function draw(time) {
-    const { image, night, compact, base } = scene;
+    const { image, compact, base } = scene;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(image, 0, 0);
-    if (!compact) windowWeather(ctx, base, night, time);
+    if (!compact) windowWeather(ctx, base, scene.palette, time);
     ctx.save();
     ctx.translate(compact ? -90 : 0, base);
-    animateDesk(ctx, time);
+    animateDesk(ctx, time, scene.palette);
     // The window seat is out of frame on phones, so she sits by the drawers.
     if (!scene.cat.custom) officeCat(ctx, compact ? 339 : 33, compact ? 120 : 59, scene.palette, time);
     ctx.restore();
@@ -130,12 +133,25 @@ export function enterOffice(office) {
     room(c, scene, box(office.querySelector("h2")), [...office.querySelectorAll(".picture")].map(box));
     c.save();
     c.translate(compact ? -90 : 0, base);
+    if (christmas) adventCalendar(c, palette, today);
     desk(c, palette, compact);
     c.restore();
     glowHighlights(c, palette.day);
     lighting(c, scene);
     draw(0);
     if (!reduceMQ.matches) frame = requestAnimationFrame(tick);
+  }
+  let today, stopDay;
+  if (christmas) {
+    const date = office.querySelector(".advent-date");
+    stopDay = localDay(day => {
+      today = day;
+      date.hidden = false;
+      date.dateTime = "12-" + String(day).padStart(2, "0");
+      date.textContent = december.date(day);
+      date.setAttribute("aria-label", december.calendar(day));
+      if (scene) layout();
+    });
   }
   const resize = new ResizeObserver(layout);
   resize.observe(office);
@@ -146,6 +162,7 @@ export function enterOffice(office) {
   return () => {
     cancelAnimationFrame(frame);
     leaveGallery();
+    stopDay?.();
     resize.disconnect();
     mode.disconnect();
     reduceMQ.removeEventListener("change", layout);

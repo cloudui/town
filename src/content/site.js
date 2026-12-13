@@ -38,7 +38,15 @@ export const places = {
 
 // December changes the signs, but letters still go to my usual inbox.
 export const december = {
-  star: "Christmas star",
+  star: "Christmas tree",
+  cart: "Hot chocolate stand",
+  calendar: day => `Advent calendar, December ${day}. ${Math.min(day, 25)} of 25 doors open.`,
+  date: day => `Dec ${day}`,
+  countdown(day) {
+    if (day === 25) return "Merry Christmas!";
+    const sleeps = day < 25 ? 25 - day : 32 - day;
+    return `${sleeps} ${sleeps === 1 ? "sleep" : "sleeps"} until ${day < 25 ? "Christmas" : "New Year’s Day"}`;
+  },
   mailbox: "Holiday mailbox",
   title: "Letters to Santa",
   letter: "Dear Santa,\r\n\r\n",

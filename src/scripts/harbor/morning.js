@@ -107,7 +107,7 @@ export function morning(c, t, glints) {
   // Gulls on the ropes, one watching the ducklings and one looking inland.
   for (const [x, y, dir] of [
     [305, 258, 1],
-    christmas ? [348, 141, -1] : [365, 132, -1],
+    christmas ? [382, 124, -1] : [365, 132, -1],
   ]) {
     c.save();
     c.translate(x, y);

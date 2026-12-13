@@ -7,7 +7,8 @@ import { state, reduceMQ } from "../state.js";
 import { cream, light, line, pick } from "./pixels.js";
 import { christmas } from "../season.js";
 import { seedSnow, snowfall } from "../christmas/snow.js";
-import { animateLights } from "../christmas/lights.js";
+import { animateLights, lanterns } from "../christmas/lights.js";
+import { warmAir } from "../christmas/street.js";
 import { P } from "../palette.js";
 
 // Separable box blur with a running sum. Keeps the light identical in browsers
@@ -105,7 +106,7 @@ export function atmosphere() {
       y = ((r() * H) | 0) - oy;
     if (openWater(x, y)) glints.push({ x, y, phase: r() * 6.28, speed: 0.001 + r() * 0.002, peak: r() ** 1.8 });
   }
-  if (christmas) return seedSnow(W, H);
+  if (christmas) return seedSnow(W, H, ox, oy, day, lanterns);
   if (day) return;
   for (let i = 0; i < (W * H) / 740; i++) {
     const x = ((r() * (W + 80)) | 0) - ox,
@@ -128,7 +129,8 @@ export function animateHarbor(c, time) {
   c.translate(state.ox, state.oy);
   // A few small animations, independent of the rain.
   if (!sprite("cat", state.mode).custom) animateCat(c, 364, 234, t, still);
-  if (!still && !sprite("shop", state.mode).custom) {
+  if (christmas) warmAir(c, P[state.mode], t, id => sprite(id, state.mode).custom);
+  else if (!still && !sprite("shop", state.mode).custom) {
     for (let i = 0; i < 9; i++) {
       const k = (t / 4700 + i / 9) % 1,
         s = 1 + Math.floor(k * 5);

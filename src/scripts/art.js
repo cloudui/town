@@ -1,5 +1,6 @@
 // Art pipeline: use public/art/{day,night}/<id>.png when it exists,
 // otherwise fall back to the code-drawn sprite in sprites.js.
+// In December, public/art/christmas/{day,night}/<id>.png wins over both.
 //
 // The page is told at build time which PNGs exist (see index.astro), so missing
 // files never cause 404 requests. PNGs are drawn 1:1 at their native size.
@@ -9,18 +10,25 @@
 import { mk } from "./pixel.js";
 import { P } from "./palette.js";
 import { harbor } from "./sprites.js";
+import { christmas } from "./season.js";
 
 const images = {}; // "day/library" -> loaded <img>
 const cache = {};  // "day/library" -> sprite record
 
-/** Load every PNG listed in the manifest: { day: ["library", ...], night: [...] }. */
+/** Load every PNG listed in the manifest: { day: ["library", ...], night: [...], christmas: { day, night } }. */
 export async function loadArt(manifest, base = "/art/") {
+  await loadSet(manifest, base);
+  // Seasonal art loads second, so it replaces the year-round PNG for the same object.
+  if (christmas && manifest.christmas) await loadSet(manifest.christmas, `${base}christmas/`);
+}
+
+async function loadSet(manifest, base) {
   const jobs = [];
   for (const mode of ["day", "night"]) {
     for (const id of manifest[mode] || []) {
       const obj = harbor[id];
       if (!obj) {
-        console.warn(`art/${mode}/${id}.png doesn't match any object. Known names: ${Object.keys(harbor).join(", ")}`);
+        console.warn(`${base}${mode}/${id}.png doesn't match any object. Known names: ${Object.keys(harbor).join(", ")}`);
         continue;
       }
       jobs.push(

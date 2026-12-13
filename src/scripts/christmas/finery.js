@@ -100,3 +100,28 @@ export function snowman(c, p, x, y) {
   R(c, x - 4, y - 33, 11, 2, red[2]);
   R(c, x - 3, y - 39, 10, 2, snow[3]);
 }
+
+// A smaller snow sculpture beside the snowman's left arm.
+export function snowCat(c, p, x, y) {
+  const { snow, red } = p.winter;
+  oval(c, x, y, 9, 3, p.reading.shade);
+  oval(c, x, y - 1, 8, 2, snow[2]);
+  spriteGrid(c, x - 6, y - 17, [
+    ".dd.......dd...",
+    ".dwd.....dwd...",
+    ".dwwdddddwld...",
+    ".dwwwwwwwlld...",
+    "dwwwwwwwwwlld..",
+    "dwwkwwwwwkwld..",
+    "dwwwwwrwwwlld..",
+    ".dlwwwwwwlld...",
+    "..ddllllldd....",
+    "..rRRRRRRRr....",
+    "..dllwwwwld..d.",
+    ".dllwwwwwlld.dw",
+    ".dllwwwwwlld.dw",
+    ".dllwwwwwlldldw",
+    "..dllwwwwlldld.",
+    "...ddddddddd...",
+  ], { d: snow[0], l: snow[2], w: snow[4], k: ink, r: red[1], R: red[2] });
+}

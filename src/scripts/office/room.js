@@ -2,6 +2,7 @@
 import { R, rng } from "../pixel.js";
 import { christmas } from "../season.js";
 import { indoorGarland, stockings } from "../christmas/rooms.js";
+import { officeFrost, windowSnow } from "../christmas/windows.js";
 import { bulb } from "../christmas/lights.js";
 import { line, oval, poly, light, pick, ink } from "../harbor/pixels.js";
 import { trim, wood, wash, plant, books, stack, vine, drawer, llama, edge, gold, cream } from "./furniture.js";
@@ -112,7 +113,8 @@ function fixtures(c, w, p, title, prints) {
   }
 }
 
-function seaWindow(c, base, night) {
+function seaWindow(c, base, p) {
+  const night = !p.day;
   const y = 44,
     sill = base + 25,
     h = sill - y,
@@ -149,13 +151,14 @@ function seaWindow(c, base, night) {
       line(c, u, v + 1, u + 2, v, "#59627b");
     }
   }
-  R(c, 18, horizon, 56, 38, night ? "#1b365a" : "#3ebfc5");
+  R(c, 18, horizon, 56, 38, night ? "#1b365a" : christmas ? p.winter.melt : "#3ebfc5");
   for (let i = 0; i < 110; i++) R(c, 19 + ~~(r() * 51), horizon + ~~(r() * 37), 1 + ~~(r() * 6), 1, night ? "#a4bdf24d" : "#d9fefd93");
   for (let i = 0; i < 9; i++) oval(c, 21 + ~~(r() * 51), horizon, 7, 1 + ~~(r() * 6), night ? "#243152" : "#6aafad");
   // The red and cream lighthouse, seen from across the harbor.
   const lx = 34,
     ly = horizon + 4;
   oval(c, lx, ly, 12, 3, night ? "#1e2341" : "#827276");
+  if (christmas) oval(c, lx, ly - 1, 11, 2, p.winter.snow[3]);
   R(c, lx - 4, ly - 22, 8, 21, night ? "#ad8492" : "#fff3c8");
   R(c, lx - 4, ly - 15, 8, 6, night ? "#953750" : "#dd583d");
   R(c, lx - 4, ly - 22, 2, 21, "#422a4e4f");
@@ -174,6 +177,7 @@ function seaWindow(c, base, night) {
   if (night) light(c, lx, ly - 23, 19, 18, "#ffc266", 0.37);
   R(c, 19, y, 54, h, "#fff1b818");
   for (const j of [y + 16, y + 42, horizon - 56]) line(c, 33, j, 20, j + 23, "#fffdeb5e", 4);
+  if (christmas) officeFrost(c, p, base);
   c.restore();
   for (const xx of [18, 44, 71]) trim(c, xx, y - 1, 4, h + 3);
   for (const yy of [y, y + 37, sill - 29]) trim(c, 18, yy, 57, 4);
@@ -203,17 +207,9 @@ function seaWindow(c, base, night) {
   plant(c, 61, sill);
 }
 
-export function windowWeather(c, base, night, t) {
-  if (christmas) {
-    for (let i = 0; i < 34; i++) {
-      const y = 50 + Math.floor((i * 41 + t / (48 + i)) % (base - 35));
-      const x = 29 + Math.round((i * 13) % 34 + 2 * Math.cos(t / 1300 + i));
-      if (Math.abs(x - 46) < 3 || Math.abs(y - 82) < 4 || Math.abs(y - base + 2) < 4 || (x > 53 && y > base - 12)) continue;
-      R(c, x, y, i % 4 ? 1 : 2, 1, cream);
-    }
-    return;
-  }
-  if (!night) {
+export function windowWeather(c, base, p, t) {
+  if (christmas) return windowSnow(c, p, t, base);
+  if (p.day) {
     for (let i = 0; i < 22; i++) {
       const x = 45 + Math.round(74 * Math.sin(i * 81) ** 2 + 5 * Math.cos(t / 1800 + i));
       const y = base + 13 + Math.round(52 * Math.cos(i * 61) + 7 * Math.sin(t / 2300 + i));
@@ -318,7 +314,7 @@ export function room(c, scene, title, prints) {
   const { width: w, height: h } = image;
   structure(c, w, h, scene.palette);
   if (!compact) {
-    seaWindow(c, base, night);
+    seaWindow(c, base, scene.palette);
     bookcase(c, base, night);
     if (christmas) {
       indoorGarland(c, scene.palette, 405, 66, 56);

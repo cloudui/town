@@ -44,6 +44,12 @@ export const P = {
   day: {
     day: true,
     winter: {
+      sea: [[65, 106, 148], [139, 179, 201]],
+      foam: ["#c2def16a", "#f0f9ff77", "#273e6b28"],
+      shadows: ["#344e7288", "#243961c2", "#385b7b", "#aff1ff55"],
+      wakes: ["#92acc680", "#597b9b6b", "#bbd3e866"],
+      smoke: "#fffbf2",
+      melt: "#708bb8",
       snow: ["#7886ad", "#a1bbd8", "#c4dded", "#e0f2fb", "#fffdf0"],
       fir: ["#183649", "#17504e", "#207061", "#31926c", "#5bb081", "#9ed8a1"],
       red: ["#702541", "#b62943", "#e94340", "#ff815d"],
@@ -103,6 +109,8 @@ export const P = {
   night: {
     day: false,
     winter: {
+      smoke: "#c6c8e6",
+      melt: "#4d557f",
       snow: ["#40466d", "#596599", "#778bc0", "#a5bde5", "#d0e3ff"],
       fir: ["#151b39", "#173449", "#1e5054", "#276b61", "#43937a", "#80b698"],
       red: ["#58203f", "#a3294a", "#d63847", "#fa6d61"],

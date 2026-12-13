@@ -284,8 +284,8 @@ export function desk(c, p, compact) {
   } else light(c, 118, 93, 116, 49, "#ffde88", 0.13);
 }
 
-export function animateDesk(c, t) {
-  animateComputer(c, t);
+export function animateDesk(c, t, p) {
+  animateComputer(c, t, p);
   if (t % 1200 < 700) R(c, 178, 55, 3, 2, "#9cffe6");
   for (let j = 0; j < 6; j++) {
     const k = (t / 2550 + j / 6) % 1;

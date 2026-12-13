@@ -5,14 +5,14 @@ import { bay } from "./bay.js";
 import { light, oval } from "./pixels.js";
 import { christmas } from "../season.js";
 import { harborLights } from "../christmas/lights.js";
-import { snowman } from "../christmas/finery.js";
+import { snowman, snowCat } from "../christmas/finery.js";
 import { pierFir } from "../christmas/tree.js";
 import { P } from "../palette.js";
 import { mk } from "../pixel.js";
 import { sprite } from "../art.js";
 import { state } from "../state.js";
 import { town, garden, pier, rail } from "./street.js";
-import { visitor } from "./neighbors.js";
+import { bench } from "./neighbors.js";
 
 export function buildHarbor() {
   const { W, H, ox, oy, mode } = state;
@@ -33,13 +33,17 @@ export function buildHarbor() {
   draw("booth");
   draw("cart");
   draw("mailbox");
-  if (christmas) snowman(c, p, 364, 133);
+  if (christmas) {
+    snowman(c, p, 364, 133);
+    snowCat(c, p, 343, 142);
+  }
   pier(c, p);
   if (christmas) {
     oval(c, pierFir.x - (p.day ? 10 : 0), pierFir.y, 25, 9, p.reading.shadow);
     draw("tree");
   }
-  visitor(c, p);
+  bench(c);
+  draw("visitor");
   draw("cat");
   rail(c, p);
   if (christmas) harborLights(c, p, id => sprite(id, mode).custom);

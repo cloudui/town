@@ -122,6 +122,11 @@
 .blurb :is(strong,small) { color: #ffd187; font-weight: 600; }
 .blurb a:hover :is(strong,small) { text-decoration: underline; }
 .blurb span, .blurb small { display: block; margin: .15em 0 0; }
+/* Both messages reserve their row even while the other one is showing. */
+.blurb[data-quote]:has(.countdown) { display: grid; align-items: center; }
+.blurb[data-quote] > * { grid-area: 1 / 1; }
+.blurb .countdown { color: #ffe1a2; font-weight: 600; margin: 0; }
+.blurb.counting a, .blurb:not(.counting) .countdown { visibility: hidden; }
 .blurb span { font-size: .92em; }
 
 @media (min-width: 801px) {

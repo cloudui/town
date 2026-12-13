@@ -15,6 +15,8 @@ The town follows the system color scheme. The Day/Night button changes the light
 
 The harbor and both rooms dress up for December using the visitor's local date at page load. January brings back the usual town. Preview [Christmas](http://localhost:4321/?season=christmas) or the [base scene](http://localhost:4321/?season=base) any time. The override lasts only for that URL. Combine it with `mode` and `panel`, for example [Kernel works on a winter night](http://localhost:4321/?season=christmas&mode=night&panel=work).
 
+In December, the ice cream cart serves hot chocolate. The office Advent calendar and Library chalkboard update at local midnight. The board alternates between the countdown and a quote every 7.5 seconds, or on each visit with reduced motion. A book preview takes priority. On December 25 the board wishes visitors a merry Christmas, then counts down to New Year's Day.
+
 Set the month numbers in `src/scripts/season.js`. Keep new drawings in their own folder beside `src/scripts/christmas/` and call them from the scene where they belong in the paint order. The two `winter` palettes live in `palette.js`. Seasonal labels and accessible descriptions live in `december` in `src/content/site.js`. The normal content and PNG overrides work year-round.
 
 ## Where things live
@@ -39,6 +41,7 @@ The scene code in `src/scripts/`:
 | `harbor/pixels.js`, `harbor/weather.js` | Pixel geometry, pools of light, bloom, reflections, smoke and rain |
 | `harbor/morning.js` | Daytime birds, fluttering flag, sun glints and drifting petals |
 | `christmas/snow.js`, `christmas/lights.js` | Snow on the ground and in the air, garlands and lighting |
+| `christmas/street.js`, `christmas/windows.js`, `christmas/calendar.js` | Cocoa, steam and smoke, frosted panes, Advent doors and the chalkboard countdown |
 | `christmas/tree.js`, `christmas/finery.js`, `christmas/rooms.js`, `christmas/signs.js` | Firs, winter clothes, room decorations and seasonal copy |
 | `art.js` | PNG loading with fallback to code sprites; alpha masks |
 | `effects.js` | Hearts and the day/night fade |
@@ -66,8 +69,13 @@ Both modes use the same 544 × 306 grid. The renderer extends the edges or crops
 | `cart` | 62 × 73 | 238, 114 |
 | `mailbox` | 32 × 42 | 188, 170 |
 | `tree` (December only) | 55 × 85 | 281, 154 |
+| `visitor` | 30 × 36 | 324, 221 |
 | `cat` | 15 × 16 | 364, 234 |
 | `mall` | 154 × 146 | −12, 94 |
+
+`visitor` is the figure on the pier bench. Its box leaves room for a hat above the head and a scarf to the left. The figure's own outline starts 11 pixels in from the left, and the feet touch the bottom row. `drawings/visitor/` has the code-drawn figure at this size to start from.
+
+A December version of any sprite goes in `public/art/christmas/{day,night}/<name>.png`. It replaces both the code-drawn sprite and the year-round PNG while the Christmas scene is showing. The Santa figure there is Eric's drawing. Its day file is the night drawing with each Christmas color swapped for the daytime value in `palette.js`.
 
 Exporting from Pixquare:
 - Export at **1×** (no upscaling) as PNG with a **transparent background**. The page scales it up with crisp pixels.

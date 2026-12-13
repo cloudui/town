@@ -94,6 +94,11 @@
 /* The 136px desk spans a 480px wall, cropped to its middle 300px on phones.
    The 94 × 54 monitor starts at (163, 11) in desk.js. */
 .desk { position: relative; height: 28.333cqw; }
+/* Header of the 39px calendar at x=266, relative to the desk. */
+.advent-date {
+  position: absolute; left: 55.417%; width: 8.125%; top: -1.47%; height: 7.35%;
+  color: #fff4cd; text-align: center; font: 600 1.74cqw/1.15 var(--pixel); white-space: nowrap;
+}
 .monitor {
   position: absolute; left: 33.96%; width: 19.58%; top: 8.09%; height: 39.71%;
   font: 600 1.48cqw/1 var(--pixel); color: #fffade; cursor: pointer;
@@ -130,6 +135,7 @@
   .portrait:first-child .caption { --tail: 12%; }
   .portrait:last-child .caption { --tail: 88%; }
   .desk { height: 45.333cqw; }
+  .advent-date { left: 58.667%; width: 13%; font-size: 2.78cqw; }
   .monitor { left: 24.33%; width: 31.33%; font-size: max(11px, 2.8cqw); }
 }
 @media (max-width: 460px) {

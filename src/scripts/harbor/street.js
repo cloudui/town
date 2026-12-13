@@ -152,7 +152,7 @@ function promenade(c, p, left, top) {
       y = (r() * 310) | 0;
     R(c, x, y, 1 + ((r() * 5) | 0), 1, r() < 0.62 ? "#fcbec927" : "#14255330");
   }
-  if (christmas) snowLane(c, p, start);
+  if (christmas) snowLane(c, p, start, lights);
   if (p.day) {
     // Morning shadows fall left along the street. Draw them before the
     // objects so the shops and projecting awnings naturally mask their bases.
@@ -205,8 +205,9 @@ function promenade(c, p, left, top) {
       [265, 170, 32],
       [22, 86, 63],
     ]) {
-      light(c, x, y, w, 42, "#fa7353", christmas ? 0.22 : 0.34, -0.5);
-      light(c, x, y - 6, w * 0.8, 26, "#ffc06c", christmas ? 0.11 : 0.18, -0.5);
+      light(c, x, y, w, 42, "#fa7353", christmas ? 0.17 : 0.34, -0.5);
+      light(c, x, y - 6, w * 0.8, 26, "#ffc06c", christmas ? 0.08 : 0.18, -0.5);
+      if (christmas) continue;
       for (let i = -w / 2; i < w / 2; i += 25) {
         const ax = x + Math.floor(i),
           ay = y - Math.floor(i / 2);
@@ -223,7 +224,10 @@ function promenade(c, p, left, top) {
         for (let j = 0; j < 18; j++) R(c, ax + ((r() * 12) | 0), ay + ((r() * 16) | 0), 2 + ((r() * 6) | 0), 1, "#ffe5b93b");
       }
     }
-    for (const [x, y] of lights) light(c, x, y, 41, 24, "#ff9c53", 0.44);
+    for (const [x, y] of lights) {
+      light(c, x, y, 41, 24, "#ff9c53", 0.44);
+      if (christmas) light(c, x, y - 5, 23, 12, honey, 0.3);
+    }
   }
   for (const [x, y, w] of [
     [156, 222, 28],
@@ -255,6 +259,10 @@ function promenade(c, p, left, top) {
     line(c, x - 15, y + 7, x, y, p.quay[6], 3);
     line(c, x - 15, y + 6, x, y - 1, p.quay[7]);
     line(c, x - 15, y + 9, x, y + 2, p.quay[8]);
+    if (christmas) {
+      line(c, x - 15, y + 6, x, y - 1, p.winter.snow[2], 3);
+      line(c, x - 15, y + 5, x, y - 2, p.winter.snow[3], 2);
+    }
   }
 }
 
@@ -265,7 +273,10 @@ function rope(c, p, x, y, u, v, steps) {
     R(c, x - 1, y - 9, 1, 10, lit);
     R(c, x - 2, y - 10, 5, 2, cap);
     R(c, x - 1, y - 10, 3, 1, rim);
-    if (christmas) R(c, x - 2, y - 11, 5, 2, p.winter.snow[3]);
+    if (christmas) {
+      R(c, x - 3, y - 11, 7, 2, p.winter.snow[2]);
+      R(c, x - 2, y - 12, 5, 2, p.winter.snow[4]);
+    }
   };
   for (let i = 0; i < steps; i++) {
     const a = x + ((u - x) * i) / steps,
@@ -287,7 +298,7 @@ const lights = [
   [181, 232],
   [321, 157],
   [391, 120],
-  [64, 110],
+  [64, 110, 13], // Smaller patch of thaw on the narrow back lane.
   [228, 75],
 ];
 
@@ -359,8 +370,9 @@ export function garden(c, p) {
   for (let i = 0; i < 2; i++) line(c, 98, 222 + i * 5, 123, 210 + i * 5, "#975158", 4);
   line(c, 98, 222, 123, 210, "#f09866");
   if (christmas) {
-    line(c, 98, 221, 123, 209, p.winter.snow[3], 2);
-    line(c, 104, 233, 129, 221, p.winter.snow[2], 3);
+    block(c, 107, 239, 26, 10, 2, ...p.winter.snow.slice(1, 4));
+    line(c, 98, 220, 123, 208, p.winter.snow[3], 3);
+    line(c, 99, 220, 122, 209, p.winter.snow[4]);
   }
   for (const [x, y] of lights.slice(0, 3)) lamp(c, p, x, y);
   for (let x = -100; x < 70; x += 11) crown(c, p, x, 276 - (x >> 1), 12, 2, x + 41);

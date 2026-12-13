@@ -5,6 +5,7 @@ import { reduceMQ } from "../state.js";
 import { pierFir, starY, trimFir } from "./tree.js";
 
 let bulbs = [], start = -Infinity, steady = false, hasTree;
+export const lanterns = [[64,75], [95,227], [181,197], [321,122], [391,85], [243,222], [321,260], [388,234], [462,42]];
 
 export function twinkle() {
   steady = reduceMQ.matches && !steady;
@@ -68,6 +69,14 @@ export function harborLights(c, p, custom) {
     ["booth", 156, 186, 22, 22],
   ]) if (!custom(id)) garland(c, p, x, y, w, -1, span, hang);
   garland(c, p, 452, 52, 20, 0, 20, hang);
+  // Tiny festoons along both visible sides of the cabin roof.
+  for (const [x, y, w, slope] of [[347, 169, 28, 1], [375, 183, 20, -1]]) {
+    for (let i = 0; i <= w; i++) {
+      const v = y + slope * (i >> 1) + Math.round(2 * Math.sin(i * Math.PI / w));
+      R(c, x + i, v, 1, 1, ink);
+      if (i % 7 === 2) hang(x + i, v + 1, (x + i) % 6);
+    }
+  }
   garland(c, p, 210, 214, 56, 1, 24, hang);
   garland(c, p, 287, 253, 36, 1, 24, hang);
   if (!custom("cart")) {
@@ -83,13 +92,13 @@ export function harborLights(c, p, custom) {
     light(c, x, starY, 16, 16, p.winter.gold[2], p.day ? 0.1 : 0.26);
     if (!p.day) light(c, x, y, 32, 13, p.winter.gold[1], 0.23);
   }
-  for (const [x, y] of [[64,75],[95,227],[181,197],[321,122],[391,85],[243,222],[321,260],[388,234],[462,42]]) {
+  for (const [x, y] of lanterns) {
     bulbs.push([x, y, p.winter.gold[2]]);
   }
   if (!p.day) {
     for (const [id, windows] of [
-      ["mall", [[55, 170], [67, 164], [85, 155], [115, 140], [127, 134]]],
-      ["library", [[142, 113], [186, 125], [203, 117], [244, 96], [217, 75]]],
+      ["mall", [[55, 193], [67, 187], [85, 178], [115, 163], [127, 157]]],
+      ["library", [[142, 114], [186, 125], [203, 117], [244, 96], [217, 75]]],
       ["shop", [[283, 83], [311, 88], [325, 81]]],
     ]) {
       if (!custom(id)) for (const [x, y] of windows) bulbs.push([x, y, p.winter.gold[2]]);

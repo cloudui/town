@@ -1,4 +1,4 @@
-// Paint the reading room once per layout. Only the cat and steam move.
+// Paint the reading room once per layout, then animate the cat, steam and weather.
 import { mk, R } from "../pixel.js";
 import { P } from "../palette.js";
 import { reduceMQ } from "../state.js";
@@ -7,20 +7,25 @@ import { room } from "./room.js";
 import { furniture, lectern, reader } from "./furniture.js";
 import { christmas } from "../season.js";
 import { indoorTree, stockings } from "../christmas/rooms.js";
+import { windowSnow } from "../christmas/windows.js";
+import { countdown } from "../christmas/calendar.js";
 
 // Cycle on entry, keeping the same quotation through resizes and mode changes.
 let nextQuote = 0;
 function quote(room) {
   const lines = room.querySelectorAll("[data-quote] a");
-  if (!lines.length) return;
+  if (!lines.length) return 0;
+  // A still December board gets two visits per quote, one for the countdown.
+  const visits = christmas && reduceMQ.matches ? 2 : 1;
   try {
     nextQuote = Number(sessionStorage.getItem("library-quote")) || 0;
-    sessionStorage.setItem("library-quote", String((nextQuote + 1) % lines.length));
+    sessionStorage.setItem("library-quote", String((nextQuote + 1) % (lines.length * visits)));
   } catch {
     // Tabs without storage can still cycle while exploring the town.
   }
-  lines.forEach((line, i) => line.hidden = i !== nextQuote % lines.length);
-  nextQuote++;
+  const index = Math.floor(nextQuote / visits) % lines.length;
+  lines.forEach((line, i) => line.hidden = i !== index);
+  return nextQuote++;
 }
 
 function paint(c, scene) {
@@ -58,7 +63,8 @@ function paint(c, scene) {
 }
 
 export function enterLibrary(library) {
-  quote(library);
+  const entry = quote(library);
+  const stopCountdown = christmas && countdown(library, entry);
   const canvas = library.querySelector(".reading-room");
   const ctx = canvas.getContext("2d");
   const book = library.querySelector(".lectern");
@@ -68,6 +74,7 @@ export function enterLibrary(library) {
   function draw(time) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(scene.image, 0, 0);
+    if (christmas && !scene.compact) windowSnow(ctx, scene.p, time);
     reader(ctx, scene, time);
   }
   function tick(time) {
@@ -112,6 +119,7 @@ export function enterLibrary(library) {
   narrow.addEventListener("change", layout);
   return () => {
     cancelAnimationFrame(frame);
+    if (stopCountdown) stopCountdown();
     resize.disconnect();
     mode.disconnect();
     reduceMQ.removeEventListener("change", layout);

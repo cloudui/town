@@ -1,7 +1,7 @@
 // The outer harbor, moorings and a beacon on the breakwater.
 import { R, rng } from "../pixel.js";
 import { christmas } from "../season.js";
-import { block, cream, honey, ink, light, line, oval, pick, poly } from "./pixels.js";
+import { block, cream, honey, ink, light, line, oval, pick, poly, spriteGrid } from "./pixels.js";
 
 function island(c, p, x, y) {
   const [stripeShadow, stripe, stripeSun, wallShadow, wall, sun] = p.tower;
@@ -121,6 +121,13 @@ function island(c, p, x, y) {
   }
   R(c, x - 6, y - 20, 5, 11, ink);
   R(c, x - 5, y - 18, 3, 6, p.day ? p.dimGlass[1] : honey);
+  if (christmas) {
+    const { fir, red } = p.winter;
+    spriteGrid(c, x - 8, y - 20, [
+      "..gglgg..", ".glgggrg.", "glg...glg", "gg.....gg", "gr.....lg",
+      "glg...grg", ".ggrgrgg.", "..rRhRr..", "..rr.rr..",
+    ], { g: fir[1], l: fir[4], r: red[1], R: red[2], h: red[3] });
+  }
   for (const b of [y - 48, y - 32]) {
     R(c, x + 2, b, 4, 6, ink);
     R(c, x + 3, b + 1, 2, 4, p.day ? p.brightGlass[1] : cream);
@@ -246,6 +253,13 @@ function ship(c, p, x, y) {
   line(c, -37, -20, 10, 4, stripe, 4);
   line(c, 10, 4, 24, 7, stripe, 4);
   line(c, 24, 7, 39, 5, stripe, 4);
+  if (christmas) {
+    const s = p.winter.snow;
+    poly(c, [[-36,-22], [-14,-32], [27,-11], [38,2], [22,4], [10,1]], s[2]);
+    line(c, -37, -22, 10, 2, s[3], 2);
+    line(c, 10, 2, 24, 5, s[3], 2);
+    line(c, 24, 5, 39, 3, s[3], 2);
+  }
   block(c, -20, -17, 18, 10, 6, "#615675", "#52445e", "#908194");
   // Wheelhouse, windshield, hatch and navigation light.
   poly(
@@ -295,7 +309,9 @@ function ship(c, p, x, y) {
     line(c, a, b, a + 5, b + 2, "#4b364f");
   }
   block(c, 9, -21, 20, 28, 3, fascia, eave, roof);
+  if (christmas) block(c, 9, -24, 20, 28, 2, ...p.winter.snow.slice(1, 4));
   block(c, 3, -35, 10, 10, 2, "#9996ab", "#686581", "#a69db6");
+  if (christmas) block(c, 3, -37, 10, 10, 1, ...p.winter.snow.slice(2));
   line(c, -24, -15, 9, 1, "#bfb4c1");
   R(c, -3, -49, 1, 15, "#655776");
   R(c, -4, -50, 3, 2, cream);
@@ -358,6 +374,13 @@ function dinghy(c, p, x, y) {
   );
   for (const a of [-12, 0]) line(c, a, -3 + (a >> 1), a + 10, -8 + (a >> 1), seat, 3);
   line(c, -23, -8, 9, 7, edge, 2);
+  if (christmas) {
+    const s = p.winter.snow;
+    for (const a of [-12, 0]) line(c, a, -4 + (a >> 1), a + 10, -9 + (a >> 1), s[3], 2);
+    line(c, -23, -10, 9, 5, s[2], 2);
+    line(c, -11, -17, 15, -5, s[3], 2);
+    line(c, 10, 5, 22, 4, s[3], 2);
+  }
   c.restore();
 }
 
@@ -395,9 +418,14 @@ function water(c, p, x0, y0, w, h) {
         const ripple = swell(x / 10 + y * 0.25, y / 2);
         const crest = Math.floor((f * 0.48 + ripple * 0.52) * 8) / 8;
         const shine = (crest - 0.42) * 54 + gleam ** 2 * 23;
-        pixels.data[k] = 24 + 56 * depth + 1.45 * shine;
-        pixels.data[k + 1] = 127 + 92 * depth + shine;
-        pixels.data[k + 2] = 181 + 20 * depth + shine * 0.68;
+        if (christmas) {
+          const [deep, shoal] = p.winter.sea;
+          for (let ch = 0; ch < 3; ch++) pixels.data[k + ch] = deep[ch] + depth * (shoal[ch] - deep[ch]) + shine;
+        } else {
+          pixels.data[k] = 24 + 56 * depth + 1.45 * shine;
+          pixels.data[k + 1] = 127 + 92 * depth + shine;
+          pixels.data[k + 2] = 181 + 20 * depth + shine * 0.68;
+        }
         pixels.data[k + 3] = 255;
         continue;
       }
@@ -411,7 +439,8 @@ function water(c, p, x0, y0, w, h) {
 }
 
 export function bay(c, p, x0, y0, w, h) {
-  const [quayShadow, pierShadow, mirror, wave] = p.waterShadow;
+  const winterDay = christmas && p.day;
+  const [quayShadow, pierShadow, mirror, wave] = winterDay ? p.winter.shadows : p.waterShadow;
   water(c, p, x0, y0, w, h);
   const r = rng(37);
   if (p.day) {
@@ -420,7 +449,7 @@ export function bay(c, p, x0, y0, w, h) {
       const x = x0 + ((r() * w) | 0),
         y = y0 + ((r() * h) | 0);
       const len = 2 + Math.floor(9 * r() ** 3);
-      const color = pick(r, ["#9ff6ea6a", "#ddffef66", "#13779928"]);
+      const color = pick(r, winterDay ? p.winter.foam : ["#9ff6ea6a", "#ddffef66", "#13779928"]);
       R(c, x, y, len, 1, color);
       if (len > 5) R(c, x + len - 1, y - 1, 2 + ((r() * 6) | 0), 1, color);
     }
@@ -487,7 +516,7 @@ export function bay(c, p, x0, y0, w, h) {
       y,
       2 + ((r() * 8) | 0),
       1,
-      pick(r, p.day ? ["#38a7b980", "#a3e9d355", "#91e7eb66"] : ["#06082255", "#ac6c8822", "#57579744"]),
+      pick(r, winterDay ? p.winter.wakes : p.day ? ["#38a7b980", "#a3e9d355", "#91e7eb66"] : ["#06082255", "#ac6c8822", "#57579744"]),
     );
   }
   if (p.day) {
@@ -495,7 +524,7 @@ export function bay(c, p, x0, y0, w, h) {
     for (let i = 0; i < 900; i++) {
       const x = 195 + ((r() * 205) | 0);
       const y = Math.min((x >> 1) + 145, 473 - (x >> 1)) + ((r() * 26) | 0) - 8;
-      R(c, x, y, 1 + ((r() * 8) | 0), 1, pick(r, ["#3797a26b", "#13567c50", "#8ce3ca69", "#adf0d929"]));
+      R(c, x, y, 1 + ((r() * 8) | 0), 1, pick(r, winterDay ? p.winter.wakes : ["#3797a26b", "#13567c50", "#8ce3ca69", "#adf0d929"]));
     }
     for (let i = 0; i < 94; i++) {
       const x = 213 + ((r() * 167) | 0);
