@@ -1,5 +1,6 @@
-[
-  "town",
-  "lifesim",
-  "cloudui"
-]
+{
+  "cuda-triton": "cuda + triton kernels",
+  "inference": "learn the basics of inference with Llama-3",
+  "lifesim": null,
+  "town": null
+}
