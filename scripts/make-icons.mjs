@@ -1,4 +1,4 @@
-// Generates the favicon set from 16x16 pixel grids (the pier cat, and her face in a Santa hat).
+// Generates the favicon set from 16x16 pixel grids (the pier cat's face, with and without a Santa hat).
 //   node scripts/make-icons.mjs
 // Writes public/favicon.svg, public/favicon-32.png, public/apple-touch-icon.png,
 // and the December pair public/favicon-christmas.svg and public/favicon-christmas-32.png.
@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import zlib from "node:zlib";
 
-// The colors and pixels match the cat on the pier (sittingCat and santaHat in src/scripts).
+// The colors match the cat on the pier (sittingCat and santaHat in src/scripts).
 const PALETTE = {
   X: "#483048", // outline
   W: "#fff4d7", // fur
@@ -23,42 +23,35 @@ const PALETTE = {
   F: "#fff6cf", // fur trim
   B: "#c4dded", // fur trim shade
 };
+// Her face fills the square so it still reads at 16 pixels in a browser tab.
 const CAT = [
-  "..XX.......XX...",
-  "..XWX.....XWX...",
-  "..XOWXXXXWWOX...",
-  "..XWWWWWWWOOX...",
-  ".XOOOWWWWWWOOX..",
-  ".XOWEWOWWEWWWX..",
-  ".XWWEWOWWEWWWX..",
-  ".XWWWWWNWWWWWX..",
-  "..XOWWWWWWOWX...",
-  "...XCCCCCCCX....",
-  "...XOWWTWWWOXX..",
-  "..XOOWWWWWWOOX..",
-  "..XOOOWWWWWOOX..",
-  "..XOOOWWWWWOOX..",
-  "...XOWWXOWWXX...",
-  "....XXXXXXX.....",
+  "................",
+  ".XX..........XX.",
+  ".XOX........XOX.",
+  ".XOOX......XOOX.",
+  ".XOOOXXXXXXOOOX.",
+  "XOOOWWWWWWWWOOOX",
+  "XOOWWWWWWWWWWOOX",
+  "XWWEEWWWWWWEEWWX",
+  "XWWEEWWWWWWEEWWX",
+  "XWWWWWWNNWWWWWWX",
+  "XWWWWWWWWWWWWWWX",
+  ".XWWWWWWWWWWWWX.",
+  "..XXWWWWWWWWXX..",
+  "...XCCCTTCCCX...",
+  "....XXXXXXXX....",
+  "................",
 ];
-// In December the icon moves in on her face so the hat fits.
+// The hat covers her ears and forehead.
 const SANTA = [
-  "........AAAA....",
-  "......AARHRRA...",
-  ".....ARHRRDDDA..",
-  "....ARHRRDDADDA.",
-  "...ARHRRDDDAAFA.",
-  "...ARRRDDDDAFFFA",
-  "..EFFFFFFFFFEBE.",
-  "..EFFFFFFFFFE...",
-  "..XEBBBBBBBEX...",
-  "..XWWWWWWWOOX...",
-  ".XOOOWWWWWWOOX..",
-  ".XOWEWOWWEWWWX..",
-  ".XWWEWOWWEWWWX..",
-  ".XWWWWWNWWWWWX..",
-  "..XOWWWWWWOWX...",
-  "...XCCCCCCCX....",
+  ".....AAAAA.EEE..",
+  "...AARHRRRAFFFE.",
+  "..ARHRRRRDDAFBE.",
+  ".ARRRRRRRDDDEEE.",
+  "EFFFFFFFFFFFFFFE",
+  "EBBFFFFFFFFFFBBE",
+  ...CAT.slice(6, 15),
+  "................",
 ];
 for (const row of [...CAT, ...SANTA]) if (row.length !== 16) throw new Error(`row is ${row.length} wide: ${row}`);
 
