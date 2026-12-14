@@ -131,7 +131,7 @@ export function startTrip(from, preview = false) {
       q("name").textContent = story.names.me;
       portrait(face);
     } else place();
-    live.textContent = story.names[who] + ": " + text + (step.scratch ? ". " + story.scratch : "");
+    live.textContent = story.names[who] + ": " + text + (step.scratch ? " " + story.scratch : "");
     if (step.sound) sound.play(step.sound);
     if (step.cat) reply = elapsed;
     if (step.scratch) {
