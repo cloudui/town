@@ -1,6 +1,7 @@
 // The outer harbor, moorings and a beacon on the breakwater.
 import { R, rng } from "../pixel.js";
 import { christmas } from "../season.js";
+import { reflectCruiser } from "../christmas/lights.js";
 import { block, cream, honey, ink, light, line, oval, pick, poly, spriteGrid } from "./pixels.js";
 
 function island(c, p, x, y, tower) {
@@ -569,6 +570,7 @@ export function bay(c, p, x0, y0, w, h, tower, boat) {
     }
   }
   island(c, p, 462, 111, tower);
+  if (christmas && !p.day) reflectCruiser(c, p);
   line(c, 353, 207, 366, 218, "#2c1f37", 2);
   line(c, 366, 218, 380, 225, "#36253b", 2);
   line(c, 380, 225, 407, 186, "#382743");

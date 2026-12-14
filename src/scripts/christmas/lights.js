@@ -1,6 +1,6 @@
 // The same strands supply the painted bulbs and the burst when the star is pressed.
 import { R } from "../pixel.js";
-import { cream, light, ink } from "../harbor/pixels.js";
+import { cream, light, line, ink } from "../harbor/pixels.js";
 import { reduceMQ } from "../state.js";
 import { pierFir, starY, trimFir } from "./tree.js";
 import { canopyLift } from "./street.js";
@@ -36,13 +36,13 @@ export function animateLights(c, t, still) {
   c.restore();
 }
 
-export function bulb(c, p, x, y, index) {
+export function bulb(c, p, x, y, index, glow = 0.41) {
   const color = p.winter.bulbs[index];
   R(c, x - 1, y - 1, 3, 3, ink);
   R(c, x - 1, y - 1, 3, 2, color);
   R(c, x, y, 1, 2, color);
   R(c, x, y - 1, 1, 1, cream);
-  if (!p.day) light(c, x, y, 6, 6, color, 0.41);
+  if (!p.day) light(c, x, y, 6, 6, color, glow);
 }
 
 // Hang boughs between hooks. The sloped runs follow the roof or railing beneath.
@@ -57,11 +57,42 @@ export function garland(c, p, x, y, length, slope, span, hang) {
   }
 }
 
+const rim = [[405, 210], [390, 212], [376, 209], [329, 185]];
+
+// Follow the visible rail from bow to stern in either view. Space the
+// bulbs in screen pixels so they stay separate on the short bow panels.
+export function trimCruiser(points, spacing, hang) {
+  const strand = [1, 0, 4, 2, 1, 5, 4, 0, 2, 4];
+  let index = 0;
+  for (let i = 1; i < points.length; i++) {
+    const [x, y] = points[i - 1], [u, v] = points[i];
+    const count = Math.round(Math.hypot(u - x, v - y) / spacing);
+    for (let j = 0; j < count; j++) {
+      const t = (j + 0.5) / count;
+      hang(Math.round(x + (u - x) * t), Math.round(y + (v - y) * t), strand[index++ % strand.length]);
+    }
+  }
+}
+
+// Paint the ripples with the bay so the hull and pier posts cover them.
+export function reflectCruiser(c, p) {
+  trimCruiser(rim, 8, (x, y, i) => {
+    const color = p.winter.bulbs[i];
+    light(c, x, y + 14, 5, 7, color, 0.11);
+    R(c, x - 2, y + 13 + i % 3, 4, 1, color + "57");
+    R(c, x, y + 17 + i % 2, 2, 1, color + "57");
+  });
+}
+
 export function harborLights(c, p, custom) {
   bulbs = [];
-  function hang(x, y, i) {
+  function hang(x, y, i, glow) {
     bulbs.push([x, y, p.winter.bulbs[i]]);
-    bulb(c, p, x, y, i);
+    bulb(c, p, x, y, i, glow);
+  }
+  function bright(x, y, i) {
+    if (!p.day) light(c, x + 0.5, y, 8, 8, p.winter.bulbs[i], 0.19);
+    hang(x, y, i);
   }
   for (const [id, x, y, w, span] of [
     ["mall", 46, 187, 91, 30],
@@ -75,9 +106,12 @@ export function harborLights(c, p, custom) {
     for (let i = 0; i <= w; i++) {
       const v = y + slope * (i >> 1) + Math.round(2 * Math.sin(i * Math.PI / w));
       R(c, x + i, v, 1, 1, ink);
-      if (i % 7 === 2) hang(x + i, v + 1, (x + i) % 6);
+      if (i % 7 === 2) bright(x + i, v + 1, (x + i) % 6);
     }
   }
+  // The wire runs just below the cap of snow on the gunwale.
+  for (let i = 1; i < rim.length; i++) line(c, ...rim[i - 1], ...rim[i], p.cruiser[4]);
+  trimCruiser(rim, 8, (x, y, i) => hang(x, y + 1, i, 0.28));
   garland(c, p, 210, 214, 56, 1, 24, hang);
   garland(c, p, 287, 253, 36, 1, 24, hang);
   if (!custom("cart")) {
@@ -89,7 +123,7 @@ export function harborLights(c, p, custom) {
   hasTree = !custom("tree");
   if (hasTree) {
     const { x, y } = pierFir;
-    trimFir(pierFir, (u, v, i) => R(c, u, v, 1, 1, p.winter.gold[i % 2 ? 1 : 3]), hang);
+    trimFir(pierFir, (u, v, i) => R(c, u, v, 1, 1, p.winter.gold[i % 2 ? 1 : 3]), bright);
     light(c, x, starY, 16, 16, p.winter.gold[2], p.day ? 0.1 : 0.26);
     if (!p.day) light(c, x, y, 32, 13, p.winter.gold[1], 0.23);
   }

@@ -2,6 +2,7 @@
 // projected corners once, where they meet the native pixel grid.
 import { mk, R, rng } from "../pixel.js";
 import { cream, honey, light, line, oval, pick, poly } from "../harbor/pixels.js";
+import { trimCruiser } from "../christmas/lights.js";
 import { pierFir } from "../christmas/tree.js";
 
 const round = Math.round;
@@ -269,6 +270,16 @@ function garden({ c, project }, p, u, v, size) {
   }
 }
 
+// Leave some bulbs entirely colored so the cream cores don't bloom
+// into a white stripe, especially at phone size.
+function pierBulb(c, x, y, color, highlight) {
+  const small = c.canvas.width < 277;
+  const radius = small ? 3 : 4;
+  light(c, x + 0.5, y + 0.5, radius, radius, color, small ? 0.44 : 0.55);
+  R(c, x, y, 1, 2, color);
+  if (highlight) R(c, x, y, 1, 1, cream);
+}
+
 function jetty(scene, p, lamp) {
   const { c, project, face, edge } = scene;
   const [u, v] = ground(328, 281), end = u + 68, r = rng(208);
@@ -306,6 +317,7 @@ function jetty(scene, p, lamp) {
   const h = y - project(...ground(pierFir.x, pierFir.y), pierFir.height)[1];
   oval(c, x, y, round(h * 0.36), 2, ink);
   light(c, x, y, 16, 5, honey, 0.52);
+  const bulbs = [];
   for (let j = 0; j < 4; j++) {
     const w = round((0.12 + j * 0.06) * h), b = y - round(h * (0.61 - j * 0.2));
     for (let i = -w; i <= w; i++) {
@@ -317,12 +329,12 @@ function jetty(scene, p, lamp) {
       if (distance > 0.4) R(c, x + i, top - 1, 1, 1, p.winter.snow[2]);
     }
     for (let i = 1 - w; i < w; i += 3) {
-      const y = b - 1 - round(Math.abs(i) / 4);
-      const color = pick(r, p.winter.bulbs);
-      R(c, x + i, y, 1, 1, color);
-      light(c, x + i, y, 3, 3, color, 0.45);
+      const drop = round(1 - Math.abs(i) / 4 + (j % 2 ? 1 : -1) * i / w);
+      bulbs.push([x + i, b - 3 + drop, pick(r, p.winter.bulbs)]);
     }
   }
+  // The strands drape over the whole tree, including the overlapping tiers.
+  bulbs.forEach(([u, v, color], i) => pierBulb(c, u, v, color, i % 3 !== 1));
   line(c, x - 2, y - h - 1, x + 2, y - h - 1, cream);
   R(c, x, y - h - 3, 1, 5, cream);
   light(c, x, y - h - 1, 9, 9, honey, 0.89);
@@ -331,13 +343,19 @@ function jetty(scene, p, lamp) {
 // The cruiser sits between the tower and the jetty, bow toward open water.
 function cruiser({ c, project, face, edge }, p) {
   const hull = [[304, 101, -7], [288, 87, -7], [288, 26, -7], [317, 26, -7], [317, 86, -7], [313, 96, -7]];
-  face(p.cruiser[1], ...hull.map(([a, b, h]) => [a, b, h - 7]));
+  // The red sides taper in below the pale stripe. Give the bow a dark
+  // contact edge so the reflected lights break up below the boat.
+  const rim = [hull[0], hull[5], hull[4], hull[3]];
+  const waterline = [[304, 98, -18], [312, 94, -18], [316, 85, -18], [316, 28, -18]];
+  for (let i = 1; i < rim.length; i++) {
+    face(p.cruiser[2], rim[i - 1], rim[i], waterline[i], waterline[i - 1]);
+    edge(waterline[i - 1], waterline[i], p.cruiser[1], 2);
+  }
   face(p.winter.snow[2], ...hull);
   edge(hull[1], hull[0], p.cruiser[3]);
-  for (let i = 3; i < hull.length; i++) {
-    const next = hull[(i + 1) % hull.length];
-    edge(hull[i], next, p.cruiser[2], 3);
-    edge(hull[i], next, p.cruiser[3]);
+  for (let i = 1; i < rim.length; i++) {
+    edge(rim[i - 1], rim[i], p.cruiser[4], 3);
+    edge(rim[i - 1], rim[i], p.cruiser[3]);
   }
   // Low winter light across the bow and the wheelhouse shadow.
   face(p.winter.snow[1], [291, 81, -7], [317, 81, -7], [314, 91, -7], [299, 86, -7]);
@@ -361,6 +379,12 @@ function cruiser({ c, project, face, edge }, p) {
   R(c, x, y - 4, 1, 5, p.stone[2]);
   R(c, x, y - 5, 1, 1, cream);
   light(c, x, y + 5, 9, 9, honey, 0.38);
+  const bulb = (u, v, i) => pierBulb(c, u, v + 1, p.winter.bulbs[i], i === 1 || i === 4);
+  const roof = [project(292, 77, 9), project(316, 77, 9), project(316, 41, 9)];
+  trimCruiser(roof, 5, (u, v, i) => {
+    if (Math.abs(u - x) > 3) bulb(u, v, i);
+  });
+  trimCruiser(rim.map(point => project(...point)), 5, bulb);
 }
 
 // Project the same front corners as the photo booth and cocoa cart in
