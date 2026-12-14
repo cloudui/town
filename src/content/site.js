@@ -134,13 +134,13 @@ export const panels = {
       {
         title: "Llama 3.1 8B inference engine",
         icon: "llama",
-        text: "My Triton engine hits 97% of the memory bandwidth floor and keeps up with vLLM at batch sizes 1 to 128.",
+        text: "I built it to be simple enough to actually understand.",
         link: { label: "Code on GitHub", href: "https://github.com/cloudui/inference" },
       },
       {
         title: "FlashAttention-2 in CuTe",
         icon: "bolt",
-        text: "I show how I built FlashAttention-2 using CUTLASS’s CuTe layouts.",
+        text: "I rebuilt it line by line until I understood it.",
         link: {
           label: "Read the walkthrough",
           href: "https://blog.echen.io/p/flashattention-2-in-cute-from-scratch/",
