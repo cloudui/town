@@ -1,0 +1,120 @@
+/* The canvas measures the bays, shelf models and arcade links. Both
+   runs of shops fill 260 art pixels when they stack on a phone. */
+.room-open .card:has(.mall) { width: min(100%, 1620px, max(870px, 164dvh)); }
+.mall {
+  --grid: 544;
+  --gold: #ffd285; --letter: #fff0c3; --inked: #4a2631; --shelf-light: #ffce6a3d;
+  --board: #253e3e; --rim: #dc9253; --games: #ffb590;
+  padding: calc(66 * var(--u)) calc(12 * var(--u)) calc(9 * var(--u));
+  color: var(--letter); text-align: center;
+}
+[data-mode="night"] .mall {
+  --board: #1a2637; --rim: #b87e58; --games: #ffbd9c;
+}
+.mall h2 { top: calc(27 * var(--u)); font-size: max(16px, calc(12 * var(--u))); }
+.concourse {
+  position: relative; display: grid; grid-template-columns: 296fr 224fr;
+  margin-bottom: calc(92 * var(--u));
+}
+.concourse > div { display: grid; height: calc(110 * var(--u)); }
+.concourse .west { grid-template-columns: 162fr 60fr 74fr; }
+.concourse .east { grid-template-columns: 96fr 90fr 38fr; }
+.mall [data-shop] { position: relative; min-width: 0; }
+.mall [data-play] {
+  background: none; color: inherit; font: inherit; padding: 0; border: none;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.mall .claw-entry {
+  position: absolute; right: calc(47 * var(--u)); top: calc(100% + 6 * var(--u));
+  width: calc(48 * var(--u)); height: calc(70 * var(--u));
+}
+.claw-entry span {
+  position: absolute; inset: calc(3 * var(--u)) 0 auto calc(7 * var(--u));
+  height: calc(10 * var(--u)); display: grid; place-items: center;
+  font: 400 calc(9 * var(--u))/1 var(--pixel); color: var(--warm);
+}
+.mall .claw-entry.on::before {
+  content: ""; position: absolute; inset: 0 5% 31%;
+  background: radial-gradient(ellipse at 50% 22%, var(--shelf-light), transparent 76%);
+}
+.mall .claw-entry.on span { color: white; text-shadow: 0 0 calc(3 * var(--u)) var(--shine); }
+.mall .blurb [data-play]:hover strong { text-decoration: underline; }
+.mall a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.mall .shop-sign, .mall .nameplate, .mall [data-shop="closed"] span {
+  position: absolute; inset-inline: 0; top: calc(3 * var(--u));
+  height: calc(20 * var(--u)); display: grid; place-content: center;
+  font: 600 max(14px, calc(9.6 * var(--u)))/1 var(--pixel); text-shadow: 0 var(--u) var(--shade);
+}
+.mall [data-shop="github"] .shop-sign {
+  inset-inline: 20%; padding-left: calc(16 * var(--u)); font-size: max(17px, calc(11.5 * var(--u)));
+}
+.mall .models {
+  position: absolute; inset: calc(33 * var(--u)) calc(9 * var(--u)) auto;
+  height: calc(44 * var(--u)); display: grid; grid-template-columns: repeat(4, 1fr);
+}
+.mall .cabinets {
+  position: absolute; inset: calc(32 * var(--u)) calc(3 * var(--u)) 0;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+}
+.mall :is(.models, .cabinets) a { position: relative; }
+.mall :is(.models, .cabinets) .on::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 85%, var(--shelf-light), transparent 72%);
+}
+.mall .cabinets .on::before {
+  background: radial-gradient(ellipse at 50% 38%, var(--shelf-light), transparent 68%);
+}
+.mall .nameplate {
+  top: calc(79 * var(--u)); height: calc(13 * var(--u)); white-space: nowrap;
+  color: var(--inked); text-shadow: none; font: 500 max(11px, calc(7.6 * var(--u)))/1 var(--pixel);
+}
+.mall [data-shop="closed"] span {
+  color: var(--inked); text-shadow: none; top: calc(45 * var(--u)); height: calc(22 * var(--u));
+  font: 500 max(10px, calc(6.8 * var(--u)))/1 var(--pixel); padding-inline: 11%;
+}
+.mall [data-shop="blog"] .shop-sign { padding-left: calc(15 * var(--u)); }
+.mall [data-shop="games"] .shop-sign { color: var(--games); }
+[data-mode="night"] .mall [data-shop="games"] .shop-sign {
+  text-shadow: 0 var(--u) #b33257, 0 0 calc(4 * var(--u)) #ff583e;
+}
+.mall [data-pick].on, .mall [data-pick].on .shop-sign { color: var(--gold); }
+.mall [data-pick].on::after {
+  content: ""; position: absolute; left: 50%; bottom: calc(3 * var(--u));
+  transform: translateX(-50%); background: var(--gold);
+  width: calc(12 * var(--u)); height: calc(2 * var(--u));
+  box-shadow: 0 var(--u) var(--shade);
+}
+.mall .shop-sign.on::after { bottom: 0; }
+.mall [data-pick]:focus-visible { outline: 2px dashed var(--letter); outline-offset: calc(-2 * var(--u)); }
+
+/* Stacking captions reserves the longest description before the first tap. */
+.mall .blurbs {
+  display: grid; align-items: center; position: relative;
+  width: min(96%, calc(312 * var(--u))); margin: 0 auto;
+  min-height: calc(40 * var(--u)); padding: calc(4 * var(--u)) 4%;
+  color: var(--letter); background: var(--board); border: var(--u) solid var(--rim);
+  box-shadow: 0 0 0 var(--u) var(--shade), 0 0 0 calc(2 * var(--u)) var(--rim), 0 calc(2 * var(--u)) 0 calc(3 * var(--u)) var(--shade);
+  font: 400 max(16px, calc(8.4 * var(--u)))/1.1 var(--pixel); text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.mall .blurb strong { color: var(--gold); font-size: 1.1em; }
+.mall .blurb span { margin-top: .18em; }
+/* Keep the caption within reach in landscape on a short phone. */
+@media (min-width: 560px) and (max-height: 625px) {
+  .room-open .card:has(.mall) { width: min(100%, max(490px, 160dvh - 22px)); }
+  .mall .blurbs { width: 88%; font-size: max(14px, calc(9 * var(--u))); }
+  .mall .blurb span { display: inline; margin-left: .6em; }
+  .mall .shop-sign { font-size: max(12px, calc(10 * var(--u))); }
+  .mall [data-shop="github"] .shop-sign { font-size: max(14px, calc(11.5 * var(--u))); }
+  .mall [data-shop="closed"] span { font-size: max(9px, calc(6.8 * var(--u))); }
+  .mall .nameplate { font-size: max(10px, calc(7.6 * var(--u))); }
+}
+@media (max-width: 559px), (max-width: 870px) and (min-height: 626px) {
+  .room-open .card:has(.mall) { width: min(100%, max(365px, 58dvh), 560px); }
+  .mall { --grid: 284; }
+  .concourse { grid-template-columns: 1fr; row-gap: calc(37 * var(--u)); }
+  .concourse .west { grid-template-columns: 162fr 40fr 58fr; }
+  .concourse .east { grid-template-columns: 96fr 126fr 38fr; }
+  .mall .claw-entry { right: calc(8 * var(--u)); }
+  .mall .blurbs { width: 98%; min-height: max(72px, calc(40 * var(--u))); font-size: max(15px, calc(9 * var(--u))); }
+}

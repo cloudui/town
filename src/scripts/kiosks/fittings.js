@@ -63,3 +63,32 @@ export function peppermint(c, p, x, top, bottom) {
     R(c, x + 1, y + 1, 2, 2, p.reading.brass[4]);
   }
 }
+
+// A stripe widens from the back seam to the scalloped hem. Keep the seam
+// positions shared so no sky shows through between two pieces of fabric.
+export function canopy(c, p, x, y, width, rise, count, fabric) {
+  const inset = Math.round(rise * .72);
+  for (let j = 0; j <= rise; j++) {
+    const dx = Math.round(inset * (1 - j / rise));
+    const at = i => x + dx + Math.round(i * (width - 2 * dx) / count);
+    R(c, at(0), y + j, width - 2 * dx, 1, ink);
+    if (!j) continue;
+    for (let i = 0; i < count; i++) {
+      const left = at(i) + (i === 0 ? 1 : 0);
+      const w = at(i + 1) - left - (i === count - 1 ? 1 : 0);
+      R(c, left, y + j, w, 1, fabric[i % 2]);
+      R(c, left, y + j, 1, 1, p.reading.gleam);
+      R(c, left + w - 2, y + j, 2, 1, p.reading.dim);
+    }
+    if (j === 1 || j === rise) R(c, at(0) + 1, y + j, width - 2 * dx - 2, 1, p.reading.gleam);
+  }
+  for (let i = 0; i < width; i++) {
+    const pos = (i + .5) * count / width;
+    const stripe = Math.floor(pos) % 2;
+    const drop = 3 + Math.round(Math.sqrt(1 - (2 * (pos % 1) - 1) ** 2) * rise * .25);
+    R(c, x + i, y + rise + 1, 1, drop + 2, ink);
+    if (i === 0 || i === width - 1) continue;
+    R(c, x + i, y + rise + 1, 1, drop, fabric[stripe + 2]);
+    R(c, x + i, y + rise + drop, 1, 1, fabric[stripe]);
+  }
+}

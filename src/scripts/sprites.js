@@ -32,7 +32,7 @@ export const harbor = {
   cat: place(364, 234, 15, 16, cat, christmas ? 6 : 0),
 };
 
-// Follow the diagonal shopfronts, leaving the roof and upper floor for the directory.
+// The diagonal shopfronts are shortcuts. The roof and upper floor enter the mall.
 export function mallSpot(x, y) {
   const u = x - 46,
     h = 238 - y - (u >> 1);

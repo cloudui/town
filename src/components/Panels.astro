@@ -4,24 +4,21 @@
 import { panels, directory } from "../content/site.js";
 import Library from "./Library.astro";
 import Office from "./Office.astro";
+import "../styles/kiosks.css";
 import Mailbox from "./Mailbox.astro";
 import PhotoBooth from "./PhotoBooth.astro";
-import "../styles/kiosks.css";
+import Stand from "./Stand.astro";
+import Mall from "./Mall.astro";
 
-const { work, writing, contact, photos, ...cards } = panels;
+const { work, writing, contact, photos, about, mall } = panels;
 const ext = { target: "_blank", rel: "noopener" };
 ---
 <template id="t-writing"><Library writing={writing} /></template>
 <template id="t-work"><Office work={work} /></template>
 <template id="t-contact"><Mailbox contact={contact} /></template>
 <template id="t-photos"><PhotoBooth booth={photos} /></template>
-{Object.entries(cards).map(([id, p]) => (
-  <template id={`t-${id}`}>
-    <h2 id="panel-title">{p.title}</h2>
-    {p.body?.map((text, i) => <p class={p.lede && i === 0 ? "lede" : undefined}>{text}</p>)}
-    {p.link && <a href={p.link.href} {...ext}>{p.link.label}</a>}
-  </template>
-))}
+<template id="t-about"><Stand about={about} /></template>
+<template id="t-mall"><Mall mall={mall} /></template>
 
 <template id="t-directory">
   <h2 id="panel-title">{directory.title}</h2>

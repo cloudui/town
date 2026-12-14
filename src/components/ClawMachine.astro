@@ -1,0 +1,25 @@
+---
+// Close-up of the mall crane. The window accepts direct aiming and the
+// physical buttons have keyboard and touch equivalents.
+import "../styles/claw.css";
+
+const { copy } = Astro.props;
+---
+<dialog class="crane" aria-labelledby="crane-title" aria-describedby="crane-keys" data-messages={JSON.stringify(copy)} closedby="any">
+  <canvas width="220" height="248" aria-hidden="true"></canvas>
+  <h3 id="crane-title">{copy.title}</h3>
+  <button type="button" class="crane-exit" aria-label={copy.back}>×</button>
+  <p id="crane-keys" class="sr-only">{copy.keys}</p>
+  <span class="sr-only crane-guide" aria-live="polite"></span>
+  <div class="crane-glass" aria-hidden="true"></div>
+  <div class="crane-message" role="status" aria-atomic="true">{copy.aim}</div>
+  <div class="crane-controls">
+    <button type="button" data-step="-1" aria-label={copy.left} aria-keyshortcuts="ArrowLeft">
+      <svg viewBox="0 0 12 10" aria-hidden="true"><path d="M5 0h2v2H5v2h7v2H5v2h2v2H5V9H4V8H3V7H2V6H1V4h1V3h1V2h1V1h1z"/></svg>
+    </button>
+    <button type="button" data-step="1" aria-label={copy.right} aria-keyshortcuts="ArrowRight">
+      <svg viewBox="0 0 12 10" aria-hidden="true"><path d="M5 0h2v2H5v2h7v2H5v2h2v2H5V9H4V8H3V7H2V6H1V4h1V3h1V2h1V1h1z"/></svg>
+    </button>
+    <button type="button" class="crane-drop" aria-keyshortcuts="Space" autofocus>{copy.drop}</button>
+  </div>
+</dialog>

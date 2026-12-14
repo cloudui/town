@@ -12,7 +12,10 @@ const body = document.getElementById("panel-body");
 const closeBtn = document.getElementById("panel-close");
 const card = panel.querySelector(".card");
 const closeText = closeBtn.textContent;
-const rooms = { work: enterOffice, writing: enterLibrary, contact: enterKiosk, photos: enterKiosk };
+const rooms = {
+  work: enterOffice, writing: enterLibrary, contact: enterKiosk, photos: enterKiosk,
+  about: enterKiosk, mall: enterKiosk,
+};
 let returnFocus = null;
 let leaveRoom;
 
@@ -69,6 +72,7 @@ export function initPanels() {
   initPickers(panel);
   closeBtn.addEventListener("click", closePanel);
   panel.addEventListener("click", (e) => {
+    if (e.defaultPrevented) return;
     if (e.target === panel) return closePanel();
     const open = e.target.closest("[data-open]");
     if (open) return openPanel(open.dataset.open);

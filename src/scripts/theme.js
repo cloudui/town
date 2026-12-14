@@ -1,12 +1,11 @@
-// Day / night. Follows the system setting until you press the toggle,
-// which sets data-theme on <html> (that also switches the CSS colors).
+// Day / night. index.astro applies the saved choice or URL preview before
+// first paint. With neither, the town follows the system color scheme.
 
 const root = document.documentElement;
 const darkMQ = matchMedia("(prefers-color-scheme: dark)");
 const btn = document.getElementById("mode");
 
-const mode = new URLSearchParams(location.search).get("mode");
-if (mode === "night" || mode === "day") root.dataset.theme = mode === "night" ? "dark" : "light";
+const modeKey = "echen-mode";
 
 export function currentMode() {
   const t = root.getAttribute("data-theme");
@@ -22,6 +21,9 @@ const MOON = [[2,0],[3,0],[4,0],[1,1],[2,1],[0,2],[1,2],[0,3],[1,3],[0,4],[1,4],
 export function paintToggle(mode) {
   const night = mode === "night";
   root.dataset.mode = mode; // lets CSS restyle things by the mode actually showing
+  // Both system settings should use the color of the room actually showing.
+  const pageColor = getComputedStyle(root).getPropertyValue("--page").trim();
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = pageColor;
   document.getElementById("mode-label").textContent = night ? "Day" : "Night";
   btn.setAttribute("aria-pressed", String(night));
   btn.setAttribute("aria-label", night ? "Switch to day" : "Switch to night");
@@ -33,8 +35,27 @@ export function paintToggle(mode) {
 /** onChange(animate) runs whenever the effective mode might have changed. */
 export function initTheme(getMode, onChange) {
   btn.addEventListener("click", () => {
-    root.setAttribute("data-theme", getMode() === "night" ? "light" : "dark");
-    onChange(true);
+    const mode = getMode() === "night" ? "day" : "night";
+    root.dataset.theme = mode === "day" ? "light" : "dark";
+    try {
+      localStorage.setItem(modeKey, mode);
+    } catch {
+      // The button still works for this visit in a storage-restricted browser.
+    }
+    // A deliberate switch ends the preview, including on the next refresh.
+    const url = new URL(location.href);
+    if (url.searchParams.has("mode")) {
+      url.searchParams.delete("mode");
+      history.replaceState(history.state, "", url);
+    }
+  });
+  addEventListener("storage", (event) => {
+    if (event.key !== modeKey && event.key !== null) return;
+    const preview = new URLSearchParams(location.search).get("mode");
+    if (preview === "day" || preview === "night") return;
+    if (event.newValue === "day") root.dataset.theme = "light";
+    else if (event.newValue === "night") root.dataset.theme = "dark";
+    else delete root.dataset.theme;
   });
   new MutationObserver(() => onChange(true)).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   darkMQ.addEventListener("change", () => onChange(true));

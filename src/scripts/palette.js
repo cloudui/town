@@ -49,9 +49,32 @@ const reading = {
   vignette: "#260d273f",
 };
 
+// Shadow, body and highlight for each scoop and its matching enamel mug.
+const scoops = {
+  lime: ["#629047", "#b4d754", "#eef88e"],
+  berry: ["#854d87", "#bd87d1", "#f4bcf5"],
+  peach: ["#c55b3d", "#f99b54", "#ffdb87"],
+  mint: ["#287c78", "#64cec0", "#b6f3d4"],
+  blue: ["#435b9a", "#7ea9e9", "#cde6ff"],
+  vanilla: ["#bc7f59", "#ffda9d", "#fff4d0"],
+  cherry: ["#a13953", "#f46578", "#ffb1a0"],
+  cocoa: ["#773c45", "#bb6d50", "#ebac7b"],
+};
+
+// Pools on the polished tile take their color from the light in each bay.
+const shopLight = { github: "#ffb752", x: "#ff7350", linkedin: "#6bcabd", blog: "#ff9837", games: "#ff5982" };
+
 export const P = {
   day: {
     day: true,
+    hall: {
+      shopLight,
+      sky: ["#529fd0", "#85d4e2", "#fff1bf"],
+      frame: ["#30283e", "#39505c", "#4f8884", "#89bbb0", "#fff5be"],
+      tile: ["#886775", "#b89382", "#cda992", "#d5b39c", "#dcbb9c", "#ebcaa4", "#fff2c3"],
+      sun: "#ffdf90", dust: "#fffbc7", shade: "#361e4052", shadow: "#38274480",
+      metal: ["#312337", "#5b3940", "#996054", "#d79462", "#ffd897"],
+    },
     desktop: {
       sky: ["#527ab0", "#8cb6d0", "#ffca9a", "#fc946e"], cloud: "#fff1ce", haze: "#efd7c3",
       sea: ["#778eac", "#40658f", "#2b456d"], ripple: "#d8d5c0", sun: "#fff7c9",
@@ -59,6 +82,12 @@ export const P = {
       tower: ["#bc5360", "#ffebbd", "#c69489", "#ffdb83"],
     },
     kiosk: {
+      scoops, chalkboard: ["#142f36", "#214541", "#568276"],
+      awnings: [
+        ["#ee765d", "#fff5cf", "#b94442", "#e8b591"],
+        ["#f5b342", "#fff3bf", "#d97a3a", "#e9b67c"],
+        ["#4aa7af", "#fff8ce", "#407895", "#d8ba9d"],
+      ],
       enamel: ["#462037", "#792938", "#a6373e", "#d84941", "#f46a47", "#ffa56b"],
       curtain: ["#3f192e", "#72233b", "#962d43", "#bb3741", "#de5043", "#ff8655"],
       panel: ["#422130", "#683340", "#8a4640", "#a95643", "#d68452"],
@@ -70,6 +99,7 @@ export const P = {
     heart: { k: "#702541", r: "#f04b65", w: "#ffe7c8" },
     winter: {
       bench: ["#66344a", "#b55b40", "#f4a360"],
+      overcast: ["#637eaa", "#90b1ca", "#d5deed"],
       sea: [[65, 106, 148], [139, 179, 201]],
       foam: ["#c2def16a", "#f0f9ff77", "#273e6b28"],
       shadows: ["#344e7288", "#243961c2", "#385b7b", "#aff1ff55"],
@@ -134,6 +164,14 @@ export const P = {
   },
   night: {
     day: false,
+    hall: {
+      shopLight,
+      sky: ["#0b1129", "#18224c", "#4a4879"],
+      frame: ["#12122c", "#232443", "#334066", "#536587", "#92a1b2"],
+      tile: ["#17142e", "#29223f", "#312943", "#34304f", "#3c3553", "#47405e", "#58506f"],
+      sun: "#ffc575", dust: "#c4d6ff", shade: "#110b3080", shadow: "#100e24bd",
+      metal: ["#151127", "#342039", "#523047", "#864857", "#d7885b"],
+    },
     desktop: {
       sky: ["#131934", "#303669", "#67518b", "#c57689"], cloud: "#62547e", haze: "#454379",
       sea: ["#4b497f", "#2d3059", "#181f42"], ripple: "#858aba", sun: "#fff5ce",
@@ -141,6 +179,12 @@ export const P = {
       tower: ["#a04a5a", "#ccb7b0", "#665074", "#fff7ac"],
     },
     kiosk: {
+      scoops, chalkboard: ["#141d31", "#1d303b", "#456062"],
+      awnings: [
+        ["#a8545d", "#ffd6a0", "#783c56", "#c88971"],
+        ["#86517c", "#f9bb95", "#69385b", "#cd7c73"],
+        ["#4c788d", "#f3dbac", "#39557a", "#ad9ba0"],
+      ],
       enamel: ["#241831", "#411832", "#641d39", "#92253c", "#be3e49", "#e37962"],
       curtain: ["#15132e", "#211b42", "#302556", "#46376e", "#62528e", "#8977b2"],
       panel: ["#17132c", "#211931", "#30233c", "#432d46", "#875060"],
@@ -152,6 +196,7 @@ export const P = {
     heart: { k: "#58203f", r: "#ff8474", w: "#fff6cf" },
     winter: {
       bench: ["#482439", "#8d4242", "#e7854f"],
+      overcast: ["#0f1836", "#1d325b", "#526185"],
       smoke: "#c6c8e6",
       melt: "#4d557f",
       snow: ["#40466d", "#596599", "#778bc0", "#a5bde5", "#d0e3ff"],

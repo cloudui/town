@@ -1,0 +1,76 @@
+---
+// The two halves of the back wall stack on phones. The shelf and shops
+// have real targets, in the same order as their captions on the brass rail.
+import { links, site } from "../content/site.js";
+import descriptions from "../content/repos.json";
+import ClawMachine from "./ClawMachine.astro";
+import "../styles/mall.css";
+
+const { mall } = Astro.props;
+const ext = { target: "_blank", rel: "noopener" };
+const projects = mall.projects.map(project => ({
+  ...project,
+  name: project.title || project.name,
+  href: `${links.github.href}/${project.name}`,
+  // My own line wins. GitHub's description fills in when I haven't written one.
+  desc: project.desc || descriptions[project.name],
+}));
+const profile = { name: links.github.label, desc: links.github.handle, href: links.github.href };
+const note = { name: links.x.handle, desc: mall.x, href: links.x.href };
+const office = { name: links.linkedin.label, desc: mall.linkedin, href: links.linkedin.href };
+const blog = { name: links.blog.label, desc: mall.blog, href: links.blog.href };
+const captions = [profile, ...projects, note, office, blog, ...mall.cabinets];
+const label = item => `${item.name}. ${item.desc}`;
+---
+<section class="kiosk mall" data-kiosk="mall" data-picker data-exit={mall.back} aria-labelledby="panel-title">
+  <canvas role="img" aria-label={mall.scene}></canvas>
+  <h2 id="panel-title">{mall.title}</h2>
+  <div class="concourse">
+    <div class="west">
+      <div data-shop="github">
+        <a class="shop-sign" href={profile.href} {...ext} data-pick aria-label={label(profile)}>{profile.name}</a>
+        <div class="models">
+          {projects.map(project => (
+            <a href={project.href} {...ext} data-pick aria-label={label(project)} data-model={project.model}></a>
+          ))}
+        </div>
+      </div>
+      <a data-shop="x" href={note.href} {...ext} data-pick aria-label={`${links.x.label}. ${label(note)}`}></a>
+      <a data-shop="linkedin" href={office.href} {...ext} data-pick aria-label={`${site.name}. ${label(office)}`}>
+        <span class="shop-sign">{office.name}</span>
+        <span class="nameplate">{site.name}</span>
+      </a>
+    </div>
+    <div class="east">
+      <a data-shop="blog" href={blog.href} {...ext} data-pick aria-label={label(blog)}>
+        <span class="shop-sign">{blog.name}</span>
+      </a>
+      <div data-shop="games" role="group" aria-label={mall.games}>
+        <span class="shop-sign">{mall.games}</span>
+        <div class="cabinets">
+          {mall.cabinets.map(game => (
+            <a href={game.href} {...ext} data-pick aria-label={label(game)} data-model={game.model}></a>
+          ))}
+        </div>
+      </div>
+      <div data-shop="closed"><span>{mall.soon}</span></div>
+    </div>
+    <button class="claw-entry" type="button" data-pick data-play aria-haspopup="dialog" aria-label={mall.claw.play}>
+      <span>{mall.claw.sign}</span>
+    </button>
+  </div>
+  <div class="blurbs" aria-live="polite" aria-atomic="true">
+    <div class="blurb on" data-quote>{mall.hint}</div>
+    {captions.map(item => (
+      <div class="blurb" data-blurb>
+        <a href={item.href} {...ext}><strong>{item.name} ↗</strong><span>{item.desc}</span></a>
+      </div>
+    ))}
+    <div class="blurb" data-blurb>
+      <button type="button" data-play aria-haspopup="dialog">
+        <strong>{mall.claw.play} →</strong><span>{mall.claw.invite}</span>
+      </button>
+    </div>
+  </div>
+  <ClawMachine copy={mall.claw} />
+</section>

@@ -11,6 +11,7 @@ export function christmasSigns() {
   }
   template("directory").querySelector('[data-open="about"]').textContent = december.cart;
   template("about").querySelector("h2").textContent = december.cart;
+  template("about").querySelector("h3").textContent = december.menu;
   const card = template("contact");
   card.querySelector("h2").textContent = december.title;
   card.querySelector("p").textContent = december.contact;
@@ -18,5 +19,5 @@ export function christmasSigns() {
   write.href = `mailto:${links.email}?subject=${encodeURIComponent(december.subject)}&body=${encodeURIComponent(december.letter)}`;
   write.querySelector("span").textContent = december.write;
   card.querySelector("canvas").setAttribute("aria-label", december.postbox);
-  for (const id of ["work", "writing", "photos"]) template(id).querySelector("canvas").setAttribute("aria-label", december[id]);
+  for (const id of ["work", "writing", "photos", "about", "mall"]) template(id).querySelector("canvas").setAttribute("aria-label", december[id]);
 }

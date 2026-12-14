@@ -32,6 +32,22 @@ const ext = { target: "_blank", rel: "noopener" };
     <link rel="canonical" href={pageUrl} />
     <meta name="theme-color" content="#fbe8c5" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#101931" media="(prefers-color-scheme: dark)" />
+    <script is:inline>
+      // Apply the preview or saved choice before the first paint, while the art loads.
+      {
+        let mode = new URLSearchParams(location.search).get("mode");
+        if (mode !== "day" && mode !== "night") {
+          try {
+            mode = localStorage.getItem("echen-mode");
+          } catch {
+            // Storage can be disabled. Leave the system colors in place.
+          }
+        }
+        if (mode === "day" || mode === "night") {
+          document.documentElement.dataset.theme = mode === "night" ? "dark" : "light";
+        }
+      }
+    </script>
 
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <link rel="icon" href={`${base}favicon-32.png`} type="image/png" sizes="32x32" />

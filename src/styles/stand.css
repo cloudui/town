@@ -1,0 +1,65 @@
+/* The canopy hangs above a two-column menu. On phones one flavor fills the row. */
+.room-open .card:has(.stand) { width: min(100%, 1300px, max(790px, 123dvh)); }
+.stand {
+  --grid: 400; --chalk: #fff4d5; --chalk-gold: #ffd48c; --rule: #91b3a5;
+  color: var(--chalk); text-align: center;
+  padding: calc(59 * var(--u)) calc(62 * var(--u)) calc(72 * var(--u));
+}
+[data-mode="night"] .stand { --rule: #84989d; --chalk-gold: #ffca7f; }
+.stand h2 { top: calc(17 * var(--u)); font-size: calc(13 * var(--u)); }
+.stand p { margin: 0 auto; font: 400 max(17px, 2.42cqw)/1.2 var(--pixel); text-wrap: balance; }
+.stand h3 {
+  display: flex; align-items: center; gap: .85em; margin: .52em 0 .66em;
+  color: var(--chalk-gold); font: 600 max(16px, 2.28cqw)/1.1 var(--pixel);
+}
+.stand h3::before, .stand h3::after {
+  content: ""; flex: 1; border-top: var(--u) solid var(--rule);
+  box-shadow: 0 calc(2 * var(--u)) var(--rule); opacity: .62;
+}
+.stand ul {
+  list-style: none; margin: 0; padding: 0; text-align: left;
+  display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(16 * var(--u));
+}
+.stand li {
+  position: relative; min-height: calc(36 * var(--u));
+  padding: calc(13 * var(--u)) 0 calc(2 * var(--u)) calc(24 * var(--u));
+}
+.stand button {
+  display: flex; align-items: start; gap: calc(5 * var(--u));
+  position: absolute; inset: 0; width: 100%; border: 0; padding: 0;
+  color: inherit; background: none; cursor: pointer; text-align: left;
+  font: 400 max(17px, 2.6cqw)/1.12 var(--pixel);
+}
+.stand button canvas {
+  width: calc(19 * var(--u)); height: calc(23 * var(--u)); flex: none;
+  image-rendering: pixelated;
+}
+.stand button [data-chalk] { width: calc(11 * var(--u)); height: calc(11 * var(--u)); opacity: .75; }
+.stand button[aria-expanded="true"] [data-chalk] { opacity: 1; }
+.stand button span { display: flex; align-items: baseline; gap: .45em; flex: 1; }
+.stand button span::after {
+  content: ""; border-bottom: var(--u) dotted var(--rule); flex: 1; opacity: .64;
+}
+.stand .tasting {
+  display: block; visibility: hidden; pointer-events: none; text-wrap: pretty;
+  font: 400 max(15px, 1.76cqw)/1.08 var(--pixel);
+}
+.stand button[aria-expanded="true"] { color: var(--chalk-gold); }
+.stand button[aria-expanded="true"] + .tasting { visibility: visible; }
+.kiosk.stand button:focus-visible { outline: none; }
+[data-keys] .stand button:focus-visible::before {
+  content: ""; position: absolute; inset: -4px -5px 3px;
+  border: 2px dashed var(--chalk-gold);
+}
+@media (max-width: 800px) {
+  .room-open .card:has(.stand) { width: min(100%, max(342px, 48dvh), 530px); }
+  .room-open .card:has(.stand) .close { top: 0; padding: 5px 7px; font-size: 14px; }
+  .stand { --grid: 224; padding: calc(61 * var(--u)) calc(26 * var(--u)) calc(79 * var(--u)); }
+  .stand h2 { font-size: calc(12 * var(--u)); top: calc(24 * var(--u)); }
+  .stand ul { grid-template-columns: 1fr; }
+  .stand li { min-height: calc(31 * var(--u)); padding-top: max(21px, 5.8cqw); }
+  .stand button { font-size: max(17px, 4.8cqw); }
+  .stand .tasting { font-size: max(14px, 3.87cqw); }
+  .stand p { font-size: max(17px, 5.1cqw); }
+  .stand h3 { font-size: max(16px, 4.4cqw); }
+}

@@ -30,7 +30,7 @@ export const places = {
   cart: { name: "Ice cream stand", blurb: "About me", panel: "about" },
   cat: { name: "Town cat", blurb: "Say hi", pet: true },
   mail: { name: "Mailbox", blurb: "Email me", panel: "contact" },
-  mall: { name: "The mall", blurb: "Every link in one place", panel: "directory" },
+  mall: { name: "The mall", blurb: "Links & repos", panel: "mall" },
   gh: { name: links.github.label, blurb: links.github.handle, href: links.github.href },
   x: { name: links.x.label, blurb: links.x.handle, href: links.x.href },
   in: { name: links.linkedin.label, blurb: links.linkedin.handle, href: links.linkedin.href },
@@ -40,6 +40,9 @@ export const places = {
 export const december = {
   star: "Christmas tree",
   cart: "Hot chocolate stand",
+  menu: "Pick a cocoa flavor",
+  about: "Mugs of cocoa on a chalkboard menu. My cat sits on the counter in a Santa hat.",
+  mall: "Snow falls outside the glass roof. The ginger cat from the pier sits on a bench by the tree. A red claw machine stands to the right.",
   calendar: day => `Advent calendar, December ${day}. ${Math.min(day, 25)} of 25 doors open.`,
   date: day => `Dec ${day}`,
   countdown(day) {
@@ -64,10 +67,6 @@ export const december = {
 const binding = (shelf, emblem, cloth, desc) => ({ shelf, emblem, cloth, desc });
 
 // Panels that open when you click a place.
-//   body:  paragraphs (the first one can be marked lede: true in `lede`)
-//   link:  one link under the text
-//   email: shows the address with a Copy button
-//   jobs:  framed prints on the office wall (Kernel works only)
 export const panels = {
   work: {
     title: "Kernel works",
@@ -246,11 +245,66 @@ export const panels = {
     ],
   },
   about: {
-    title: "Ice cream stand",
-    body: [
-      "Hi, I'm Eric. I live in San Francisco and studied computer engineering at the University of Maryland.",
-      "I'm into photography, books, cities, good food, and cats. This town is still being built, so expect new buildings.",
+    title: places.cart.name,
+    back: "Harbor",
+    scene: "A striped canopy shades a chalkboard menu. My cat sits beside a row of ice cream cones.",
+    intro: "Hi, I’m Eric Chen. I live in San Francisco.",
+    menu: "Pick a flavor",
+    // Each scoop becomes a mug of the same color in December.
+    flavors: [
+      { name: "Tennis", color: "lime", icon: "racket", line: "I’m always down to hit. Keeping score is optional." },
+      { name: "Music", color: "berry", icon: "notes", line: "I have perfect pitch. I listen to a lot of K-pop, J-pop and R&B." },
+      { name: "Dance", color: "peach", icon: "stereo", line: "I used to breakdance. The past tense matters." },
+      { name: "Photography", color: "mint", icon: "camera", line: "I take pictures of cities and food. The food gets cold." },
+      { name: "Writing", color: "blue", icon: "pen", line: "I write about relationships and GPU kernels. Usually separately." },
+      { name: "Chess", color: "vanilla", icon: "knight", line: "I counted the starting positions in Chess960 two ways." },
+      { name: "Rubik’s cube", color: "cherry", icon: "cube", line: "I put one on my office sign. It’s still scrambled." },
+      { name: "Cats", color: "cocoa", icon: "cat", line: "I built a whole town so you could pet my cat." },
     ],
+  },
+  mall: {
+    title: places.mall.name,
+    back: "Harbor",
+    scene: "A glass roof over a tiled hall. The ginger cat from the pier sits on a bench by the palm. A red claw machine stands to the right.",
+    hint: "Pick a shop or try the claw machine.",
+    claw: {
+      title: "Llama Grab",
+      sign: "Play",
+      play: "Play the claw machine",
+      invite: "Think you can get the llama?",
+      prize: "The cat has company now.",
+      back: "Back to the mall",
+      left: "Move left",
+      right: "Move right",
+      drop: "Drop",
+      replay: "Again",
+      aim: "Drag or use the arrows. Drop the claw over the llama.",
+      keys: "Move with the left and right arrow keys. Press Space to drop the claw.",
+      grabbing: "Here goes.",
+      caught: "Hold on…",
+      won: "You got it! Check the bench.",
+      slipped: "So close. It slipped.",
+      goLeft: "Missed. Try a little left.",
+      goRight: "Missed. Try a little right.",
+      aligned: "Over the llama.",
+    },
+    // Shelf order. `name` is the GitHub repository, `title` and `desc` are what the caption shows.
+    projects: [
+      { name: "cuda-triton", title: "GPU kernels", model: "gpu", desc: "Kernels galore, from softmax to flash attention." },
+      { name: "inference", title: "Llama engine", model: "computer", desc: "An inference engine simple enough to actually understand." },
+      { name: "lifesim", title: "Life Connections", model: "camp", desc: "My simulation of how people meet and drift apart. It became Blue Shoes." },
+      { name: "town", title: "This town", model: "lighthouse", desc: "The code for the town you’re in." },
+    ],
+    x: "I post about my life, what I’m building and the weird thought I just had.",
+    linkedin: "Snoop on my career. I’ll see that you did.",
+    blog: "My blog. The good ones are shelved at the Library.",
+    games: "Arcade",
+    cabinets: [
+      { name: "Chess", model: "chess", href: "https://lichess.org/@/echen314/", desc: "Challenge me on Lichess." },
+      { name: "Tetris", model: "tetris", href: "https://tetr.io/", desc: "I’m still waiting for the long piece." },
+      { name: "Rubik’s cube", model: "cube", href: "https://www.worldcubeassociation.org/persons/2014CHEN50", desc: "My official times from competitions." },
+    ],
+    soon: "Coming soon",
   },
   contact: {
     title: "Mailbox",
@@ -266,7 +320,7 @@ export const panels = {
   },
 };
 
-// The mall's directory: places first, then outside links.
+// The Directory button keeps the quick list of places and outside links.
 export const directory = {
   title: "Town directory",
   places: [

@@ -1,6 +1,6 @@
 # echen.io: the harbor
 
-A pixel-art harbor on a single page. Look around the office at Kernel works, browse the Library, open a print in the photo booth or send a letter from the mailbox. Built with [Astro](https://astro.build), shipped as plain static files.
+A pixel-art harbor on a single page. Meet Eric at the ice cream stand, browse the mall or visit Kernel works, the Library, the photo booth and the mailbox. Built with [Astro](https://astro.build), shipped as plain static files.
 
 ```sh
 nvm use            # Node 24 (Astro 7 needs 22.12+)
@@ -9,7 +9,7 @@ npm run dev        # http://localhost:4321
 npm run build      # -> dist/
 ```
 
-The town follows the system color scheme. The Day/Night button changes the light and weather without moving the camera. While the dev server is running, preview the harbor [in daylight](http://localhost:4321/?mode=day) or [at night](http://localhost:4321/?mode=night). On narrow screens, swipe sideways to explore and tap a place twice to enter.
+The town follows the system color scheme until you use the Day/Night button. The browser remembers that choice across visits and tabs in local storage under `echen-mode`. Preview the harbor [in daylight](http://localhost:4321/?mode=day) or [at night](http://localhost:4321/?mode=night) without changing the saved setting. Using the button during a preview removes the mode parameter and saves your choice. On narrow screens, swipe sideways to explore and tap a place twice to enter.
 
 ## Seasons
 
@@ -52,10 +52,14 @@ The scene code in `src/scripts/`:
 | `office/prints.js`, `office/desk.js`, `office/computer.js` | Framed landscapes, desk, monitor and PC |
 | `kiosks/index.js`, `kiosks/fittings.js` | Shared layout, cat animation, enamel, peppermint poles and snow on the smaller cutaways |
 | `kiosks/mailbox.js`, `kiosks/booth.js` | Postbox, letter and postage, curtains, marquee and print counter |
+| `kiosks/stand.js`, `kiosks/menu.js` | Ice cream and cocoa counter, chalkboard art and flavor previews |
+| `kiosks/mall.js`, `kiosks/shops.js` | Glass roof, joinery and shop displays |
+| `kiosks/concourse.js`, `kiosks/tiles.js` | Bench, plants, claw machine, sunlight and shop reflections on the tiles |
+| `kiosks/claw.js`, `kiosks/crane-art.js` | Claw controls, timing and the 220 × 248 close-up of the machine |
 | `photobooth.js` | Enlarged prints, navigation and keyboard controls |
 | `library/index.js`, `library/room.js`, `library/furniture.js` | Library layout, window, shelves, clock, reading stand and nook |
 | `library/bindings.js`, `library/objects.js` | Cloth covers, spine stamps, the cat’s copy and the low shelves |
-| `picker.js` | Preview books on the Library chalkboard |
+| `picker.js` | Preview books on the Library chalkboard and shops on the mall caption board |
 | `theme.js` | Day/night toggle |
 | `palette.js`, `pixel.js` | Day and night palettes and shared pixel helpers |
 
@@ -103,6 +107,28 @@ During the transition it's fine to use downloaded art. Prefer CC0 or clearly lic
 | File | Source | License |
 | --- | --- | --- |
 | _none yet_ | | |
+
+## Ice cream stand
+
+Try the [ice cream menu](http://localhost:4321/?season=base&mode=day&panel=about) or [December cocoa](http://localhost:4321/?season=christmas&mode=night&panel=about). Hover or focus a flavor to read its line. Click or tap to pin it, then press it again or use Escape to clear it. The board keeps room for every line.
+
+Edit `panels.about.intro` and `panels.about.flavors` in `src/content/site.js`. Each entry has a `name`, a `line`, a `color` from `scoops` in `palette.js` and an `icon` from `src/content/chalk.js`. December uses the same list and swaps the cones for mugs. Edit the seasonal signs in `december`. The counter is 400 art pixels wide, or 224 with a single column on phones.
+
+## Mall
+
+Choose the roof or upper floor in the harbor to see the mall [in daylight](http://localhost:4321/?mode=day&panel=mall&season=base) or [on a December night](http://localhost:4321/?mode=night&panel=mall&season=christmas). The three street signs still go straight to their profiles. Inside, hover, focus or tap a display to read its caption. Follow the link in the caption or tap the display again. The GitHub sign opens the profile and the Blog door goes straight to the blog. Each Arcade cabinet links out separately. The Directory button keeps its quick list.
+
+Pick four repositories in `panels.mall.projects` in `src/content/site.js`, in shelf order. Set each `name` to the GitHub repository name, pick a `model` (`gpu`, `computer`, `camp` or `lighthouse`) and give it a `title` and a short `desc` for the caption. Leave `desc` out to show the GitHub description instead. Edit the other captions in `panels.mall` and profile addresses in `links`.
+
+Set the three Arcade destinations and captions in `panels.mall.cabinets`. Each cabinet's `model` (`chess`, `tetris` or `cube`) follows its link if you reorder them.
+
+Look for the little Play sign on the red claw machine. Drag across the glass or use the arrows to aim, then press Drop or Space. The claw swings a little after a move. A centered grip wins and a near miss slips. With reduced motion, the claw settles and the result appears immediately. Escape returns to the mall. After a win, the llama moves from the machine to the bench beside the pier cat for the rest of your visit. Choose Again to restock the machine for another round.
+
+Edit the instructions and messages in `panels.mall.claw`. The bench uses the pier's `cat` sprite, including the December hat and any PNG override.
+
+`npm run repos` refreshes the descriptions in `src/content/repos.json` from the public repos under `links.github.handle`. Commit that file with shelf changes. Every build, including the weekly deploy, refreshes the snapshot. If a request fails, the saved description for that project stays in place. Visitors make no GitHub API requests.
+
+The 544-pixel room folds into two rows at 284 art pixels on phones. In December a tree replaces the palm by the bench, and `christmas/windows.js` draws the snow outside the dome. To fill the shuttered unit, edit `Mall.astro`, `mall.css` and `kiosks/shops.js` together. Keep the controls and captions in the same order. Set each shop's reflected color in `shopLight` in `palette.js`.
 
 ## Mailbox
 

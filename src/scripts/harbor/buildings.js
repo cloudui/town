@@ -446,21 +446,10 @@ export function mall(c, p) {
   dormer(c, p, 57, 168, p.slate, true);
   dormer(c, p, 89, 152, p.slate, false);
   dormer(c, p, 121, 136, p.slate, true);
-  const fabrics = p.day
-    ? [
-        ["#ee765d", "#fff5cf", "#b94442", "#e8b591"],
-        ["#f5b342", "#fff3bf", "#d97a3a", "#e9b67c"],
-        ["#4aa7af", "#fff8ce", "#407895", "#d8ba9d"],
-      ]
-    : [
-        ["#a8545d", "#ffd6a0", "#783c56", "#c88971"],
-        ["#86517c", "#f9bb95", "#69385b", "#cd7c73"],
-        ["#4c788d", "#f3dbac", "#39557a", "#ad9ba0"],
-      ];
   for (let i = 0; i < 3; i++) {
     const x = 46 + 30 * i,
       y = 238 - 15 * i;
-    awning(c, x + 2, y - 31, 26, fabrics[i]);
+    awning(c, x + 2, y - 31, 26, p.kiosk.awnings[i]);
     shingle(c, x + 21, y - 34, ["gh", "x", "in"][i], ["#ffdb9d", "#ffd8c7", "#b4efff"][i]);
   }
   wall(c, 1, 190, 37, 13, 1, (f) => {

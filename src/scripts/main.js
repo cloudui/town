@@ -51,7 +51,8 @@ async function boot() {
   // participate, so a link can never activate an external destination.
   const panel = new URLSearchParams(location.search).get("panel");
   if (panel) {
-    const door = [...document.querySelectorAll(".spot[data-panel]")].find(el => el.dataset.panel === panel);
+    const door = panel === "directory" ? $("dir-btn")
+      : [...document.querySelectorAll(".spot[data-panel]")].find(el => el.dataset.panel === panel);
     if (door) openPanel(panel, door);
   }
 }

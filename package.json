@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "books": "node scripts/sync-books.mjs",
-    "prebuild": "npm run books",
+    "repos": "node scripts/sync-repos.mjs",
+    "prebuild": "npm run books && npm run repos",
     "build": "astro build",
     "preview": "astro preview",
     "og": "node scripts/og-image.mjs"

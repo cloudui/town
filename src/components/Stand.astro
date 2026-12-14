@@ -1,0 +1,23 @@
+---
+// The counter grows with the menu. Each tasting note keeps its space on the board.
+import "../styles/stand.css";
+const { about } = Astro.props;
+---
+<section class="kiosk stand" data-kiosk="stand" data-exit={about.back} aria-labelledby="panel-title">
+  <canvas role="img" aria-label={about.scene}></canvas>
+  <h2 id="panel-title">{about.title}</h2>
+  <p>{about.intro}</p>
+  <h3 id="menu-title">{about.menu}</h3>
+  <ul aria-labelledby="menu-title">
+    {about.flavors.map(({ name, color = "vanilla", icon, line }, i) => (
+      <li>
+        <button type="button" aria-expanded="false" aria-controls={`flavor-${i}`} aria-describedby={`flavor-${i}`}>
+          <canvas width="19" height="23" data-scoop={color} aria-hidden="true"></canvas>
+          <span>{name}</span>
+          {icon && <canvas width="11" height="11" data-chalk={icon} aria-hidden="true"></canvas>}
+        </button>
+        <span class="tasting" id={`flavor-${i}`}>{line}</span>
+      </li>
+    ))}
+  </ul>
+</section>
