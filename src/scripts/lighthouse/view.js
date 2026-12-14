@@ -30,6 +30,69 @@ function layout(canvas, available) {
   return { W, H, compact, center, seats, horizon, source, moon, rail, bird };
 }
 
+// A thin veil of ice catches the moonlight. The thicker clouds interrupt
+// the ring on either side of the opening.
+function moonClouds(c, { x, y }) {
+  const { cloud, ice } = colors, r = rng(742);
+  c.save();
+  c.translate(x, y);
+  const halo = c.createRadialGradient(0.5, 0.5, 0, 0.5, 0.5, 38);
+  for (const [t, weight] of [[0, 0.16], [0.53, 0.02], [0.64, 0.023], [0.71, 0.082], [0.82, 0.036], [1, 0]]) {
+    halo.addColorStop(t, rgba(ice, weight));
+  }
+  c.globalCompositeOperation = "lighter";
+  R(c, -38, -38, 77, 77, halo);
+  c.globalCompositeOperation = "source-over";
+
+  // Merge flattened lobes before shading. Each bank has one broken silver
+  // edge, on the side facing the gap. Let wisps trail off with the wind.
+  function bank(direction, lobes) {
+    // [horizontal offset, distance from the opening, half-width, half-height]
+    const left = Math.min(...lobes.map(([x, , w]) => x - w));
+    const right = Math.max(...lobes.map(([x, , w]) => x + w));
+    let ripple = 0;
+    for (let i = left; i <= right; i++) {
+      let top = Infinity, base = -Infinity;
+      for (const [x, y, w, h] of lobes) {
+        if (Math.abs(i - x) > w) continue;
+        const dy = h * Math.sqrt(1 - ((i - x) / w) ** 2);
+        top = Math.min(top, y - dy);
+        base = Math.max(base, y + dy);
+      }
+      if (r() < 0.34) ripple = round(1.6 * r() - 0.8);
+      const height = round(base - top);
+      if (height < 1) continue;
+      const rim = round(top) + ripple;
+      const lit = Math.max(0, 1 - Math.hypot(i, rim) / 122) ** 2;
+      const fade = Math.min(1, height / 7);
+      function band(h, pigment, strength) {
+        c.globalAlpha = strength * fade;
+        R(c, i, direction === 1 ? rim : -rim - h, 1, h, pigment);
+      }
+      band(height, cloud[0], 0.6);
+      band(round(height * 0.65), cloud[1], 0.28 + 0.59 * lit);
+      band(round(height * 0.3), cloud[2], 0.13 + 0.51 * lit);
+      band(1, cloud[3], 0.05 + 0.5 * lit);
+    }
+    for (const [x, y, w, h] of lobes) {
+      for (let j = 0; j < 4; j++) {
+        c.globalAlpha = 0.07 + r() * 0.1;
+        const v = direction * round(y + (r() - 0.3) * h);
+        R(c, round(x + (r() - 0.6) * w * 2), v, round(3 + r() * 23), 1, pick(r, cloud));
+      }
+    }
+  }
+  bank(-1, [
+    [-114, 19, 44, 9], [-77, 22, 29, 15], [-58, 19, 23, 14], [-42, 19, 14, 9], [-33, 25, 19, 11],
+    [-17, 25, 13, 7], [-7, 28, 16, 6], [13, 28, 19, 2],
+  ]);
+  bank(1, [
+    [16, 20, 17, 3], [39, 18, 24, 6], [54, 15, 17, 8], [72, 13, 16, 12], [88, 13, 13, 8],
+    [117, 16, 54, 7], [113, 13, 19, 7], [148, 18, 49, 4],
+  ]);
+  c.restore();
+}
+
 function sky(c, { W, H, moon, horizon: y }) {
   const r = rng(831), g = c.createLinearGradient(0, 0, 0, y);
   colors.sky.forEach((color, i) => g.addColorStop([0, 0.56, 0.84, 1][i], color));
@@ -45,7 +108,8 @@ function sky(c, { W, H, moon, horizon: y }) {
     }
   }
   c.globalAlpha = 1;
-  light(c, moon.x, moon.y, 47, 45, "#ffcc9a", 0.16);
+  moonClouds(c, moon);
+  light(c, moon.x, moon.y, 47, 45, "#ffcc9a", 0.13);
   // A crescent cut out of a small disk, echoing the welcome sign.
   for (let v = -10; v <= 10; v++) for (let u = -10; u <= 10; u++) {
     const d = Math.hypot(u, v);
@@ -120,7 +184,7 @@ function distance(geo) {
   const r = rng(792), waves = [];
   for (const [x, base, length, color] of lights) {
     const y = Math.max(base, waterline[x]);
-    light(c, x, y + 6, 15, length, color, 0.12);
+    light(c, x, y + 6, 19, length, color, 0.13);
     for (let i = 0; i < length * 2; i++) {
       const a = r(), dx = (r() + r() - 1) * (6 + 18 * a);
       const u = x + round(dx), v = y + Math.floor(length * a);

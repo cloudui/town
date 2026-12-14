@@ -38,7 +38,14 @@ function camera({ W, horizon }) {
 function forms(c, project) {
   const edge = (a, b, color, thickness = 1) => line(c, ...project(...a), ...project(...b), color, thickness);
   const face = (color, ...points) => poly(c, points.map(pt => project(...pt)), color);
-  return { c, project, edge, face };
+  function block([a, b], w, d, h, front, side, cap) {
+    const end = a + w, back = b - d;
+    face(front, [a, b], [end, b], [end, b, h], [a, b, h]);
+    face(side, [end, b], [end, back], [end, back, h], [end, b, h]);
+    face(cap, [a, b, h], [end, b, h], [end, back, h], [a, back, h]);
+    edge([a, b, h], [end, b, h], cap);
+  }
+  return { c, project, edge, face, block };
 }
 
 // A few pixels of glass per light. Keep the cold side of each house in
@@ -54,8 +61,13 @@ function glass(c, x, y, w, h, lit, p) {
   R(c, x, y, w, h, edge);
   R(c, x, y + 1, w, h - 1, pane);
   if (lit > 1) R(c, x, y + 1, Math.max(1, w - 1), Math.max(1, h - 2), core);
+  if (h >= 5) {
+    R(c, x, y + 1, w, 1, p.brightGlass[3]);
+    R(c, x - 1, y + h, w + 2, 1, p.quay[5]);
+    R(c, x, y + h - 1, 1, 1, p.brightGlass[5]);
+  }
   if (w > 3) R(c, x + (w >> 1), y, 1, h, p.clay[1]);
-  light(c, x + (w >> 1), y + (h >> 1), w + 8, h + 7, "#ff8040", lit * 0.21);
+  light(c, x + (w >> 1), y + (h >> 1), w + 9, h + 8, "#ff8846", lit * 0.21);
 }
 
 function house(scene, p, [a, b, w, d, h, rise, material], distant = false) {
@@ -72,16 +84,28 @@ function house(scene, p, [a, b, w, d, h, rise, material], distant = false) {
     glass(c, x, y, Math.max(1, u - x - 1), Math.max(2, v - y - 1), lit, p);
   };
 
-  face(side, [end, b], [end, back], [end, back, h], [end, mid, high], [end, b, h]);
+  // Cool shade immediately under the eaves, bounced light along the base.
+  const shade = c.createLinearGradient(0, project(end, b, h)[1], 0, bottom);
+  shade.addColorStop(0, ink);
+  shade.addColorStop(0.42, side);
+  shade.addColorStop(1, p.stone[3]);
+  face(shade, [end, b], [end, back], [end, back, h], [end, mid, high], [end, b, h]);
   face(facade, [a, b], [end, b], [end, b, h], [a, b, h]);
+  face("#13152f85", [a, b, h], [end, b, h], [end, b, h - 6], [a, b, h - 8]);
+  edge([a, b, 3], [end, b, 3], p.quay[5]);
   edge([a, b, h], [end, b, h], ink, small ? 2 : 3);
   edge([end, b, h], [end, b], ink);
   edge([a, b, 1], [end, b, 1], ink, 2);
   edge([end, b, 1], [end, back, 1], ink, 2);
+  edge([end, b, 5], [end, back, 5], p.stone[2], 2);
   if (!distant) {
     edge([a, b, 30], [end, b, 30], p.library[2]);
     edge([end, b, 30], [end, back, 30], ink);
     edge([end, b, 29], [end, back, 29], p.slate[1]);
+    // The small return wall is in shade. Short joints pick out the corner.
+    for (let j = 4; j < h; j += 6) {
+      edge([end, b - 1, j], [end, b - (j % 12 === 4 ? 4 : 6), j], p.quay[3]);
+    }
     // Window groups follow the originals. Lose the frames first at a distance.
     if (library) {
       for (const [x, lit] of [[8, 1], [25, 2], [49, 0], [66, 1]]) panes(x, h - 11, lit, 9, 15);
@@ -111,7 +135,9 @@ function house(scene, p, [a, b, w, d, h, rise, material], distant = false) {
         const fabric = shop ? p.jade : library ? p.clay : p.slate;
         face(fabric[3], [u, b, 30], [v, b, 30], [v, b + 7, 24], [u, b + 7, 24]);
         edge([u, b + 7, 24], [v, b + 7, 24], fabric[4], 2);
-        for (let x = u + 4; x < v; x += 8) edge([x, b, 29], [x, b + 7, 23], p.quay[7]);
+        for (let x = u + 3; x < v - 3; x += 9) {
+          face(shop ? p.winter.snow[3] : p.quay[7], [x, b, 30], [x + 4, b, 30], [x + 4, b + 7, 23], [x, b + 7, 23]);
+        }
       }
     }
     // A few points of the holiday garlands survive the crossing.
@@ -119,7 +145,8 @@ function house(scene, p, [a, b, w, d, h, rise, material], distant = false) {
       const [x, y] = project(a + i, b + 4, h - 3);
       R(c, x, y, 1, 1, pick(r, p.winter.bulbs));
     }
-    light(c, round((left + corner) / 2), bottom, span, 9, "#ff7941", 0.26);
+    const [x, y] = project(a + w / 2, b + 9);
+    light(c, x, y, span, 10, "#ff9647", 0.28, 0.18);
   } else {
     for (let i = 6; i < w - 9; i += 18) if (r() < 0.55) {
       const [x, y] = project(a + i, b, h - 10);
@@ -129,28 +156,41 @@ function house(scene, p, [a, b, w, d, h, rise, material], distant = false) {
 
   // A cap of snow follows the roof plane and breaks at the dormers.
   const l = a - 4, e = end + 4;
-  face(roof[2], [l, mid, high], [e, mid, high], [e, b + 4, h], [l, b + 4, h]);
   const slope = (u, k) => [u, mid + k * (d / 2 + 4), high - rise * k];
-  for (let i = 0; i < span; i++) {
-    const u = l + r() * (w + 2), k = r() * 0.84 + 0.1;
-    edge(slope(u, k), slope(u + 4, k), pick(r, [roof[1], roof[3]]));
+  const band = (u, v, top, low, color) => face(color, slope(u, top), slope(v, top), slope(v, low), slope(u, low));
+  band(l, e, 0, 1, roof[2]);
+  // Broken courses of tiles peek out between drifts at the ridge and eaves.
+  for (let j = 0; j < 4; j++) {
+    const k = 0.27 + j * 0.18;
+    for (let u = l; u < e; ) {
+      const v = Math.min(e, u + 5 + round(r() * 11));
+      band(u, v, k, k + 0.135, pick(r, [roof[1], roof[2], roof[3], roof[3]]));
+      u = v;
+    }
   }
-  edge([l, b + 4, h], [e, b + 4, h], ink, 2);
-  edge([e, mid, high], [e, b + 4, h], ink, 2);
+  edge([end, b, h], [end, back, h], ink);
   edge([e, mid, high], [e, back - 4, h], ink, 2);
-  face(snow[1], slope(l, 0), slope(e, 0), slope(e, 0.33), slope(l, 0.33));
-  edge([l, mid, high], [e, mid, high], snow[3]);
-  for (let i = 0; i < w; i += 7) {
-    const k = 0.3 + r() * 0.15;
-    edge(slope(l + i, k), slope(l + i + 7, k), snow[1]);
-  }
-  edge([l, b + 4, h], [e, b + 4, h], snow[2]);
-  edge([e, mid, high], [e, b + 4, h], snow[2]);
   edge([e, mid, high], [e, back - 4, h], snow[1]);
+  edge(slope(l, 1), slope(e, 1), ink, 2);
+  edge(slope(e, 0), slope(e, 1), ink, 2);
+  for (let u = l; u < e; u += 6) {
+    const v = Math.min(e, u + 6);
+    const drift = 0.32 + 0.11 * Math.sin((u - l) / 7) + 0.15 * r();
+    band(u, v, 0, drift, snow[1]);
+    band(u, v, 0, drift * 0.56, snow[2]);
+    if (r() < 0.65) band(u, v, 0.87 + r() * 0.1, 1, snow[1]);
+  }
+  edge(slope(l, 0), slope(e, 0), snow[3]);
+  edge(slope(l, 1), slope(e, 1), snow[2]);
+  for (let u = l; u < e - 4; u += 6) {
+    edge(slope(u, 1), slope(u + 3, 1), r() < 0.48 ? snow[3] : snow[1]);
+  }
+  edge(slope(e, 0), slope(e, 1), snow[2]);
   if (!distant && !small) {
     const dormers = shop ? [] : library ? [37, 63] : [12, 44, 76];
     for (const id of dormers) {
       const [x, y] = project(...slope(a + id, 0.75));
+      face("#17193294", slope(a + id, 0.83), slope(a + id + 11, 0.85), slope(a + id + 4, 0.45));
       R(c, x - 2, y - 3, 5, 5, ink);
       line(c, x - 3, y - 3, x, y - 5, snow[2]);
       line(c, x, y - 5, x + 2, y - 3, snow[2]);
@@ -160,8 +200,10 @@ function house(scene, p, [a, b, w, d, h, rise, material], distant = false) {
     for (const id of chimneys) {
       const [x, y] = project(a + id, mid, high);
       const size = shop && id === 44 ? 5 : 7;
+      face("#0e194761", slope(a + id, 0), slope(a + id + 9, 0), slope(a + id + 15, 0.41), slope(a + id + 9, 0.37));
       R(c, x, y - size, 4, size + 2, p.brick[1]);
       R(c, x, y - size, 2, size + 2, p.brick[0]);
+      R(c, x, y - 2, 2, 1, p.brick[2]);
       R(c, x - 1, y - size, 6, 2, ink);
       R(c, x - 1, y - size, 6, 1, snow[2]);
     }
@@ -173,7 +215,7 @@ function house(scene, p, [a, b, w, d, h, rise, material], distant = false) {
 function garden({ c, project }, p, u, v, size) {
   const [x, y] = project(u, v), [, top] = project(u, v, size);
   const s = Math.max(2, round((y - top) * 0.53));
-  const r = rng(33 * u + v), { leaves } = p.lookout.quay;
+  const r = rng(33 * u + v), frost = rng(117 * v + u), { leaves } = p.lookout.quay;
   oval(c, x, y, s, Math.max(1, s >> 2), "#16152f82");
   R(c, x - 1, top, 2, y - top, p.stone[1]);
   for (let i = 0; i < 13; i++) {
@@ -182,7 +224,17 @@ function garden({ c, project }, p, u, v, size) {
     const w = Math.ceil(s * (0.23 + 0.35 * r()));
     oval(c, x + dx, top + dy, w, w, leaves[0]);
     oval(c, x + dx, top + dy - 2, w, w - 1, pick(r, leaves.slice(1)));
-    if (dy <= 0) line(c, x + dx - (w >> 1), top + dy - w, x + dx + w - 1, top + dy - w - 1, p.winter.snow[2], 2);
+    if (dy <= 0) {
+      const cap = top + dy - w;
+      // A dimmer cap for the trees behind the roofline.
+      c.globalAlpha = v < -100 ? 0.5 : 1;
+      for (let k = 1 - w; k < w; k += 2) {
+        const high = cap + Math.floor(k * k / w * 0.55 + frost());
+        R(c, x + dx + k, high - 1, 2, 2, p.winter.snow[1]);
+        if (frost() < 0.65) R(c, x + dx + k, high - 1, 2, 1, p.winter.snow[2]);
+      }
+      c.globalAlpha = 1;
+    }
   }
 }
 
@@ -194,7 +246,9 @@ function jetty(scene, p, lamp) {
   face(ink, [end, 0], [end, v], [end, v, -13], [end, 0, -13]);
   face(p.pier[2], [u, 0], [end, 0], [end, v], [u, v]);
   for (let j = 2; j < v; j += 6) {
-    edge([u, j], [end, j], pick(r, [p.pier[0], p.quay[5], p.pier[3]]), 1);
+    edge([u, j], [end, j], pick(r, [p.pier[0], p.quay[5], p.pier[3]]));
+    const a = u + (j * 7) % 52;
+    edge([a, j + 2], [a + 10, j + 2], p.pier[3]);
   }
   for (const [a, b] of [[[u, v], [end, v]], [[end, 0], [end, v]]]) {
     edge(a, b, p.pier[0], 3);
@@ -204,6 +258,11 @@ function jetty(scene, p, lamp) {
     const [x, y] = project(end, i * 20);
     R(c, x - 1, y - 3, 2, 8, ink);
     R(c, x - 1, y - 4, 2, 1, p.winter.snow[2]);
+    if (i < 6) edge([end, i * 20, 3], [end, i * 20 + 20, 3], p.post[1]);
+  }
+  // A shallow drift against the far rail catches the two lamps.
+  for (let i = 0; i < v - 4; i += 5) {
+    edge([u, i], [u, i + 5], i % 15 ? p.winter.snow[1] : p.pier[3]);
   }
   lamp(243, 235, 14);
   // The bench is empty while the two of them are up in the tower.
@@ -215,12 +274,17 @@ function jetty(scene, p, lamp) {
   const [x, y] = project(...ground(pierFir.x, pierFir.y));
   const h = y - project(...ground(pierFir.x, pierFir.y), pierFir.height)[1];
   oval(c, x, y, round(h * 0.36), 2, ink);
-  light(c, x, y, 16, 5, honey, 0.45);
+  light(c, x, y, 16, 5, honey, 0.52);
   for (let j = 0; j < 4; j++) {
     const w = round((0.12 + j * 0.06) * h), b = y - round(h * (0.61 - j * 0.2));
-    poly(c, [[x, b - round(h * 0.4)], [x + w + 1, b], [x - w, b]], p.winter.fir[1]);
-    poly(c, [[x, b - round(h * 0.4)], [x + 1, b - 2], [x - w, b - 1]], p.winter.fir[2]);
-    line(c, x - w + 1, b - 1, x + 1, b - 3, p.winter.snow[2]);
+    for (let i = -w; i <= w; i++) {
+      const distance = Math.abs(i) / w;
+      const height = round(h * 0.36 * (1 - distance ** 0.8));
+      const top = b - height + round(r() * 2) - 1;
+      R(c, x + i, top, 1, height + 2, p.winter.fir[0]);
+      R(c, x + i, top, 1, height, p.winter.fir[i < 1 - (j % 2) * 4 ? 3 : 1]);
+      if (distance > 0.4) R(c, x + i, top - 1, 1, 1, p.winter.snow[2]);
+    }
     for (let i = 1 - w; i < w; i += 3) {
       const y = b - 1 - round(Math.abs(i) / 4);
       const color = pick(r, p.winter.bulbs);
@@ -244,52 +308,68 @@ function cruiser({ c, project, face, edge }, p) {
     edge(hull[i], next, p.cruiser[2], 3);
     edge(hull[i], next, p.cruiser[3]);
   }
+  // Low winter light across the bow and the wheelhouse shadow.
+  face(p.winter.snow[1], [291, 81, -7], [317, 81, -7], [314, 91, -7], [299, 86, -7]);
+  edge([294, 90, -7], [302, 97, -7], p.winter.snow[3]);
   // Dark windscreen across the bow and a lit cabin window astern.
   face(p.cruiser[4], [293, 81, -6], [317, 81, -6], [314, 73, 9], [293, 73, 9]);
   face(p.cruiser[6], [317, 81, -6], [317, 42, -6], [314, 42, 9], [314, 73, 9]);
   face(p.cruiser[1], [295, 79, -3], [315, 79, -3], [313, 73, 7], [295, 73, 7]);
-  edge([304, 74, 8], [304, 79, -3], p.cruiser[6]);
+  face(p.cruiser[8], [296, 77, 0], [313, 77, 0], [312, 74, 6], [296, 74, 6]);
+  edge([296, 75, 5], [300, 77, 0], p.winter.snow[1]);
+  edge([304, 74, 8], [304, 79, -3], p.cruiser[9]);
   face(p.cruiser[1], [317, 76, -2], [317, 44, -2], [314, 44, 7], [314, 71, 7]);
   face(honey, [317, 54, -2], [317, 45, -2], [314, 45, 7], [314, 54, 7]);
   for (const n of [55, 65]) edge([314, n, 7], [317, n, -2], p.cruiser[6]);
   face(p.winter.snow[3], [292, 77, 9], [316, 77, 9], [316, 41, 9], [292, 41, 9]);
   edge([316, 77, 9], [316, 41, 9], p.cruiser[3]);
+  edge([293, 77, 9], [316, 77, 9], p.winter.snow[2]);
+  face(p.winter.snow[1], [301, 61, 9], [311, 61, 9], [311, 50, 9], [301, 50, 9]);
+  face(p.winter.snow[4], [300, 61, 11], [310, 61, 11], [310, 51, 11], [300, 51, 11]);
   const [x, y] = project(315, 51, 10);
   R(c, x, y - 4, 1, 5, p.stone[2]);
   R(c, x, y - 5, 1, 1, cream);
   light(c, x, y + 5, 9, 9, honey, 0.38);
 }
 
-// At this scale the phone booth, stall and snowman are patches of color.
-function streetDetails({ c: ctx, project }, p) {
+// Project the same front corners as the photo booth and cocoa cart in
+// harbor/neighbors.js. A strip of red curtain and a striped canopy survive.
+function streetDetails({ c: ctx, project, block, edge }, p) {
   const { ink } = p.lookout.quay;
-  const [bx, by] = project(...ground(156, 225));
-  const [, bt] = project(...ground(156, 225), 42);
-  const bw = round((by - bt) / 3);
-  oval(ctx, bx, by, bw + 2, 2, ink);
-  R(ctx, bx - bw, bt, bw * 2, by - bt, p.winter.red[0]);
-  R(ctx, bx - bw, bt, bw, by - bt, p.winter.red[1]);
-  R(ctx, bx - bw, bt, bw * 2, 1, p.winter.snow[2]);
-  R(ctx, bx - bw + 1, bt + 3, bw - 1, round((by - bt) * 0.5), p.brightGlass[0]);
-  R(ctx, bx + 1, bt + 4, 1, by - bt - 6, p.winter.red[1]);
-  light(ctx, bx - bw, bt + 6, 7, 10, honey, 0.31);
+  const booth = ground(156, 225), [a, b] = booth;
+  const [bx, by] = project(a + 10, b - 6);
+  oval(ctx, bx, by, 9, 2, ink);
+  block(booth, 22, 16, 42, p.winter.red[1], p.winter.red[0], p.winter.snow[3]);
+  edge([a + 22, b, 38], [a + 22, b - 16, 38], p.winter.snow[1]);
+  for (const k of [4, 10]) edge([a + k, b, 33], [a + k, b, 5], p.winter.red[0]);
+  edge([a + 17, b, 29], [a + 17, b, 18], honey);
+  edge([a, b, 35], [a + 21, b, 35], p.brightGlass[3]);
+  light(ctx, bx - 4, by - 12, 10, 12, "#ff713c", 0.29);
 
-  const [tx, ty] = project(...ground(265, 171)), [, tt] = project(...ground(265, 171), 40);
-  const width = round((ty - tt) * 0.53);
+  const cart = ground(268, 180), [u, v] = cart;
+  const [tx, ty] = project(u + 12, v - 8), [, tt] = project(u + 12, v - 8, 46);
+  const width = round((ty - tt) * 0.49);
   oval(ctx, tx, ty, width, 2, "#14142b9d");
-  R(ctx, tx, tt, 1, ty - tt, ink);
-  R(ctx, tx - width + 2, ty - 5, 2 * width - 4, 6, ink);
-  R(ctx, tx - width + 3, ty - 5, 2 * width - 6, 5, p.canvas[2]);
-  R(ctx, tx - width + 4, ty - 4, width - 4, 4, p.canvas[0]);
-  R(ctx, tx - width + 5, ty - 4, 2, 2, p.brightGlass[1]);
-  R(ctx, tx - width + 2, ty - 6, 2 * width - 4, 1, p.canvas[3]);
-  R(ctx, tx + 1, ty - 8, 3, 2, p.winter.fir[4]);
-  R(ctx, tx, tt - 3, 1, 3, p.canvas[1]);
-  for (let i = -width; i <= width; i++) {
-    const h = round(2 + width * 0.48 * Math.cos(i / width * 1.57));
-    R(ctx, tx + i, tt + 5 - h, 1, h, Math.floor(i / 3) % 2 ? p.canvas[0] : p.brightGlass[1]);
+  block(cart, 28, 16, 13, p.canvas[2], p.winter.red[0], p.canvas[3]);
+  for (const k of [4, 24]) {
+    const [x, y] = project(u + k, v);
+    oval(ctx, x, y, 1, 1, ink);
   }
-  light(ctx, tx, tt + 3, width + 3, 8, honey, 0.42);
+  edge([u + 8, v, 10], [u + 12, v, 10], p.brightGlass[1], 2);
+  R(ctx, tx, tt, 1, ty - tt - 7, ink);
+  R(ctx, tx + 1, ty - 10, 3, 2, p.winter.fir[4]);
+  R(ctx, tx - 4, ty - 10, 2, 2, p.winter.red[2]);
+  // Stripes meet at the finial and flare at the scalloped edge.
+  const drop = round(width * 0.62);
+  oval(ctx, tx, tt + drop, width, 2, p.canvas[2]);
+  const hem = i => [tx + round(width * Math.sin(i)), tt + drop + round(2 * Math.cos(i))];
+  for (let i = -4; i < 4; i++) {
+    const left = hem(i * Math.PI / 8), right = hem((i + 1) * Math.PI / 8);
+    poly(ctx, [[tx, tt], left, right], i % 2 ? p.canvas[0] : p.brightGlass[1]);
+    R(ctx, left[0], left[1], 1, 1, cream);
+  }
+  R(ctx, tx - 2, tt, 5, 1, p.winter.snow[3]);
+  light(ctx, tx, tt + drop, width + 3, 8, honey, 0.3);
 
   const [sx, sy] = project(...ground(364, 133));
   const snow = p.winter.snow;
@@ -327,9 +407,9 @@ export function shoreline(p, geo, lights) {
     R(ctx, x - 2, top - 3, 5, 1, p.winter.snow[2]);
     R(ctx, x - 1, top - 2, 3, 4, honey);
     R(ctx, x - 1, top - 1, size, 3, cream);
-    light(ctx, x, top, 14, 14, "#ff8047", 0.5);
+    light(ctx, x, top, 17, 17, "#ff8047", 0.47);
     light(ctx, x, top, 6, 6, "#ffb26a", 0.42);
-    light(ctx, x, y, 17, 6, "#ff944a", 0.56);
+    light(ctx, x, y, 18, 6, "#ffa754", 0.57);
     if (h < 20) R(ctx, x, top + 2, 1, y - top - 2, ink);
     ctx.globalAlpha = 1;
     lights.push([x, y, h > 15 ? 28 : 36, honey]);
@@ -357,6 +437,15 @@ export function shoreline(p, geo, lights) {
   edge([410, 0, -4], [410, -360, -4], p.slate[0]);
   edge([start, 0, -4], [410, 0, -4], p.stone[3]);
   edge([start, 0, -11], [410, 0, -11], p.stone[2]);
+  // Snow catches on the edges of the walkway. Leave the worn middle clear.
+  const paving = rng(806);
+  for (let a = 50; a < 410; a += 7) {
+    const depth = 2 + Math.floor(paving() * 6);
+    edge([a, -depth], [a + 6, -depth], pick(paving, p.paving), 2);
+    if (paving() < 0.56) edge([a, -2], [a + 6, -2], p.winter.snow[2]);
+    const b = -10 - Math.floor(paving() * 24);
+    edge([a, b], [a + 4, b], pick(paving, p.paving));
+  }
   for (let i = 37; i < 409; i += 17) {
     if (i >= 209 && i < 277) continue;
     const [x, y] = project(i, 0);
@@ -379,6 +468,12 @@ export function shoreline(p, geo, lights) {
   for (const item of street) house(scene, p, item);
   for (const [u, v, s] of [[273, 125, 14], [382, 107, 26]]) garden(scene, p, ...ground(u, v), s);
   streetDetails(scene, p);
+  // A little window light reaches the snow across the pavement.
+  for (const [a, b, w] of street) {
+    const [x, y] = project(a + w / 2, b + 10, 12);
+    const width = project(a + w, b)[0] - project(a, b)[0];
+    light(ctx, x, y, width, width * 0.45, "#ff904d", 0.12, 0.22);
+  }
   for (const [u, v] of [[95, 262], [181, 232], [321, 157], [391, 120]]) lamp(u, v, 35);
 
   // Haze recedes along the street. The pier projects in front of the
