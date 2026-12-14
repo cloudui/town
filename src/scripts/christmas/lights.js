@@ -57,7 +57,7 @@ export function garland(c, p, x, y, length, slope, span, hang) {
   }
 }
 
-export function harborLights(c, p, custom, tower = true) {
+export function harborLights(c, p, custom) {
   bulbs = [];
   function hang(x, y, i) {
     bulbs.push([x, y, p.winter.bulbs[i]]);
@@ -69,7 +69,7 @@ export function harborLights(c, p, custom, tower = true) {
     ["shop", 309, 79, 55, 28],
     ["booth", 156, 186, 22, 22],
   ]) if (!custom(id)) garland(c, p, x, y, w, -1, span, hang);
-  if (tower) garland(c, p, 452, 52, 20, 0, 20, hang);
+  if (!custom("lighthouse")) garland(c, p, 452, 52, 20, 0, 20, hang);
   // Tiny festoons along both visible sides of the cabin roof.
   for (const [x, y, w, slope] of [[347, 169, 28, 1], [375, 183, 20, -1]]) {
     for (let i = 0; i <= w; i++) {

@@ -16,8 +16,8 @@ import { overSteam } from "./christmas/street.js";
 
 // Each diagonal storefront has its own link, sharing one mall sprite.
 export const SPOTS = [
-  // The rowboat and the lighthouse belong to the hidden December scene.
-  ...(christmas ? [{ id: "lighthouse", obj: "lighthouse" }, { id: "rowboat", obj: "rowboat" }] : []),
+  { id: "lighthouse", obj: "lighthouse" },
+  { id: "rowboat", obj: "rowboat" },
   { id: "library", obj: "library" },
   { id: "booth",   obj: "booth" },
   { id: "shop",    obj: "shop" },
@@ -70,7 +70,7 @@ export function buildHotspots(outlineColor) {
     if (tx1 <= tx0) continue; // nothing to click
     const w = tx1 - tx0, h = ty1 - ty0;
 
-    // Use the entire fir for clicks. Only regular places get an outline and a label.
+    // Keep the whole mask for clicks on a surprise, without outlining it.
     if (quiet.has(sp.id)) {
       geo[sp.id] = { s, x0: tx0, y0: ty0, x1: tx1, y1: ty1, mask };
       continue;

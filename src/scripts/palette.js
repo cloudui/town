@@ -15,6 +15,30 @@ const tuxedo = {
   shadow: "#28162f75",
 };
 
+// The gallery is always a winter night. The boat borrows its gull in either mode.
+const lookout = {
+  sky: ["#080e29", "#152758", "#484878", "#a9667a"],
+  haze: ["#664e77", "#3a3a66", "#24294f", "#161e42"],
+  moon: ["#ffddad", "#fff7d7"],
+  quay: {
+    ink: "#11152e", side: "#262440", facade: "#44324e",
+    leaves: ["#161b37", "#192444", "#223257", "#2a3c59"],
+  },
+  water: ["#595180", "#263863", "#101e40"],
+  iron: ["#100f26", "#211d38", "#393451", "#554560", "#906274", "#e5a46e"],
+  wood: ["#22162c", "#37213a", "#502d43", "#643a4c", "#734350", "#a65d54", "#d78459"],
+  brass: ["#361e37", "#6c3545", "#9e4f47", "#e49054", "#ffbc66", "#ffeda3"],
+  gull: { k: "#191a32", h: "#fff0cc", w: "#b9b9d5", g: "#686f96", y: "#ffbb59", Y: "#d18049" },
+  perch: { k: "#0d0e22", h: "#c48968", w: "#353049", g: "#1a1932", d: "#514159", y: "#c5774b" },
+  coat: {
+    k: "#141127", h: "#282039", b: "#44304a", e: "#825055", f: "#ffa960",
+    r: "#8a233c", R: "#d93e42", s: "#f96a44", w: "#fcd6a8", d: "#a48794",
+    a: "#512534", o: "#8d4330", y: "#c76a36", Y: "#faa748", t: "#fff0b3",
+  },
+  fur: { k: "#24182c", b: "#4d2b38", o: "#8a4136", y: "#d57a3f", h: "#ffbd67", d: "#b57968", w: "#ffe5ae", r: "#c13643" },
+  mouse: { k: "#291c37", b: "#877893", h: "#d3b8ab", p: "#e09089" },
+};
+
 // Reading room materials. The book stays in lamplight after sunset.
 const reading = {
   cloth: {
@@ -59,22 +83,6 @@ const scoops = {
   vanilla: ["#bc7f59", "#ffda9d", "#fff4d0"],
   cherry: ["#a13953", "#f46578", "#ffb1a0"],
   cocoa: ["#773c45", "#bb6d50", "#ebac7b"],
-};
-
-// The lighthouse scene is always a December night, so both modes share it.
-// The three on the gallery are dark shapes with a warm edge where the lamp
-// above catches them, and the gull is pale enough to find.
-const lookout = {
-  body: "#1a1730", fold: "#2b2546", rim: "#ffb369", ember: "#b9684f", hair: "#1f1830",
-  hat: ["#4a1a37", "#8d2646", "#d8554e"], trim: ["#6f6a8f", "#b9b3cc", "#ffe9c4"], scarf: ["#4a1a37", "#8d2646", "#d8554e"],
-  cat: { k: "#33202f", d: "#55303c", r: "#f0a052", c: "#b83641" },
-  gull: { h: "#fff0cf", w: "#cfc8dc", g: "#6f6c90", d: "#4a476b", k: "#211d36", y: "#f2a94e", o: "#b5683f" },
-  mouse: ["#8d86a8", "#4a476b"],
-  breath: "#d1e5ff", beam: "#ffcb80", pool: "#ffc16d",
-  sky: ["#060a20", "#0c1433", "#1b2858"], star: ["#8d9ad0", "#fff6cf"], moon: ["#fff6cf", "#cfdcff"],
-  wakes: ["#06082255", "#ac6c8820", "#57579740", "#8a94d024"], shore: "#080c22",
-  planks: ["#8a4f58", "#99595b", "#7d4754", "#3a2139"], shade: "#170f3099",
-  iron: ["#15122a", "#2f2948"], edge: ["#352b4d", "#4e3a57", "#7b5060", "#b3765f", "#e2a172"], drift: ["#4d5788", "#6f7db0", "#a5b0d6", "#d9cfd6", "#fbe6cc"],
 };
 
 // Pools on the polished tile take their color from the light in each bay.
@@ -131,7 +139,6 @@ export const P = {
     },
     tuxedo,
     reading,
-    lookout,
     clay: ["#9c4d53", "#ce644d", "#e67a53", "#f28a59", "#ff9964", "#ffdd9a"],
     slate: ["#454866", "#576593", "#687eae", "#738cb9", "#829ec8", "#e3e8cd"],
     jade: ["#32606b", "#388282", "#449e95", "#51b3a1", "#6ec4a3", "#daedb8"],
@@ -176,6 +183,7 @@ export const P = {
       "#ccc8c4",
       "#fffbe4",
     ],
+    lookout,
     dinghy: ["#2b7580", "#a55440", "#ffc269", "#a2614b", "#f9ab5c", "#ce7348"],
     waterShadow: ["#16678288", "#154e6ec2", "#1b6986", "#99f3e955"],
   },
@@ -224,7 +232,6 @@ export const P = {
       frost: "#d1e5ff", cocoa: "#542639",
     },
     tuxedo: { ...tuxedo, h: "#676a90", b: "#242239", w: "#e1d9d5", d: "#afa6bb", r: "#b54349" },
-    lookout,
     reading: {
       ...reading,
       wallpaper: ["#35223b", "#734354", "#995244", "#371f3955"],
@@ -279,6 +286,7 @@ export const P = {
       "#aea2b9",
       "#908ba9",
     ],
+    lookout,
     dinghy: ["#0b1027", "#592d42", "#df915d", "#673953", "#af674d", "#96484a"],
     waterShadow: ["#0d0c27a8", "#080a1fe0", "#090f28", "#31345655"],
   },

@@ -29,18 +29,16 @@ export function drawHearts(ctx, t) {
 }
 
 /** Cross-fade from a snapshot of the old scene when switching day/night. */
-export function startFade(snapshot, duration = 650) {
-  fx.fade = { cv: snapshot, t0: performance.now(), duration };
+export function startFade(snapshot) {
+  fx.fade = { cv: snapshot, t0: performance.now() };
   fx.hearts = [];
 }
 
-/** Returns how much of the old scene still shows, so a guest can fade with it. */
 export function drawFade(ctx, t) {
-  if (!fx.fade) return 0;
-  const a = 1 - (t - fx.fade.t0) / fx.fade.duration;
-  if (a <= 0 || reduceMQ.matches) { fx.fade = null; return 0; }
+  if (!fx.fade) return;
+  const a = 1 - (t - fx.fade.t0) / 650;
+  if (a <= 0 || reduceMQ.matches) { fx.fade = null; return; }
   ctx.globalAlpha = Math.min(a, 1);
   ctx.drawImage(fx.fade.cv, 0, 0, state.W, state.H);
   ctx.globalAlpha = 1;
-  return Math.min(a, 1);
 }

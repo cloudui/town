@@ -4,6 +4,7 @@ import { R, rng } from "../pixel.js";
 import { P } from "../palette.js";
 import { christmas, winterBirds } from "../season.js";
 import { cream, ink, oval, spriteGrid } from "./pixels.js";
+import { sprite } from "../art.js";
 import { state } from "../state.js";
 
 const gull = [
@@ -153,7 +154,7 @@ function dabble(c, t, phase) {
 }
 
 export const gullPlumage = { ...plumage, o: "#564754" };
-export const ropeGull = [382, 124, -1];
+export const ropeGull = christmas ? [382, 124, -1] : [365, 132, -1];
 export { gull as ropeGullGrid };
 
 // A few flecks follow the prevailing breeze from the flowering trees.
@@ -204,7 +205,7 @@ export function morning(c, t, glints) {
   // The second has hopped into the rowboat once the lighthouse trip begins.
   for (const [x, y, dir] of [
     [305, 258, 1],
-    christmas ? ropeGull : [365, 132, -1],
+    ropeGull,
   ]) {
     if (state.trip && x === ropeGull[0]) continue;
     c.save();
@@ -215,7 +216,7 @@ export function morning(c, t, glints) {
   }
 
   // A small pennant on the lighthouse. Each strip lags behind the previous one.
-  for (let i = 0; i < 14; i++) {
+  if (!sprite("lighthouse", "day").custom) for (let i = 0; i < 14; i++) {
     const y = 21 + Math.round(Math.sin(i * 0.46 - t / 300) * Math.min(i / 4, 1)),
       h = 6 - Math.floor(i * 0.4);
     R(c, 463 + i, y + ((i / 5) | 0), 1, h, i < 4 ? "#fff5ce" : "#e7503e");

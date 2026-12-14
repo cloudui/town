@@ -17,16 +17,16 @@ import { lighthouse } from "../content/site.js";
       </svg>
     </button>
   </div>
-  <div class="lh-box" hidden>
-    <canvas class="lh-face" width="24" height="22" aria-hidden="true"></canvas>
-    <div class="lh-words" aria-hidden="true">
-      <p class="lh-name"></p>
-      <p class="lh-line"><span class="lh-said"></span><span class="lh-rest"></span></p>
-    </div>
+  <button type="button" class="lh-box" aria-label={lighthouse.next} hidden>
+    <canvas class="lh-face" width="30" height="36" aria-hidden="true"></canvas>
+    <span class="lh-words" aria-hidden="true">
+      <span class="lh-name"></span>
+      <span class="lh-line"><span class="lh-said"></span><span class="lh-rest"></span></span>
+    </span>
     <svg class="lh-more" viewBox="0 0 5 3" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges">
       <path d="M0 0h5v1H0zM1 1h3v1H1zM2 2h1v1H2z" />
     </svg>
-  </div>
-  <p class="sr-only lh-live" aria-live="polite"></p>
-  <button class="pbtn lh-home" type="button" hidden>{lighthouse.home}</button>
+  </button>
+  <p class="sr-only lh-live" aria-live="polite" aria-atomic="true"></p>
+  <button class="pbtn lh-skip" type="button">{lighthouse.skip} »</button>
 </div>
