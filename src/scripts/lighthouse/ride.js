@@ -12,7 +12,8 @@ const clamp = k => Math.max(0, Math.min(1, k));
 const ease = k => k * k * (3 - 2 * k);
 const mix = (a, b, k) => Math.round(a + (b - a) * k);
 const dock = { x: 447, y: 141 };
-const hopMs = 660, driftMs = 2170, climbMs = 1050;
+// A rowboat drifts. The crossing is short on the map, so give it time.
+const hopMs = 1300, driftMs = 4800, climbMs = 1300;
 const dockMs = hopMs + driftMs;
 export const crossingMs = dockMs + climbMs;
 
@@ -93,7 +94,8 @@ export function crossing(scroller, sound) {
   return (ctx, t, morning) => {
     const { W, H, S, ox, oy } = state;
     const hop = clamp(t / hopMs), k = ease(clamp((t - hopMs) / driftMs));
-    const sun = day ? 1 - ease(clamp((t - 610) / 1550)) : 0;
+    // Dusk falls over the first two thirds of the drift.
+    const sun = day ? 1 - ease(clamp((t - hopMs * 0.92) / (driftMs * 0.7))) : 0;
     if (!launched && k > 0) {
       launched = true;
       sound.play("drift");

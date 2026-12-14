@@ -31,7 +31,8 @@ const lookout = {
   wood: ["#22162c", "#37213a", "#502d43", "#643a4c", "#734350", "#a65d54", "#d78459"],
   brass: ["#361e37", "#6c3545", "#9e4f47", "#e49054", "#ffbc66", "#ffeda3"],
   gull: { k: "#191a32", h: "#fff0cc", w: "#b9b9d5", g: "#686f96", y: "#ffbb59", Y: "#d18049" },
-  perch: { k: "#0d0e22", h: "#c48968", w: "#353049", g: "#1a1932", d: "#514159", y: "#c5774b" },
+  // The same gull, seen close on the rail: its colors, plus one tone between body and wing.
+  perch: { k: "#191a32", h: "#fff0cc", w: "#b9b9d5", g: "#686f96", d: "#8f93b8", y: "#ffbb59" },
   coat: {
     k: "#141127", h: "#282039", b: "#44304a", e: "#825055", f: "#ffa960",
     r: "#8a233c", R: "#d93e42", s: "#f96a44", w: "#fcd6a8", d: "#a48794",
