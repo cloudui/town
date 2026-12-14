@@ -230,7 +230,26 @@ function runner(c, p, x, y, age) {
 // The mouse squeaks, she turns and spots it, it bolts and she is after it.
 // `still` is the one frame shown to visitors who prefer still art.
 export const chaseMs = { notice: 800, bolt: 1600, leap: 1900, run: 1500, end: 3800, still: 1100 };
-const mouse = ["........hh....", ".......hpph...", ".....hhhhhhk..", "p...hhbhbbkhk.", ".pppbhbbbbhhhp", ".....kkbkkbk.."];
+const mouse = [
+  "...........kkk.....",
+  "..........khhhk....",
+  ".......kkkhppphkk..",
+  "......khhbhppphhk..",
+  ".....khoobkhphhhhk.",
+  ".....kobbbokkhhkhk.",
+  ".pp..kbbbbbboohhhhp",
+  "p..ppkbbboooddddkk.",
+  ".....pkbboddddk....",
+  ".......pp....pp....",
+];
+// The pink tail trails behind as the paws tuck in.
+const mouseStep = [
+  ...mouse.slice(0, 6),
+  ".....kbbbbbboohhhhp",
+  "pp...kbbboooddddkk.",
+  "..ppppkbboddddk....",
+  ".........pp.pp.....",
+];
 const mouseWaiting = mouse.map(row => [...row].reverse().join(""));
 
 function seated(c, s, x, y, lift = 0, trim = 0) {
@@ -249,11 +268,17 @@ export function company(c, p, sprites, geo, t, { scratch, chase, breath, reply, 
   const lean = step?.sound === "purr" && !sprites.keepercat.custom;
   oval(c, x, y, 18, 3, shadow);
   seated(c, sprites.keeper, x - (swat && !calm ? 2 : 0), y);
-  // At the question, the slightest turn toward the cat. Follow her off the
-  // edge, then look back out over the bay for the last line.
+  // A glimpse of the pier portrait in profile, tucked between the hat and scarf.
   if ((step?.turn || step?.chase) && !sprites.keeper.custom) {
-    spriteGrid(c, x + 4, y - 28, [
-      "hhhhhkk.", "hhhbhhk.", "hhhffwk.", "hhfwkwk.", "hbfwkwk.", "kkffsfk.", "dddkkk..",
+    spriteGrid(c, x - 1, y - 28, [
+      "hmhmhhHHmmk..",
+      "hhmmhmmhmhhk.",
+      "hmHmmmpmmmhk.",
+      "hhmmmpppppmk.",
+      "hmmpppppipmk.",
+      "hhmppccpippk.",
+      ".hkkpppppppk.",
+      "....kpppppk..",
     ], p.lookout.coat);
   }
   const { notice, bolt, leap, run: runMs } = chaseMs;
@@ -287,13 +312,16 @@ export function company(c, p, sprites, geo, t, { scratch, chase, breath, reply, 
       return [x, rail(x) + 9 + Math.round(6 * u)];
     };
     if (chase < bolt + runMs) {
-      const [mx, my] = run(chase - bolt, 29);
-      oval(c, mx - 6, my, 7, 1, shadow);
-      // It faces her until she looks round.
-      spriteGrid(c, mx - 13, my - 6, chase < bolt ? mouseWaiting : mouse, p.lookout.mouse);
+      const age = chase - bolt;
+      const [mx, my] = run(age, 37);
+      const left = mx - mouse[0].length + 1;
+      const pose = age < 0 ? mouseWaiting : age % 160 < 80 ? mouse : mouseStep;
+      // The tail switches sides, but the shadow stays under the belly.
+      oval(c, mx - (age < 0 ? 12 : 7), my, 7, 1, shadow);
+      spriteGrid(c, left, my - mouse.length, pose, p.lookout.mouse);
       if (calm || chase < 450) {
-        line(c, mx - 14, my - 8, mx - 16, my - 11, p.winter.gold[3]);
-        line(c, mx - 17, my - 6, mx - 19, my - 7, p.winter.gold[3]);
+        line(c, left - 1, my - 9, left - 3, my - 12, p.winter.gold[3]);
+        line(c, left - 3, my - 6, left - 5, my - 7, p.winter.gold[3]);
       }
     }
     if (chase >= leap) {

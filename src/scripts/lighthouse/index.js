@@ -27,7 +27,8 @@ function portrait(c) {
     c.clearRect(10, 20, 1, 2);
     c.clearRect(11, 21, 2, 1);
   } else if (!s.custom) {
-    c.drawImage(s.canvas, 11, 7, 16, 17, 5, 3, 16, 17);
+    // Start at the hairline, below the old pier placeholder’s bun.
+    c.drawImage(s.canvas, 11, 11, 16, 13, 5, 7, 16, 13);
     c.clearRect(5, 18, 2, 2);
     c.clearRect(7, 19, 2, 1);
     c.clearRect(17, 19, 1, 1);

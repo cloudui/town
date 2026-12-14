@@ -34,12 +34,14 @@ const lookout = {
   // The same gull, seen close on the rail: its colors, plus one tone between body and wing.
   perch: { k: "#191a32", h: "#fff0cc", w: "#b9b9d5", g: "#686f96", d: "#8f93b8", y: "#ffbb59" },
   coat: {
+    // Fringe, skin, eye and cheek from the Santa on the dock.
+    H: "#54425b", m: "#362d45", p: "#f4bc85", i: "#412438", c: "#e6755c",
     k: "#141127", h: "#282039", b: "#44304a", e: "#825055", f: "#ffa960",
     r: "#8a233c", R: "#d93e42", s: "#f96a44", w: "#fcd6a8", d: "#a48794",
     a: "#ffbf31", o: "#c1612d", y: "#ffd54d", Y: "#fff0b3", t: "#fff0b3",
   },
   fur: { k: "#24182c", b: "#4d2b38", o: "#8a4136", y: "#d57a3f", h: "#ffbd67", d: "#b57968", w: "#ffe5ae", r: "#c13643" },
-  mouse: { k: "#291c37", b: "#877893", h: "#d3b8ab", p: "#e09089" },
+  mouse: { k: "#291c37", b: "#877893", o: "#ae9bb0", h: "#d3b8ab", d: "#f2d6c0", p: "#ef9798" },
   // The pier cat's own ginger and ivory, for when she shows her face.
   runner: {
     k: "#24182c", s: "#483048", y: "#eea050", o: "#c4703c", b: "#8a4136",
