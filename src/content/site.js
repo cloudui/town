@@ -8,7 +8,7 @@ export const site = {
   sign: { welcome: "Welcome to", town: "Echen", lines: ["Home of Eric Chen", "Pop. 1 (and a cat)"] },
   title: "Eric Chen · echen.io",
   description:
-    "Eric Chen's pixel town. Essays, photos, projects, and a cat, all in one little harbor.",
+    "A little harbor town that only exists on the internet.",
   url: "https://echen.io",
   twitter: "@below_ocean",
 };
@@ -60,7 +60,7 @@ export const december = {
   contact: "I’m collecting Santa’s mail this month. Letters and regular email both come to me.",
   work: "My office with three framed prints, hot chocolate and a tuxedo cat in a Santa hat. There’s a gift-wrapped GPU under the tree.",
   writing: "Two bookcases flank an open book. A cat in a Santa hat reads beside a little Christmas tree and presents.",
-  preview: "A snowy pixel harbor with Christmas lights, a tree and a cat in a Santa hat on the pier.",
+  preview: "A snowy pixel harbor at night, with Christmas lights, a glowing tree and a cat in a Santa hat on the pier.",
 };
 
 // A night on the lighthouse gallery, reached only by rowboat.
@@ -186,7 +186,7 @@ export const panels = {
         icon: "heart",
         screenshot: { file: "blue-shoes.webp", focus: "40%", alt: "Three pixel friends stand between two tents at a campsite. Jason says, Ah. Seems like you took my shoes." },
         text: "My short pixel film about a friendship that began when I went home in the wrong shoes. It grew out of Life Connections, my simulation of how people meet and drift apart.",
-        link: { label: "Watch the film", href: "https://cloudui.github.io/lifesim/?film=blue-shoes" },
+        link: { label: "Watch the film", href: "https://lifesim.echen.io/blue-shoes/" },
       },
       {
         title: "Llama 3.1 8B inference engine",

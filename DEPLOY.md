@@ -8,6 +8,7 @@
 | `blog.echen.io` | `cloudui/blogstack` (Hugo) | GitHub Pages, its own `gh-pages` branch and CNAME |
 | `dev.echen.io` | `cloudui/blog` | GitHub Pages |
 | `booboo.echen.io` | `cloudui/gf` | GitHub Pages |
+| `lifesim.echen.io` | `cloudui/lifesim` | GitHub Pages behind Cloudflare’s proxy (added 2026-12-14). The film is at `/blue-shoes/` |
 
 DNS already points everything at GitHub: `echen.io` has the four GitHub Pages A records (185.199.108–111.153), and `www` / `blog` are CNAMEs to `cloudui.github.io`. On GitHub Pages each custom domain belongs to exactly one repo, so **the switch is a settings change on GitHub, with no DNS edits**. `blog.echen.io` lives in a different repo with its own domain, so it isn't touched.
 

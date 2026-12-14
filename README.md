@@ -186,7 +186,7 @@ Open the shop or follow a preview link for [day](http://localhost:4321/?mode=day
 
 Edit `panels.work` in `src/content/site.js`. Each job has a framed landmark and a plaque with the company logo and `name`. Dates (`when`) appear under the name when space permits and always in the job note. Hover or focus a frame for details. Click or tap to pin the note and again to dismiss it. The company name in the note links to its website. Escape dismisses an open note first.
 
-Add a window to `panels.work.projects` with `title`, `icon`, `text` and `link` (label and href). The desktop lays them out in order. Give a large window a `screenshot` with `file` and `alt`, or leave it out for a terminal. The [Cosmodex](https://stars.echen.io) and [Life Connections](https://cloudui.github.io/lifesim/) captures live in `public/projects/` as 1040 × 408 WebPs. Use `screenshot.focus` to keep the subject in view when the image is cropped on short phones.
+Add a window to `panels.work.projects` with `title`, `icon`, `text` and `link` (label and href). The desktop lays them out in order. Give a large window a `screenshot` with `file` and `alt`, or leave it out for a terminal. The [Cosmodex](https://stars.echen.io) and [Life Connections](https://lifesim.echen.io/) captures live in `public/projects/` as 1040 × 408 WebPs. Use `screenshot.focus` to keep the subject in view when the image is cropped on short phones.
 
 Redraw a title bar icon by editing its grid in `src/content/logos.js`. The monitor on the desk is a miniature drawing in `office/desk.js`. The close-up uses `Projects.astro` and `projects.css`, with the zoom, clock and bay wallpaper in `office/desktop.js`.
 
@@ -216,7 +216,7 @@ Edit `panels.writing` in `src/content/site.js`.
 
 ## Icons and link preview
 
-- `npm run build && npm run og && npm run build` captures both `public/og.png` and `public/og-christmas.png` using local Chrome. The build date selects the static share image. The weekly deploy picks up month changes on its next run.
+- `npm run build && npm run og && npm run build` captures both `public/og.png` and `public/og-christmas.png` using local Chrome. They show the harbor at night without the sign and buttons. The text under the link is `description` in `src/content/site.js`. The build date selects the static share image. The weekly deploy picks up month changes on its next run.
 - `node scripts/make-icons.mjs` regenerates the favicon from the pixel grids in that file, including the Santa hat version the tab shows in December. Or export your own `favicon.svg` / `favicon-32.png` / `apple-touch-icon.png` (180×180) into `public/`.
 
 ## Accessibility

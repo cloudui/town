@@ -1,4 +1,4 @@
-// Screenshot the base and Christmas harbors in daylight for link previews.
+// Screenshot the base and Christmas harbors at night for link previews.
 //   npm run build && npm run og && npm run build
 // Re-run whenever the art changes. Uses your local Chrome (no extra packages);
 // set CHROME=/path/to/chrome to override. Needs Node 22+ for the built-in WebSocket.
@@ -68,11 +68,11 @@ try {
       ws.send(JSON.stringify({ id: n, method, params }));
     });
 
-  // 4. Exact viewport, day mode, still frame. Pin both seasons regardless of today's date.
+  // 4. Exact viewport, night mode, still frame. Pin both seasons regardless of today's date.
   await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 1, mobile: false });
   await send("Emulation.setEmulatedMedia", {
     features: [
-      { name: "prefers-color-scheme", value: "light" },
+      { name: "prefers-color-scheme", value: "dark" },
       { name: "prefers-reduced-motion", value: "reduce" },
     ],
   });
@@ -81,7 +81,11 @@ try {
     const loaded = new Promise((r) => listeners.push((m) => m.method === "Page.loadEventFired" && r()));
     await send("Page.navigate", { url: pageUrl + "?season=" + season });
     await loaded;
-    await sleep(1000); // fonts + first frames
+    // The sign and buttons are too small to read in a link card, so show only the harbor.
+    await send("Runtime.evaluate", {
+      expression: `document.head.append(Object.assign(document.createElement("style"), { textContent: ".hud { display: none !important }" }))`,
+    });
+    await sleep(1000); // first frames
     const { data } = await send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: W, height: H, scale: 1 } });
     fs.writeFileSync(file, Buffer.from(data, "base64"));
     console.log(`Wrote ${file}`);
