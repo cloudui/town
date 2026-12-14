@@ -27,7 +27,7 @@ The conversation plays on its own. Click, tap, press Space or Enter, or use the 
 
 The view back to town is drawn in `src/scripts/lighthouse/shore.js`. The `street` array uses the same front corners, widths, depths and roof heights as `harbor/buildings.js`. If you move a building, update both. Use `ground(x, y)` to place a prop from the harbor map. The camera sits farther out to sea so the workshop leaves the Library in view.
 
-Edit `lighthouse` in `src/content/site.js`. Each `script` entry holds one speaker's line or a stage direction. Set `typing` in letters per second. `linger` is how long a finished line stays, in milliseconds: a base, plus an amount per letter. A `pause` is in seconds. Use `scratch: true` on a hiss, `{ chase: true }` for the mouse, `turn: true` to look toward the cat and `breath: true` on the last line.
+Edit `lighthouse` in `src/content/site.js`. Each `script` entry holds one speaker's line or a stage direction. Set `typing` in letters per second. `linger` is how long a finished line stays, in milliseconds: a base, plus an amount per letter. The cat's lines appear whole and use `catLinger`. A `pause` is in seconds. Use `scratch: true` on a hiss, `{ chase: true }` for the mouse, `turn: true` to look toward the cat and `breath: true` on the last line.
 
 For audio, put recordings under `public/sounds/` and fill in paths such as `water: "sounds/water.mp3"` in `lighthouse.sounds`. No leading slash. Empty slots stay silent. Audio starts with the boat gesture and stops when you leave. Mute lasts until the page reloads.
 

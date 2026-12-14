@@ -79,6 +79,8 @@ export const lighthouse = {
   typing: 26,
   // How long a finished line stays before the next one starts, in ms: a base, plus this much per letter.
   linger: [1200, 24],
+  // The cat's lines appear whole, so they move on a little sooner.
+  catLinger: [900, 24],
   script: [
     { me: "I can't believe the year is over already." },
     { cat: "meow", sound: "meow" },
@@ -92,7 +94,7 @@ export const lighthouse = {
     { cat: "meow?", sound: "meowQuestion" },
     { me: "...The tennis film is coming along." },
     { cat: "meow.", sound: "meowFlat" },
-    { me: "And I will write about 2023. Eventually." },
+    { me: "And I will write about the summer of 2023. Eventually." },
     { cat: "purr", sound: "purr" },
     { me: "At least you're still the same." },
     { cat: "hiss", scratch: true, sound: "hiss" },

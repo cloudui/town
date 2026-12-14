@@ -113,7 +113,8 @@ export function startTrip(from, preview = false) {
     }
     nextLetter = elapsed;
     finished = null;
-    reveal(reduceMQ.matches ? text.length : 0);
+    // A meow is one sound, so the cat's line arrives whole.
+    reveal(reduceMQ.matches || step.cat ? text.length : 0);
   }
 
   function type() {
@@ -168,7 +169,7 @@ export function startTrip(from, preview = false) {
     } else if (step) {
       type();
       // A finished line stays up long enough to read, longer for a longer one.
-      const [base, perLetter] = story.linger;
+      const [base, perLetter] = step.cat ? story.catLinger : story.linger;
       if (closing == null && finished != null && !waits() && elapsed - finished >= base + perLetter * text.length) next();
     }
     const since = time => time == null ? undefined : elapsed - time;
