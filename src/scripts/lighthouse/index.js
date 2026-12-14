@@ -34,6 +34,8 @@ function portrait(c, me) {
   }
 }
 
+const catBeat = 280, catWord = 300; // ms before her first word, and between words
+
 export function startTrip(from, preview = false) {
   if (state.trip) return;
   const app = document.getElementById("app"), scroller = document.getElementById("scroller");
@@ -111,16 +113,22 @@ export function startTrip(from, preview = false) {
       breath = elapsed;
       sound.play("breath");
     }
-    nextLetter = elapsed;
+    // The cat takes a beat to answer, with her name and face already up.
+    nextLetter = elapsed + (step.cat ? catBeat : 0);
     finished = null;
-    // A meow is one sound, so the cat's line arrives whole.
-    reveal(reduceMQ.matches || step.cat ? text.length : 0);
+    reveal(reduceMQ.matches ? text.length : 0);
   }
 
   function type() {
     if (shown === text.length) return;
     if (reduceMQ.matches) return reveal(text.length);
     let n = shown;
+    // A meow is one sound, so each of the cat's words arrives whole.
+    while (step.cat && n < text.length && elapsed >= nextLetter) {
+      const gap = text.indexOf(" ", n + 1);
+      n = gap < 0 ? text.length : gap;
+      nextLetter += catWord;
+    }
     while (n < text.length && elapsed >= nextLetter) {
       const ch = text[n++];
       nextLetter += 1000 / story.typing;

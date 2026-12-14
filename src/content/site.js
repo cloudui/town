@@ -79,7 +79,7 @@ export const lighthouse = {
   typing: 26,
   // How long a finished line stays before the next one starts, in ms: a base, plus this much per letter.
   linger: [1200, 24],
-  // The cat's lines appear whole, so they move on a little sooner.
+  // The cat's words appear one at a time, so her lines move on a little sooner.
   catLinger: [900, 24],
   script: [
     { me: "I can't believe the year is over already." },
