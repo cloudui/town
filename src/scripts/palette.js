@@ -41,7 +41,10 @@ const lookout = {
   fur: { k: "#24182c", b: "#4d2b38", o: "#8a4136", y: "#d57a3f", h: "#ffbd67", d: "#b57968", w: "#ffe5ae", r: "#c13643" },
   mouse: { k: "#291c37", b: "#877893", h: "#d3b8ab", p: "#e09089" },
   // The pier cat's own ginger and ivory, for when she shows her face.
-  runner: { k: "#24182c", y: "#eea050", o: "#c4703c", b: "#8a4136", w: "#f4d9b0", d: "#c9a58f", r: "#c13643", p: "#d37463" },
+  runner: {
+    k: "#24182c", s: "#483048", y: "#eea050", o: "#c4703c", b: "#8a4136",
+    w: "#f4d9b0", d: "#c9a58f", r: "#c13643", p: "#d37463", g: "#ffda5b",
+  },
 };
 
 // Reading room materials. The book stays in lamplight after sunset.

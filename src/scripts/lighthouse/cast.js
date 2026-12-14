@@ -131,42 +131,100 @@ function settle(c, p, s, geo, t) {
   spriteGrid(c, x - 12, y - [17, 11, 9][stroke], landingWing[stroke], p.lookout.perch);
 }
 
-// The same cat as on the pier: a round ivory face with ginger ears, a ginger
-// back, ivory belly and socks, her red collar and the pale tip of her tail.
+// Her face turns toward the mouse. Keep the pier cat's uneven ginger
+// patches, the stripe between her eyes and the pink nose in every pose.
+const chaseFace = [
+  "..ss............",
+  "..swk.......kk..",
+  "..sywk.....kwk..",
+  "..sywwkkkkwwwk..",
+  "..syywwwwwwwyok.",
+  ".syyyywwwwwwwyk.",
+  ".soyyyywwwwwwyk.",
+  "sooyywwkwywwkwdk",
+  "sooywwwkwywwkwwk",
+  ".soywwwwwwpwwwk.",
+  "..koywwwwwwwydk.",
+  "...kbddwwwwwdk..",
+];
+
+// Gather, push off, reach and land. The collar sits just under her chin.
 const strides = [
   [
-    "................kk.......kk.",
-    "..kk............kyk.....kyk.",
-    ".kwwk...........kyykkkkkyyk.",
-    ".kyyk...........kyyyyyyyyyk.",
-    "..kyyk.........kyyyywwwwwyyk",
-    "...kyykkkkkkkkkkyywwkwwwkwwk",
-    "....kyyyyyyyyyykywwwkwwwkwwk",
-    "....kyyyyyyyyyrkywwwwwpwwwwk",
-    "....kyyyyyyywwrrkywwwwwwwwk.",
-    "...kyywwwwwwwwwwwkkkkkkkkk..",
-    "..kyywkkkkkkkkwwwwk.........",
-    ".kwwkk........kkwwwk........",
-    ".kkk............kkkk........",
+    "..ss.....................",
+    ".swwk....................",
+    ".swwk..kkkkkk............",
+    ".syyk.syyyyyykk..........",
+    ".syyksyyooyyyyyk.........",
+    "..soyyyyyoyyyyykk........",
+    "...koyyyyyyyyyoork.......",
+    "....koyyyooooyyyrrk......",
+    ".....kyyyooywwyyrrrk.....",
+    ".....koyywwwwwwyyrrrrk...",
+    "......koywdkkddwwwwgwk...",
+    ".......koyyk.kdkwyywk....",
+    "........kwwk..kwwwkk.....",
+    "........kwwwk.kwwk.......",
+    ".........kkk...kk........",
   ],
   [
-    "................kk.......kk.",
-    "..kk............kyk.....kyk.",
-    ".kwwk...........kyykkkkkyyk.",
-    ".kyyk...........kyyyyyyyyyk.",
-    "..kyyk.........kyyyywwwwwyyk",
-    "...kyykkkkkkkkkkyywwkwwwkwwk",
-    "....kyyyyyyyyyykywwwkwwwkwwk",
-    "....kyyyyyyyyyrkywwwwwpwwwwk",
-    "....kyyyyyyywwrrkywwwwwwwwk.",
-    "....kyywwwwwwwwwwkkkkkkkkk..",
-    ".....kyywkkkkwwwk...........",
-    "......kwwk..kwwk............",
-    "......kkk...kkk.............",
+    ".........................",
+    ".ss......................",
+    "swwk.....................",
+    "swwk.....kkkkk...........",
+    ".syyk..ksyyyyykkk........",
+    "..syyksyyyoyyyyyykk......",
+    "...syyyyyyoyyyyyyk.......",
+    "....koyyyyyyyoyyrwk......",
+    ".....koyyyowwwyyrrrk.....",
+    "......koywwwwwyyyrrrrkk..",
+    ".....koyydkkkkdwwwwgwwk..",
+    "....koywkddk..kdkkkwwwk..",
+    "...kwwwkkdddk..kk..kkk...",
+    "..kwwwk..kkk.............",
+    "...kkk...................",
+  ],
+  [
+    ".........................",
+    ".........................",
+    ".........................",
+    ".ss......................",
+    "swwkk....................",
+    ".swwykkkkkkkkkkk.........",
+    "..kooyyyyoyyyyyykk.......",
+    "....koyyyoyyyyyyrwk......",
+    ".....kyyyyyyoyyrwwwk.....",
+    "....kyyyoywwwwwyrrrwk....",
+    "...kyywwwwwwwwyyyrrrrk...",
+    ".kkwwwkddkkkkkwwwwwgwkk..",
+    "kwwwkk.kdddk..kddkwwwwwkk",
+    ".kkk....kkk....kkkwwwwwwk",
+    "...................kkkkk.",
+  ],
+  [
+    ".........................",
+    ".........................",
+    ".........................",
+    ".ss......................",
+    "swwk...kkkkk.............",
+    "swwykksyyyyykkk..........",
+    ".koyyyyyyoyyyyykk........",
+    "..kkoyyyyoyyyyyyrk.......",
+    "....koyyyyyyoyyrwwwk.....",
+    ".....koyyywwwwwrrwwwk....",
+    "......koyywwwwwyrrrrrk...",
+    ".......koywwkdwwwdwgwk...",
+    "........kwwwkkddkkywwk...",
+    ".........kkk..kk..kwwwk..",
+    "...................kkk...",
   ],
 ];
-function runner(c, p, x, y, t) {
-  spriteGrid(c, x - 26, y - 13, strides[Math.floor(t / 105) % 2], p.lookout.runner);
+
+function runner(c, p, x, y, age) {
+  const stride = Math.floor(age / 80) % strides.length;
+  const colors = p.lookout.runner;
+  spriteGrid(c, x - 29, y - 15, strides[stride], colors);
+  spriteGrid(c, x - 14, y - (stride < 2 ? 18 : 17), chaseFace, colors);
 }
 
 // The mouse squeaks, she turns and spots it, it bolts and she is after it.
@@ -175,12 +233,12 @@ export const chaseMs = { notice: 800, bolt: 1600, leap: 1900, run: 1500, end: 38
 const mouse = ["........hh....", ".......hpph...", ".....hhhhhhk..", "p...hhbhbbkhk.", ".pppbhbbbbhhhp", ".....kkbkkbk.."];
 const mouseWaiting = mouse.map(row => [...row].reverse().join(""));
 
-function seated(c, s, x, y, lift = 0) {
-  const left = x - Math.floor(s.w / 2), top = y - s.h;
-  if (s.custom || !lift) return c.drawImage(s.canvas, left, top);
+function seated(c, s, x, y, lift = 0, trim = 0) {
+  const left = x - Math.floor(s.w / 2), top = y - s.h + trim, h = s.h - trim;
+  if (s.custom || !lift) return c.drawImage(s.canvas, 0, trim, s.w, h, left, top, s.w, h);
   // Only the white tip moves. Keep the hip planted on the boards.
-  c.drawImage(s.canvas, 0, 0, 21, s.h, left, top, 21, s.h);
-  c.drawImage(s.canvas, 21, 0, 4, s.h, left + 21, top - lift, 4, s.h);
+  c.drawImage(s.canvas, 0, trim, 21, h, left, top, 21, h);
+  c.drawImage(s.canvas, 21, trim, 4, h, left + 21, top - lift, 4, h);
 }
 
 export function company(c, p, sprites, geo, t, { scratch, chase, breath, reply, step, landing }, calm) {
@@ -203,12 +261,14 @@ export function company(c, p, sprites, geo, t, { scratch, chase, breath, reply, 
     oval(c, cat - 1, y, 11, 2, shadow);
     const flick = t % 4900;
     const lift = !calm && (reply < 650 || flick < 520) ? 1 : 0;
-    seated(c, sprites.keepercat, cat - (swat || lean ? 3 : 0), y, lift);
+    const turn = chase >= notice && !sprites.keepercat.custom;
+    // Keep her seated from the collar down while she looks round.
+    seated(c, sprites.keepercat, cat - (swat || lean ? 3 : 0), y, lift, turn ? 11 : 0);
     if (chase >= notice) {
-      // Her head comes round to the right: one eye and the ivory muzzle.
-      if (!sprites.keepercat.custom) spriteGrid(c, cat - 2, y - 18, [
-        "yywwwk.", "ywkwwk.", "ywkwwwk", "ywwwwpk", "oywwwk.", "bbdwk..",
-      ], p.lookout.runner);
+      if (turn) {
+        spriteGrid(c, cat - 10, y - 23, chaseFace, p.lookout.runner);
+        spriteGrid(c, cat - 3, y - 11, ["rrrk", ".ydk", "..wdk", "..odk", "...bk"], p.lookout.runner);
+      }
       const pop = chase - notice < 90 ? 1 : 0;
       spriteGrid(c, cat - 5, y - 33 + pop, [
         "kkkk", "kyyk", "kyyk", "kyyk", "kyyk", "kkkk", "kyyk", "kkkk",
@@ -240,7 +300,7 @@ export function company(c, p, sprites, geo, t, { scratch, chase, breath, reply, 
       const [cx, cy] = run(chase - leap, 9);
       oval(c, cx - 12, cy, 12, 2, shadow);
       if (sprites.keepercat.custom) seated(c, sprites.keepercat, cx - 12, cy);
-      else runner(c, p, cx, cy, t);
+      else runner(c, p, cx, cy, chase - leap);
     }
   }
   if (landing && !calm && !sprites.gull.custom && t < landingMs) settle(c, p, sprites.gull, geo, t);
