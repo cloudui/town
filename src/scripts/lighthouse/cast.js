@@ -131,23 +131,49 @@ function settle(c, p, s, geo, t) {
   spriteGrid(c, x - 12, y - [17, 11, 9][stroke], landingWing[stroke], p.lookout.perch);
 }
 
+// The same cat as on the pier: a round ivory face with ginger ears, a ginger
+// back, ivory belly and socks, her red collar and the pale tip of her tail.
+const strides = [
+  [
+    "................kk.......kk.",
+    "..kk............kyk.....kyk.",
+    ".kwwk...........kyykkkkkyyk.",
+    ".kyyk...........kyyyyyyyyyk.",
+    "..kyyk.........kyyyywwwwwyyk",
+    "...kyykkkkkkkkkkyywwkwwwkwwk",
+    "....kyyyyyyyyyykywwwkwwwkwwk",
+    "....kyyyyyyyyyrkywwwwwpwwwwk",
+    "....kyyyyyyywwrrkywwwwwwwwk.",
+    "...kyywwwwwwwwwwwkkkkkkkkk..",
+    "..kyywkkkkkkkkwwwwk.........",
+    ".kwwkk........kkwwwk........",
+    ".kkk............kkkk........",
+  ],
+  [
+    "................kk.......kk.",
+    "..kk............kyk.....kyk.",
+    ".kwwk...........kyykkkkkyyk.",
+    ".kyyk...........kyyyyyyyyyk.",
+    "..kyyk.........kyyyywwwwwyyk",
+    "...kyykkkkkkkkkkyywwkwwwkwwk",
+    "....kyyyyyyyyyykywwwkwwwkwwk",
+    "....kyyyyyyyyyrkywwwwwpwwwwk",
+    "....kyyyyyyywwrrkywwwwwwwwk.",
+    "....kyywwwwwwwwwwkkkkkkkkk..",
+    ".....kyywkkkkwwwk...........",
+    "......kwwk..kwwk............",
+    "......kkk...kkk.............",
+  ],
+];
 function runner(c, p, x, y, t) {
-  const extended = Math.floor(t / 95) % 2;
-  spriteGrid(c, x - 24, y - 12, [
-    "...................k...k..",
-    "k.................khkkkyk.",
-    "wk...............khyyyoook",
-    ".whkk.khhhhhhhhhkhyykyyyok",
-    "..kyykhyooyyoooyyyydwwwwk.",
-    "....khyooooyoooooorrwwwk..",
-    "....kyoooooobbbbbbbwwdk...",
-    "....kyoobbbbbbbbbbbddk....",
-    extended ? "...kyobbkkkkkkkkbbooykk..." : ".....kyobbkkkkkkbooyk.....",
-    extended ? "..kyobk.........kkkboook.." : "......kybbk....kboyk......",
-    extended ? ".kwwk..............kkwwk.." : ".......kwwk...kwwk........",
-    extended ? ".kkk................kkk..." : ".......kkk....kkk.........",
-  ], p.lookout.fur);
+  spriteGrid(c, x - 26, y - 13, strides[Math.floor(t / 105) % 2], p.lookout.runner);
 }
+
+// The mouse squeaks, she turns and spots it, it bolts and she is after it.
+// `still` is the one frame shown to visitors who prefer still art.
+export const chaseMs = { notice: 800, bolt: 1600, leap: 1900, run: 1500, end: 3800, still: 1100 };
+const mouse = ["........hh....", ".......hpph...", ".....hhhhhhk..", "p...hhbhbbkhk.", ".pppbhbbbbhhhp", ".....kkbkkbk.."];
+const mouseWaiting = mouse.map(row => [...row].reverse().join(""));
 
 function seated(c, s, x, y, lift = 0) {
   const left = x - Math.floor(s.w / 2), top = y - s.h;
@@ -172,34 +198,46 @@ export function company(c, p, sprites, geo, t, { scratch, chase, breath, reply, 
       "hhhhhkk.", "hhhbhhk.", "hhhffwk.", "hhfwkwk.", "hbfwkwk.", "kkffsfk.", "dddkkk..",
     ], p.lookout.coat);
   }
-  if (chase == null || chase < 470) {
+  const { notice, bolt, leap, run: runMs } = chaseMs;
+  if (chase == null || chase < leap) {
     oval(c, cat - 1, y, 11, 2, shadow);
     const flick = t % 4900;
     const lift = !calm && (reply < 650 || flick < 520) ? 1 : 0;
     seated(c, sprites.keepercat, cat - (swat || lean ? 3 : 0), y, lift);
+    if (chase >= notice) {
+      // Her head comes round to the right: one eye and the ivory muzzle.
+      if (!sprites.keepercat.custom) spriteGrid(c, cat - 2, y - 18, [
+        "yywwwk.", "ywkwwk.", "ywkwwwk", "ywwwwpk", "oywwwk.", "bbdwk..",
+      ], p.lookout.runner);
+      const pop = chase - notice < 90 ? 1 : 0;
+      spriteGrid(c, cat - 5, y - 33 + pop, [
+        "kkkk", "kyyk", "kyyk", "kyyk", "kyyk", "kkkk", "kyyk", "kkkk",
+      ], { k: p.lookout.fur.k, y: p.winter.gold[3] });
+    }
     if (swat && !sprites.keepercat.custom) {
       spriteGrid(c, cat - 16, y - 15, ["kkk.....","kwwkk...","kwwyykkk",".kkbyyyk","...kkkkk"], p.lookout.fur);
       for (const dx of [0, 3, 6]) line(c, cat - 17 + dx, y - 19, cat - 19 + dx, y - 15, p.winter.gold[3]);
     }
   }
-  if (chase != null && chase < 1920) {
+  if (chase != null && chase < leap + runMs) {
     const run = (age, lead) => {
-      const u = Math.min(1, age / 1450);
+      const u = Math.max(0, Math.min(1, age / runMs));
       const left = cat + lead;
-      const x = Math.round(left + (geo.W + 32 - left) * u ** 1.6);
+      const x = Math.round(left + (geo.W + 34 - left) * u ** 1.6);
       return [x, rail(x) + 9 + Math.round(6 * u)];
     };
-    if (chase < 1450) {
-      const [mx, my] = run(chase, 29);
+    if (chase < bolt + runMs) {
+      const [mx, my] = run(chase - bolt, 29);
       oval(c, mx - 6, my, 7, 1, shadow);
-      spriteGrid(c, mx - 13, my - 6, ["........hh....",".......hpph...",".....hhhhhhk..","p...hhbhbbkhk.",".pppbhbbbbhhhp",".....kkbkkbk.."], p.lookout.mouse);
-      if (calm || chase < 380) {
-        line(c, mx + 1, my - 8, mx + 3, my - 11, p.winter.gold[3]);
-        line(c, mx + 4, my - 6, mx + 6, my - 7, p.winter.gold[3]);
+      // It faces her until she looks round.
+      spriteGrid(c, mx - 13, my - 6, chase < bolt ? mouseWaiting : mouse, p.lookout.mouse);
+      if (calm || chase < 450) {
+        line(c, mx - 14, my - 8, mx - 16, my - 11, p.winter.gold[3]);
+        line(c, mx - 17, my - 6, mx - 19, my - 7, p.winter.gold[3]);
       }
     }
-    if (chase >= 470 && chase < 1920) {
-      const [cx, cy] = run(chase - 470, 9);
+    if (chase >= leap) {
+      const [cx, cy] = run(chase - leap, 9);
       oval(c, cx - 12, cy, 12, 2, shadow);
       if (sprites.keepercat.custom) seated(c, sprites.keepercat, cx - 12, cy);
       else runner(c, p, cx, cy, t);

@@ -265,7 +265,7 @@ export function lookout(canvas, available) {
   vignette.addColorStop(1, "#080925b0");
 
   let stillFrame;
-  return (time, action, calm) => {
+  const draw = (time, action, calm) => {
     if (calm && stillFrame === action.index) return;
     stillFrame = calm ? action.index : null;
     const t = calm ? 0 : time;
@@ -291,4 +291,9 @@ export function lookout(canvas, available) {
     company(c, p, sprites, geo, t, action, calm);
     R(c, 0, 0, W, H, vignette);
   };
+  // For her speech bubble, in CSS pixels: the middle and top of her head,
+  // and the right edge of the figure beside her.
+  const dot = canvas.clientWidth / W;
+  draw.cat = { x: (center + 11) * dot, y: (seats - 22) * dot, clear: (center + 6) * dot };
+  return draw;
 }

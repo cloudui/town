@@ -114,7 +114,7 @@ html:not([data-keys]) :focus-visible { outline: none !important; }
 }
 .hud.top { padding-top: max(24px, env(safe-area-inset-top)); }
 .hud.bottom { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
-:is(.welcome, .hud .pbtn, #tag, #lighthouse .pbtn, .lh-box) {
+:is(.welcome, .hud .pbtn, #tag, #lighthouse .pbtn, .lh-box, .lh-meow) {
   color: var(--label);
   background: var(--plate);
   box-shadow: 3px 0 var(--plate), -3px 0 var(--plate), 0 3px var(--plate), 0 -3px var(--plate),

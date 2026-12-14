@@ -27,6 +27,14 @@ import { lighthouse } from "../content/site.js";
       <path d="M0 0h5v1H0zM1 1h3v1H1zM2 2h1v1H2z" />
     </svg>
   </button>
+  <div class="lh-meow" aria-hidden="true" hidden>
+    <span class="lh-call"></span>
+    <svg class="lh-tail" viewBox="0 0 22 15" shape-rendering="crispEdges">
+      <path class="frame" d="M2 5h18v5H2zM4 8h14v5H4zM6 11h10v4H6z" />
+      <path class="rim" d="M4 3h14v5H4zM6 6h10v5H6zM8 9h6v4H8z" />
+      <path class="plate" d="M6 0h10v6H6zM8 6h6v3H8zM10 9h2v2h-2z" />
+    </svg>
+  </div>
   <p class="sr-only lh-live" aria-live="polite" aria-atomic="true"></p>
   <button class="pbtn lh-skip" type="button">{lighthouse.skip} »</button>
 </div>

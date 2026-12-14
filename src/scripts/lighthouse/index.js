@@ -1,5 +1,6 @@
 // One visit to the gallery. The harbor owns the only frame loop, including
 // the crossing. The conversation plays on its own, and a press hurries it.
+// The box holds my lines. The cat's sounds go on a small sign beside her.
 // The last line waits for the visitor, and so does every line in reduced motion.
 import { lighthouse as story } from "../../content/site.js";
 import { sprite } from "../art.js";
@@ -12,25 +13,26 @@ import { setTrip } from "../scene.js";
 import { crossing, crossingMs } from "./ride.js";
 import { soundtrack } from "./sound.js";
 import { lookout } from "./view.js";
+import { chaseMs } from "./cast.js";
 
 // Frame the face of the pier visitor, keeping the pom-pom and a little
-// scarf in December. The cat fits in the same frame from ears to paws.
-function portrait(c, me) {
-  const s = sprite(me ? "visitor" : "cat", "night");
+// scarf in December.
+function portrait(c) {
+  const s = sprite("visitor", "night");
   const { width, height } = c.canvas;
   c.clearRect(0, 0, width, height);
-  if (me && christmas && prepareVisitor(s, P.night)) {
+  if (christmas && prepareVisitor(s, P.night)) {
     c.drawImage(s.canvas, 1, 4, 26, 21, 0, 1, 26, 21);
     c.clearRect(0, 15, 10, 7); // Leave the trailing end of the scarf out of frame.
     c.clearRect(10, 20, 1, 2);
     c.clearRect(11, 21, 2, 1);
-  } else if (me && !s.custom) {
+  } else if (!s.custom) {
     c.drawImage(s.canvas, 11, 7, 16, 17, 5, 3, 16, 17);
     c.clearRect(5, 18, 2, 2);
     c.clearRect(7, 19, 2, 1);
     c.clearRect(17, 19, 1, 1);
   } else {
-    c.drawImage(s.canvas, (width - s.w) >> 1, me ? 0 : (height - s.h) >> 1);
+    c.drawImage(s.canvas, (width - s.w) >> 1, 0);
   }
 }
 
@@ -42,6 +44,7 @@ export function startTrip(from, preview = false) {
   const root = document.getElementById("lighthouse"), q = name => root.querySelector(".lh-" + name);
   const canvas = q("view"), veil = q("veil"), mute = q("mute"), skip = q("skip");
   const box = q("box"), said = q("said"), rest = q("rest"), live = q("live");
+  const meow = q("meow"), call = q("call"), tail = q("tail");
   const face = q("face").getContext("2d");
   const controller = new AbortController(), options = { signal: controller.signal };
   const sound = soundtrack(), left = scroller.scrollLeft;
@@ -63,7 +66,7 @@ export function startTrip(from, preview = false) {
     said.hidden = true;
     let height = 0;
     for (const entry of story.script) {
-      rest.textContent = entry.me ?? entry.cat ?? "";
+      rest.textContent = entry.me ?? "";
       height = Math.max(height, box.offsetHeight);
     }
     box.style.minHeight = height + "px";
@@ -71,12 +74,34 @@ export function startTrip(from, preview = false) {
     rest.textContent = previous;
     view = lookout(canvas, box.offsetTop - 8);
     box.hidden = hidden;
+    place();
+  }
+
+  // Her bubble sits over her ears, clear of my hat, with its tail on her head.
+  // Measure the whole reply, so it stays on screen as its words arrive.
+  function place() {
+    if (!view) return;
+    const hidden = meow.hidden, words = call.textContent;
+    meow.hidden = false;
+    call.textContent = step?.cat ?? "";
+    const { x, y, clear } = view.cat, width = meow.offsetWidth;
+    const at = Math.round(Math.max(clear + 8, Math.min(x - width / 2, root.clientWidth - width - 14)));
+    meow.style.left = at + "px";
+    meow.style.bottom = Math.round(root.clientHeight - y + 18) + "px";
+    tail.style.left = Math.round(Math.max(2, Math.min(width - 24, x - at - 11))) + "px";
+    call.textContent = words;
+    meow.hidden = hidden;
   }
 
   function reveal(n) {
     shown = n;
-    said.textContent = text.slice(0, n);
-    rest.textContent = text.slice(n);
+    if (step.cat) {
+      call.textContent = text.slice(0, n);
+      meow.hidden = !n;
+    } else {
+      said.textContent = text.slice(0, n);
+      rest.textContent = text.slice(n);
+    }
     if (n === text.length) finished ??= elapsed;
     // The arrow asks for a press, so it only shows where the line waits for one.
     box.classList.toggle("done", n === text.length && waits());
@@ -89,7 +114,7 @@ export function startTrip(from, preview = false) {
     if (step.pause || step.chase) {
       // Hiding a focused control drops focus onto the body in Chrome.
       if (document.activeElement === box) root.focus({ preventScroll: true });
-      box.hidden = true;
+      box.hidden = meow.hidden = true;
       live.textContent = step.chase ? story.mouse : "";
       if (step.chase) {
         chase = elapsed;
@@ -97,11 +122,15 @@ export function startTrip(from, preview = false) {
       }
       return;
     }
-    box.hidden = false;
     const who = step.me ? "me" : "cat";
     text = step[who];
-    q("name").textContent = story.names[who];
-    portrait(face, step.me);
+    meow.hidden = true;
+    // My last line stays in the box while she answers.
+    if (step.me) {
+      box.hidden = false;
+      q("name").textContent = story.names.me;
+      portrait(face);
+    } else place();
     live.textContent = story.names[who] + ": " + text + (step.scratch ? ". " + story.scratch : "");
     if (step.sound) sound.play(step.sound);
     if (step.cat) reply = elapsed;
@@ -172,8 +201,8 @@ export function startTrip(from, preview = false) {
     if (closing == null) veil.style.opacity = !fadeIn || calm ? 0 : Math.max(0, 1 - (elapsed - arrived) / 460);
     if (step?.pause || step?.chase) {
       const age = elapsed - start;
-      if (step.chase && age >= 470 && age - dt < 470) sound.play("paws");
-      if (closing == null && age >= (step.pause ? step.pause * 1000 : 2300)) next();
+      if (step.chase && age >= chaseMs.leap && age - dt < chaseMs.leap) sound.play("paws");
+      if (closing == null && age >= (step.pause ? step.pause * 1000 : chaseMs.end)) next();
     } else if (step) {
       type();
       // A finished line stays up long enough to read, longer for a longer one.
@@ -182,7 +211,7 @@ export function startTrip(from, preview = false) {
     }
     const since = time => time == null ? undefined : elapsed - time;
     // Hold one readable frame of the chase for visitors who prefer still art.
-    const running = calm ? (step?.chase ? 720 : 2300) : since(chase);
+    const running = calm ? (step?.chase ? chaseMs.still : chaseMs.end) : since(chase);
     view(elapsed - arrived, {
       index, step, landing: fadeIn, scratch: since(scratch), chase: chase == null ? null : running,
       breath: since(breath), reply: since(reply),
@@ -195,8 +224,8 @@ export function startTrip(from, preview = false) {
       arrive(true);
       return draw(performance.now());
     }
-    if (!box.hidden && shown < text.length) return reveal(text.length);
-    if (step.chase) chase = elapsed - 2300;
+    if ((step.me || step.cat) && shown < text.length) return reveal(text.length);
+    if (step.chase) chase = elapsed - chaseMs.end;
     next();
   }
   function paintMute() {
@@ -206,14 +235,14 @@ export function startTrip(from, preview = false) {
   function close() {
     if (closing != null) return;
     closing = elapsed;
-    box.hidden = skip.hidden = true;
+    box.hidden = meow.hidden = skip.hidden = true;
     sound.stop();
     if (reduceMQ.matches) restore();
   }
   function restore() {
     controller.abort();
     root.hidden = true;
-    canvas.hidden = box.hidden = true;
+    canvas.hidden = box.hidden = meow.hidden = true;
     live.textContent = "";
     delete document.documentElement.dataset.trip;
     app.inert = false;
