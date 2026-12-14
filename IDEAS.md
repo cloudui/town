@@ -14,6 +14,7 @@ Things Eric liked the sound of but hasn't decided to build. Nothing here is a pl
 
 ## The pier and the harbor
 
+- **January 2027 • a clock turret on the Library.** The clock sits on the west gable, a wall that faces away from the lighthouse, so the lighthouse scene can't show it. Move it to a small turret on the roof ridge with a face on each side. That gives the Library its own silhouette, and in the far town it becomes one lit dot above the red roof. Keep it short so the lighthouse stays the one tall landmark. Leave the front wall as it is, since the signs and awnings already fill it. The Library's outline, hover area, chimney, dormers, Christmas lights and the share image all move with it, in both modes. Do it after the lighthouse scene is out.
 - **A mug of hot chocolate on the bench** between Eric's figure and the cat in December, with the steam that already exists moved to it. A mug in the figure's hands is too small to read.
 - **Eric redraws the mailbox.** It's small, has a PNG slot and is a simple isometric box. It could carry a detail of his own, such as a flag that goes up, a town crest or a letter sticking out.
 - **Eric's everyday figure.** The December Santa is his drawing. The rest of the year still shows the code-drawn placeholder. Glasses may only fit on a larger indoor version.
