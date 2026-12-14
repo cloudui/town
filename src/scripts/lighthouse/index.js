@@ -165,7 +165,7 @@ export function startTrip(from, preview = false) {
     // Hold one readable frame of the chase for visitors who prefer still art.
     const running = calm ? (step?.chase ? 720 : 2300) : since(chase);
     view(elapsed - arrived, {
-      index, step, scratch: since(scratch), chase: chase == null ? null : running,
+      index, step, landing: fadeIn, scratch: since(scratch), chase: chase == null ? null : running,
       breath: since(breath), reply: since(reply),
     }, calm);
   }

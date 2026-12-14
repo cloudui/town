@@ -21,7 +21,7 @@ Set the month numbers in `src/scripts/season.js`. Keep new drawings in their own
 
 ## The hidden lighthouse scene
 
-Click the rowboat beside the cruiser in [daylight](http://localhost:4321/?mode=day) or [at night](http://localhost:4321/?mode=night). The tower gives a hint. The boat takes one tap year-round. The lookout is always a snowy night. [Preview the gallery](http://localhost:4321/?panel=lighthouse) to skip the crossing and start in silence.
+Click the rowboat beside the cruiser in [daylight](http://localhost:4321/?mode=day) or [at night](http://localhost:4321/?mode=night). The tower gives a hint. The boat takes one tap year-round. At the island the gull flies up to the gallery rail. The optional `flutter` sound plays at takeoff. The lookout is always a snowy night. [Preview the gallery](http://localhost:4321/?panel=lighthouse) to skip the crossing and start in silence.
 
 Click, tap, press Space or Enter, or use the right or down arrow to skip the ride, finish a line or advance. The pause and the chase have their own timing. After the last line, advance once more to return. Harbor and Escape work throughout. Reduced motion goes straight to the gallery, shows full lines and holds a single pose for each action.
 

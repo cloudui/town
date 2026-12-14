@@ -106,6 +106,31 @@ export function gull(c, p) {
   ], p.lookout.perch);
 }
 
+// In the close view the lamp only catches the leading edge of the wing.
+// Keep the perch sprite's head in view as the wing folds against its back.
+const landingMs = 880;
+const landingWing = [
+  [
+    ".h...........", ".hh..........", "..hd.........", "..hwd........",
+    "...hwwd......", "....hwwdd....", "....dwwwgd...", ".....dwwggd..",
+    "......dwwggd.", ".......dggggk",
+  ],
+  ["hhhhdddd.....", ".ddwwwwwddd..", "...dwwwwwggd.", ".....dggggggk", "........kkkk."],
+  ["........hhddk", "......hdwwwgk", "....hdwwwggk.", "...ddwwggkk..", "..dwgggkk....", ".dgggkk......", "kgkk........."],
+];
+
+function settle(c, p, s, geo, t) {
+  const { bird, rail, source } = geo;
+  const remaining = (1 - t / landingMs) ** 1.45;
+  const x = bird - Math.round(Math.min(42, bird - source.x + 6) * remaining);
+  const y = rail(bird) - 25 - Math.round(65 * remaining);
+  // Extend the feet just before touching down.
+  const h = t > 620 ? s.h : s.h - 3;
+  c.drawImage(s.canvas, 0, 0, s.w, h, x - 10, y - s.h, s.w, h);
+  const stroke = [0, 1, 2, 1][Math.floor(t * 10 / landingMs) % 4];
+  spriteGrid(c, x - 12, y - [17, 11, 9][stroke], landingWing[stroke], p.lookout.perch);
+}
+
 function runner(c, p, x, y, t) {
   const extended = Math.floor(t / 95) % 2;
   spriteGrid(c, x - 24, y - 12, [
@@ -132,7 +157,7 @@ function seated(c, s, x, y, lift = 0) {
   c.drawImage(s.canvas, 21, 0, 4, s.h, left + 21, top - lift, 4, s.h);
 }
 
-export function company(c, p, sprites, geo, t, { scratch, chase, breath, reply, step }, calm) {
+export function company(c, p, sprites, geo, t, { scratch, chase, breath, reply, step, landing }, calm) {
   const { center, seats, rail, bird } = geo;
   const x = center - 11, y = seats, cat = center + 15;
   const shadow = p.reading.dim;
@@ -180,8 +205,11 @@ export function company(c, p, sprites, geo, t, { scratch, chase, breath, reply, 
       else runner(c, p, cx, cy, t);
     }
   }
-  const nod = !calm && t % 8300 > 7790 && !sprites.gull.custom;
-  seated(c, sprites.gull, bird, rail(bird) - 25 + (nod ? 1 : 0));
+  if (landing && !calm && !sprites.gull.custom && t < landingMs) settle(c, p, sprites.gull, geo, t);
+  else {
+    const nod = !calm && t % 8300 > 7790 && !sprites.gull.custom;
+    seated(c, sprites.gull, bird, rail(bird) - 25 + (nod ? 1 : 0));
+  }
   if (breath != null && breath < 3000) {
     const u = calm ? 0.25 : (breath % 1500) / 1500;
     c.globalAlpha = (1 - u) * 0.7;

@@ -12,7 +12,33 @@ const clamp = k => Math.max(0, Math.min(1, k));
 const ease = k => k * k * (3 - 2 * k);
 const mix = (a, b, k) => Math.round(a + (b - a) * k);
 const dock = { x: 447, y: 141 };
-export const crossingMs = 3200;
+const hopMs = 660, driftMs = 2170, climbMs = 1050;
+const dockMs = hopMs + driftMs;
+export const crossingMs = dockMs + climbMs;
+
+// Lift off from the actual bow, easing into the light at the left end
+// of the gallery. The close view picks up the last wingbeat and landing.
+const flight = [
+  [
+    ".k...........k.", ".gh.........hg.", "..ghh..khhhkg..", "...gwh.kwkwhyY.",
+    "....gwhhwwwk...", ".kkkggwwwwk....", "...kkwwwkk.....", ".....kkk.......",
+  ],
+  [
+    "...............", "...............", ".......khhhkhgk", "khhhhh.kwkwhyY.",
+    "..gwwwhhwwwk...", ".kkkggwwwwk....", "...kkwwwkk.....", ".....kkk.......",
+  ],
+  [
+    "...............", "...............", ".......khhhk...", ".......kwkwhyY.",
+    ".....hhhwwwk...", ".kkkhwwwwwgg...", "...hwwwwkk.gk..", "..hggkkk....gk.", ".kg..........k.",
+  ],
+];
+function flyUp(c, [x, y], age) {
+  const u = clamp(age / climbMs), beat = age / 300;
+  const stroke = [0, 1, 2, 1][Math.floor(beat * 4) % 4];
+  const dx = mix(x, 452 - dock.x, u * u);
+  const dy = mix(y, 45 - dock.y, 1 - (1 - u) ** 1.85) + Math.round(Math.sin(beat * 2 * Math.PI));
+  spriteGrid(c, dx - 7, dy - 8, flight[stroke], P.night.lookout.gull);
+}
 
 // A quadratic curve leaves along the moored bow, then bends toward the
 // island. Use its tangent for the heading, undoing the bay's 2:1 projection.
@@ -62,11 +88,11 @@ export function crossing(scroller, sound) {
   // Composite the daylight planks as one layer during the dissolve.
   const hull = mk(72, 48), pen = hull.getContext("2d");
   pen.translate(36, 24);
-  let launched = false;
+  let launched = false, airborne = false;
   sound.play(day ? "hop" : "wake");
   return (ctx, t, morning) => {
     const { W, H, S, ox, oy } = state;
-    const hop = clamp(t / 660), k = ease(clamp((t - 660) / 2170));
+    const hop = clamp(t / hopMs), k = ease(clamp((t - hopMs) / driftMs));
     const sun = day ? 1 - ease(clamp((t - 610) / 1550)) : 0;
     if (!launched && k > 0) {
       launched = true;
@@ -91,7 +117,12 @@ export function crossing(scroller, sound) {
     if (sun < 1) {
       if (nightBoat.custom) ctx.drawImage(nightBoat.canvas, nightBoat.x - mooring.x, nightBoat.y - mooring.y);
       else boatHull(ctx, P.night, heading);
-      boatGull(ctx, P.night, t > 180, perch);
+      if (t < dockMs) boatGull(ctx, P.night, t > 180, perch);
+      else {
+        if (!airborne) sound.play("flutter");
+        airborne = true;
+        flyUp(ctx, perch, t - dockMs);
+      }
     }
     if (sun > 0) {
       ctx.globalAlpha = sun;

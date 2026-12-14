@@ -108,7 +108,7 @@ export const lighthouse = {
   // Paths under public/, e.g. "sounds/tide.ogg". Empty slots stay silent.
   sounds: {
     music: "", water: "", snow: "", lamp: "",
-    hop: "", wake: "", drift: "", land: "", type: "",
+    hop: "", wake: "", drift: "", flutter: "", land: "", type: "",
     meow: "", meowThree: "", meowFlat: "", meowQuestion: "",
     purr: "", hiss: "", scratch: "", mouse: "", paws: "", breath: "",
   },
