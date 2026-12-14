@@ -23,11 +23,11 @@ Set the month numbers in `src/scripts/season.js`. Keep new drawings in their own
 
 Click the rowboat beside the cruiser in [daylight](http://localhost:4321/?mode=day) or [at night](http://localhost:4321/?mode=night). The tower gives a hint. The boat takes one tap year-round. At the island the gull flies up to the gallery rail. The optional `flutter` sound plays at takeoff. The lookout is always a snowy night. [Preview the gallery](http://localhost:4321/?panel=lighthouse) to skip the crossing and start in silence.
 
-Click, tap, press Space or Enter, or use the right or down arrow to skip the ride, finish a line or advance. The pause and the chase have their own timing. After the last line, advance once more to return. Harbor and Escape work throughout. Reduced motion goes straight to the gallery, shows full lines and holds a single pose for each action.
+The conversation plays on its own. Click, tap, press Space or Enter, or use the right or down arrow to skip the ride, finish a line or move on sooner. The pause and the chase have their own timing. The last line waits, and one more press returns to the harbor. Harbor and Escape work throughout. Reduced motion goes straight to the gallery, shows full lines, waits for a press on each one and holds a single pose for each action.
 
 The view back to town is drawn in `src/scripts/lighthouse/shore.js`. The `street` array uses the same front corners, widths, depths and roof heights as `harbor/buildings.js`. If you move a building, update both. Use `ground(x, y)` to place a prop from the harbor map. The camera sits farther out to sea so the workshop leaves the Library in view.
 
-Edit `lighthouse` in `src/content/site.js`. Each `script` entry holds one speaker's line or a stage direction. Set `typing` in letters per second. A `pause` is in seconds. Use `scratch: true` on a hiss, `{ chase: true }` for the mouse, `turn: true` to look toward the cat and `breath: true` on the last line.
+Edit `lighthouse` in `src/content/site.js`. Each `script` entry holds one speaker's line or a stage direction. Set `typing` in letters per second. `linger` is how long a finished line stays, in milliseconds: a base, plus an amount per letter. A `pause` is in seconds. Use `scratch: true` on a hiss, `{ chase: true }` for the mouse, `turn: true` to look toward the cat and `breath: true` on the last line.
 
 For audio, put recordings under `public/sounds/` and fill in paths such as `water: "sounds/water.mp3"` in `lighthouse.sounds`. No leading slash. Empty slots stay silent. Audio starts with the boat gesture and stops when you leave. Mute lasts until the page reloads.
 

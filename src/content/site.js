@@ -77,6 +77,8 @@ export const lighthouse = {
   unmute: "Turn the sound on",
   names: { me: "Me", cat: "Cat" },
   typing: 26,
+  // How long a finished line stays before the next one starts, in ms: a base, plus this much per letter.
+  linger: [1200, 24],
   script: [
     { me: "I can't believe the year is over already." },
     { cat: "meow", sound: "meow" },

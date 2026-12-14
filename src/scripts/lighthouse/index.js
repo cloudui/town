@@ -1,5 +1,6 @@
 // One visit to the gallery. The harbor owns the only frame loop, including
-// the crossing. No dialogue line advances until the visitor is ready.
+// the crossing. The conversation plays on its own, and a press hurries it.
+// The last line waits for the visitor, and so does every line in reduced motion.
 import { lighthouse as story } from "../../content/site.js";
 import { sprite } from "../art.js";
 import { prepareVisitor } from "../christmas/visitor.js";
@@ -46,7 +47,8 @@ export function startTrip(from, preview = false) {
   const direct = preview || reduceMQ.matches;
   let ride = direct ? null : crossing(scroller, sound);
   let view, elapsed = 0, last = performance.now(), arrived, closing, fadeIn;
-  let index = -1, start, step, text, shown, nextLetter, scratch, chase, breath, reply;
+  let index = -1, start, step, text, shown, nextLetter, finished, scratch, chase, breath, reply;
+  const waits = () => reduceMQ.matches || index === story.script.length - 1;
   const trip = { atTower: direct, draw };
 
   // Reserve space for the longest line, so neither wrapping nor a silent beat
@@ -73,7 +75,9 @@ export function startTrip(from, preview = false) {
     shown = n;
     said.textContent = text.slice(0, n);
     rest.textContent = text.slice(n);
-    box.classList.toggle("done", n === text.length);
+    if (n === text.length) finished ??= elapsed;
+    // The arrow asks for a press, so it only shows where the line waits for one.
+    box.classList.toggle("done", n === text.length && waits());
   }
 
   function next() {
@@ -108,6 +112,7 @@ export function startTrip(from, preview = false) {
       sound.play("breath");
     }
     nextLetter = elapsed;
+    finished = null;
     reveal(reduceMQ.matches ? text.length : 0);
   }
 
@@ -160,7 +165,12 @@ export function startTrip(from, preview = false) {
       const age = elapsed - start;
       if (step.chase && age >= 470 && age - dt < 470) sound.play("paws");
       if (closing == null && age >= (step.pause ? step.pause * 1000 : 2300)) next();
-    } else if (step) type();
+    } else if (step) {
+      type();
+      // A finished line stays up long enough to read, longer for a longer one.
+      const [base, perLetter] = story.linger;
+      if (closing == null && finished != null && !waits() && elapsed - finished >= base + perLetter * text.length) next();
+    }
     const since = time => time == null ? undefined : elapsed - time;
     // Hold one readable frame of the chase for visitors who prefer still art.
     const running = calm ? (step?.chase ? 720 : 2300) : since(chase);
