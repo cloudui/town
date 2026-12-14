@@ -70,6 +70,28 @@ function glass(c, x, y, w, h, lit, p) {
   light(c, x + (w >> 1), y + (h >> 1), w + 9, h + 8, "#ff8846", lit * 0.21);
 }
 
+// Little loops of evergreen under the eaves. Space bulbs in screen pixels
+// so the pools of color stay distinct even on the foreshortened facades.
+function garland(c, p, [x, y], [end, far], colors, loops, power = 1) {
+  const span = end - x, count = round(span / 3.5);
+  const drop = span >= 30 ? 2 : 1;
+  const height = t => y + round((far - y) * t + drop * Math.abs(Math.sin(t * loops * Math.PI)));
+  c.save();
+  c.globalAlpha = power;
+  for (let i = 0; i < span; i++) {
+    R(c, x + i, height(i / span) + 1, 1, 1, p.winter.fir[2]);
+  }
+  for (let i = 0; i < count; i++) {
+    const t = (i + 0.5) / count;
+    const u = x + round(span * t), v = height(t) + 2;
+    const color = colors[i % colors.length];
+    light(c, u + 0.5, v, 4, 4, color, 0.6);
+    R(c, u, v - 1, 1, 2, color);
+    if (i % 4 !== 1) R(c, u, v - 1, 1, 1, cream);
+  }
+  c.restore();
+}
+
 function house(scene, p, [a, b, w, d, h, rise, material], distant = false) {
   const { c, project, edge, face } = scene;
   const r = rng(a * 613), roof = p[material], snow = p.winter.snow;
@@ -78,6 +100,7 @@ function house(scene, p, [a, b, w, d, h, rise, material], distant = false) {
   const library = material === "clay", shop = material === "jade";
   const [left, bottom] = project(a, b), [corner] = project(end, b, h);
   const span = corner - left, small = span < 23;
+  const bulbs = [];
   const panes = (id, floor, lit, width = 8, height = 11) => {
     const [x, y] = project(a + id, b, floor);
     const [u, v] = project(a + id + width, b, floor - height);
@@ -140,10 +163,10 @@ function house(scene, p, [a, b, w, d, h, rise, material], distant = false) {
         }
       }
     }
-    // A few points of the holiday garlands survive the crossing.
+    // Use the harbor's Christmas colors with gold between repeated hues.
     for (let i = 4; i < w; i += 9) {
-      const [x, y] = project(a + i, b + 4, h - 3);
-      R(c, x, y, 1, 1, pick(r, p.winter.bulbs));
+      const color = pick(r, p.winter.bulbs);
+      bulbs.push(color === bulbs.at(-1) ? p.winter.gold[2] : color);
     }
     const [x, y] = project(a + w / 2, b + 9);
     light(c, x, y, span, 10, "#ff9647", 0.28, 0.18);
@@ -186,6 +209,11 @@ function house(scene, p, [a, b, w, d, h, rise, material], distant = false) {
     edge(slope(u, 1), slope(u + 3, 1), r() < 0.48 ? snow[3] : snow[1]);
   }
   edge(slope(e, 0), slope(e, 1), snow[2]);
+  if (!distant) {
+    const join = project(...slope(e, 1));
+    garland(c, p, project(...slope(l, 1)), join, bulbs, shop ? 2 : 3);
+    if (shop) garland(c, p, join, project(e, back - 4, h), bulbs, 1, 0.85);
+  }
   if (!distant && !small) {
     const dormers = shop ? [] : library ? [37, 63] : [12, 44, 76];
     for (const id of dormers) {
@@ -345,6 +373,7 @@ function streetDetails({ c: ctx, project, block, edge }, p) {
   edge([a + 17, b, 29], [a + 17, b, 18], honey);
   edge([a, b, 35], [a + 21, b, 35], p.brightGlass[3]);
   light(ctx, bx - 4, by - 12, 10, 12, "#ff713c", 0.29);
+  garland(ctx, p, project(a, b, 42), project(a + 22, b - 16, 42), p.winter.bulbs, 1);
 
   const cart = ground(268, 180), [u, v] = cart;
   const [tx, ty] = project(u + 12, v - 8), [, tt] = project(u + 12, v - 8, 46);
