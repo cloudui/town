@@ -12,7 +12,7 @@ export const state = {
   mode: "day",    // "day" | "night"
   hover: null,    // id of the hotspot being hovered or focused
   pets: 0,
-  trip: null,     // set by the lighthouse scene: { boat, out } while the rowboat is away
+  trip: null,      // The boat and both friends have left the pier.
 };
 
 export const reduceMQ = matchMedia("(prefers-reduced-motion: reduce)");

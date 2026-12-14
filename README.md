@@ -19,6 +19,26 @@ In December, the ice cream cart serves hot chocolate. The office Advent calendar
 
 Set the month numbers in `src/scripts/season.js`. Keep new drawings in their own folder beside `src/scripts/christmas/` and call them from the scene where they belong in the paint order. The two `winter` palettes live in `palette.js`. Seasonal labels and accessible descriptions live in `december` in `src/content/site.js`. The normal content and PNG overrides work year-round.
 
+## The hidden lighthouse scene
+
+Click the rowboat beside the cruiser in [daylight](http://localhost:4321/?mode=day) or [at night](http://localhost:4321/?mode=night). The tower gives a hint. The boat takes one tap year-round. At the island the gull flies up to the gallery rail. The optional `flutter` sound plays at takeoff. The lookout is always a snowy night. [Preview the gallery](http://localhost:4321/?panel=lighthouse) to skip the crossing and start in silence.
+
+Click, tap, press Space or Enter, or use the right or down arrow to skip the ride, finish a line or advance. The pause and the chase have their own timing. After the last line, advance once more to return. Harbor and Escape work throughout. Reduced motion goes straight to the gallery, shows full lines and holds a single pose for each action.
+
+The view back to town is drawn in `src/scripts/lighthouse/shore.js`. The `street` array uses the same front corners, widths, depths and roof heights as `harbor/buildings.js`. If you move a building, update both. Use `ground(x, y)` to place a prop from the harbor map. The camera sits farther out to sea so the workshop leaves the Library in view.
+
+Edit `lighthouse` in `src/content/site.js`. Each `script` entry holds one speaker's line or a stage direction. Set `typing` in letters per second. A `pause` is in seconds. Use `scratch: true` on a hiss, `{ chase: true }` for the mouse, `turn: true` to look toward the cat and `breath: true` on the last line.
+
+For audio, put recordings under `public/sounds/` and fill in paths such as `water: "sounds/water.mp3"` in `lighthouse.sounds`. No leading slash. Empty slots stay silent. Audio starts with the boat gesture and stops when you leave. Mute lasts until the page reloads.
+
+| Cue | Slots |
+| --- | --- |
+| Loops from departure | `music`, `water`, `snow`, `lamp` |
+| Day hop or night wake, crossing and arrival | `hop`, `wake`, `drift`, `land` |
+| Short typing tick for Eric's lines | `type` |
+| Cat replies, chosen with each line's `sound` key | `meow`, `meowThree`, `meowFlat`, `meowQuestion`, `purr`, `hiss` |
+| Actions | `scratch`, `mouse`, `paws`, `breath` |
+
 ## Where things live
 
 | To change… | Edit |
@@ -39,6 +59,8 @@ The scene code in `src/scripts/`:
 | `harbor/buildings.js`, `harbor/neighbors.js` | Buildings, cart, booth, mailbox and characters |
 | `harbor/index.js`, `harbor/street.js`, `harbor/bay.js` | Scene drawing order, promenade, pier, boats and lighthouse |
 | `harbor/pixels.js`, `harbor/weather.js` | Pixel geometry, pools of light, bloom, reflections, smoke and rain |
+| `lighthouse/index.js`, `lighthouse/ride.js`, `lighthouse/sound.js` | Dialogue, return to the harbor, crossing and optional recordings |
+| `lighthouse/view.js`, `lighthouse/shore.js`, `lighthouse/gallery.js`, `lighthouse/cast.js` | Night sky, lamp sweep, distant quay, gallery and characters |
 | `harbor/morning.js` | Daytime birds, fluttering flag, sun glints and drifting petals |
 | `christmas/snow.js`, `christmas/lights.js` | Snow on the ground and in the air, garlands and lighting |
 | `christmas/street.js`, `christmas/windows.js`, `christmas/calendar.js` | Cocoa, steam and smoke, frosted panes, Advent doors and the lectern countdown |
@@ -56,8 +78,6 @@ The scene code in `src/scripts/`:
 | `kiosks/mall.js`, `kiosks/shops.js` | Glass roof, joinery and shop displays |
 | `kiosks/concourse.js`, `kiosks/tiles.js` | Bench, plants, claw machine, sunlight and shop reflections on the tiles |
 | `kiosks/claw.js`, `kiosks/crane-art.js` | Claw controls, timing and the 220 × 248 close-up of the machine |
-| `lighthouse/index.js`, `lighthouse/lookout.js`, `lighthouse/cast.js` | The hidden December trip: rowboat ride and timeline, the view from the gallery with the harbor across the water, the three who sit there |
-| `lighthouse/beam.js`, `lighthouse/talk.js`, `lighthouse/sound.js` | The lamp’s beam from overhead, the dialogue box, synthesized sound |
 | `photobooth.js` | Enlarged prints, navigation and keyboard controls |
 | `library/index.js`, `library/room.js`, `library/furniture.js` | Library layout, window, shelves, clock, reading stand and nook |
 | `library/bindings.js`, `library/objects.js` | Cloth covers, spine stamps, the cat’s copy and the low shelves |
@@ -73,6 +93,8 @@ Both modes use the same 544 × 306 grid. The renderer extends the edges or crops
 
 | name | size (px) | top-left |
 | --- | --- | --- |
+| `lighthouse` | 25 × 82 | 450, 20 |
+| `rowboat` | 50 × 33 | 396, 166 |
 | `library` | 158 × 153 | 108, 25 |
 | `booth` | 46 × 73 | 136, 154 |
 | `shop` | 134 × 128 | 240, 6 |
@@ -82,11 +104,11 @@ Both modes use the same 544 × 306 grid. The renderer extends the edges or crops
 | `visitor` | 30 × 36 | 324, 221 |
 | `cat` | 15 × 16 | 364, 234 |
 | `mall` | 154 × 146 | −12, 94 |
-| `lighthouse` | 25 × 82 | 450, 20 |
-| `rowboat` | 50 × 33 | 396, 166 |
-| `keeper` (lighthouse scene, night only) | 27 × 40 | placed by the scene |
-| `keepercat` (lighthouse scene, night only) | 24 × 23 | placed by the scene |
-| `gull` (lighthouse scene, night only) | 13 × 12 | placed by the scene |
+| `keeper` | 31 × 39 | gallery seat |
+| `keepercat` | 25 × 22 | gallery seat |
+| `gull` | 20 × 15 | gallery rail |
+
+The three gallery poses face away from the camera and use the night PNGs. The drawing is anchored at the center of its bottom edge. The harbor boat and lighthouse use the normal map coordinates. The code-drawn rowboat carries a sleeping gull at night. Its hull turns along the curve in `lighthouse/ride.js`. A custom rowboat PNG keeps its painted angle on the same route. The dialogue portraits use the head of the pier visitor and the full pier cat. Adjust the crops in `lighthouse/index.js` if the faces move.
 
 `visitor` is the figure on the pier bench. Its box leaves room for a hat above the head and a scarf to the left. The figure's own outline starts 11 pixels in from the left, and the feet touch the bottom row. `drawings/visitor/` has the code-drawn figure at this size to start from.
 
@@ -136,20 +158,6 @@ Edit the instructions and messages in `panels.mall.claw`. The bench uses the pie
 `npm run repos` refreshes the descriptions in `src/content/repos.json` from the public repos under `links.github.handle`. Commit that file with shelf changes. Every build, including the weekly deploy, refreshes the snapshot. If a request fails, the saved description for that project stays in place. Visitors make no GitHub API requests.
 
 The 544-pixel room folds into two rows at 284 art pixels on phones. In December a tree replaces the palm by the bench, and `christmas/windows.js` draws the snow outside the dome. To fill the shuttered unit, edit `Mall.astro`, `mall.css` and `kiosks/shops.js` together. Keep the controls and captions in the same order. Set each shop's reflected color in `shopLight` in `palette.js`.
-
-## Lighthouse
-
-In December, click the rowboat. It drifts out to the lighthouse, then the view cuts to the gallery. The cat and I sit with our backs to you and look across the water at the town while a gull listens from the rail. Start from the [night harbor](http://localhost:4321/?season=christmas&mode=night) or the [day harbor](http://localhost:4321/?season=christmas&mode=day), or skip the ride with [this preview](http://localhost:4321/?season=christmas&mode=night&panel=lighthouse). The scene is always at night. Leaving restores the harbor’s mode and scroll position. Hovering the lighthouse only gives a hint, and outside December the boat does nothing.
-
-A click, tap, Space, Enter, Right or Down finishes the line, then moves on. Left alone, the scene plays by itself. Escape or the Harbor button leaves at any time. With reduced motion the ride is skipped, lines appear whole and the beam holds still.
-
-Edit `lighthouse` in `src/content/site.js`. `script` runs top to bottom. A `me` line types out, a `cat` line plays a sound, `pause` waits with the box put away and `action: "mouse"` sends the cat running. Add `beam` to a line to rest the lamp on `mall`, `library`, `shop`, `cart` or `pier`. Those spots are harbor map positions in `lighthouse/beam.js`. `typing` is letters per second.
-
-Every sound is made in the browser by `lighthouse/sound.js`. To use a recording, put the file under `public/` and write its path in `lighthouse.sounds`. `music` stays silent until it has a file. The mute button saves its setting in local storage under `echen-sound`.
-
-The ride plays on the harbor’s own canvas with the bench empty. The view from the gallery has a canvas of its own, painted by `lighthouse/lookout.js`. Its town is the real night harbor, drawn wide by `buildHarbor` without the breakwater and shrunk to a third as one picture, so anything that changes in the harbor changes there too. The deck, rail, sky and water are drawn in code. The lamp is overhead and out of frame, so its beam comes in over the top edge.
-
-`keeper` (me), `keepercat` and `gull` are placeholders drawn from behind in `lighthouse/cast.js`. Replace any of them with a PNG in `public/art/night/` or `public/art/christmas/night/`, bottom edge on the boards or the rail. A PNG holds still, without the tail flick or the head turn. The cat running off, the mouse and the little gull on the boat are always drawn in code. My face in the dialogue box is cropped from the `visitor` sprite. The cat’s comes from the pier cat.
 
 ## Mailbox
 

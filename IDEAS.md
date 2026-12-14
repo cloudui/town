@@ -4,7 +4,6 @@ Things Eric liked the sound of but hasn't decided to build. Nothing here is a pl
 
 ## Easter eggs
 
-- **The rowboat takes you to the lighthouse.** The lighthouse itself isn't clickable. Click the little boat, it rows out, and a quiet scene appears: two people sitting on the lighthouse talking about life, with a line or two from Eric's essays. This is the one he cares about most.
 - **A Chess960 board.** A small chessboard somewhere in the harbor or the Library that shows a different valid Chess960 starting position on each visit. He wrote a post about counting them.
 - **A secret neon mode.** A hidden trigger, such as clicking the Kernel works sign five times, turns the harbor neon until the page reloads. He liked the neon look and it didn't suit the houses.
 - **The cube solves itself.** Click the Rubik's cube sign and it scrambles, then solves.

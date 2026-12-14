@@ -1,311 +1,221 @@
-// The three on the gallery, seen from behind: me, the cat and the gull who
-// rode out. Each is a sprite of its own so a PNG can replace it. The lamp is
-// above them, so they are dark shapes with a warm edge along the top. Also owns
-// the small motions of the code-drawn ones, the little gull of the boat ride
-// and the two faces in the dialogue box.
-import { R } from "../pixel.js";
+// The gallery seen from behind. The three seated sprites can be replaced independently.
 import { christmas } from "../season.js";
-import { spriteGrid } from "../harbor/pixels.js";
-import { catHead } from "../harbor/cat.js";
-import { santaHat } from "../christmas/finery.js";
+import { R } from "../pixel.js";
+import { line, oval, spriteGrid } from "../harbor/pixels.js";
 
-// Sprite sizes. Each is anchored by the middle of its bottom row.
-export const sizes = { keeper: [27, 40], keepercat: [24, 23], gull: [13, 12] };
+export const sizes = { keeper: [31, 39], keepercat: [25, 22], gull: [20, 15] };
 
-// Sitting on the boards in a winter coat, hat flopped to one side, scarf down the back.
-const me = [
-  "..........hHHh.............",
-  ".........hHHHHh............",
-  "........hHHHiiih...........",
-  "........hHHiiiiih..........",
-  ".......hHHiiiiiiihh........",
-  ".......hHiiiiiiiiihhh......",
-  ".......hiiiiiiiiiih.hhTT...",
-  "......TTTTTTTTTTTTT..TTTT..",
-  "......wTTTTTTTTTTww..wTTw..",
-  "......twwwwwwwwwwwt...ww...",
-  ".......jjjjjjjjjjj.........",
-  ".......jjjjjjjjjjj.........",
-  "........jjjjjjjjj..........",
-  ".......eeSSSSSSSSSs........",
-  "......eSSSSSSSSSSsss.......",
-  "....rrrsSSssssssssssrrr....",
-  "..rrrqkkksSSskkkkkkkkqrrr..",
-  ".rrqkkkkkksSskkkkkkkkkkqrr.",
-  ".rqkkkkkkksSskkkkkkkkkkkqr.",
-  ".qkkdkkkkksSskkkkkkkkdkkkq.",
-  "qkkkdkkkkksSskkkkkkkkdkkkkq",
-  "qkkkdkkkkksSskkkkkkkkdkkkkq",
-  "kkkkdkkkkkeeekkkkkkkkdkkkkk",
-  "kkkkdkkkkkssskkkkkkkkdkkkkk",
-  "kkkkdkkkkks.skkkkkkkkdkkkkk",
-  "kkkkdkkkkkkkkkkkkkkkkdkkkkk",
-  "kkkkdkkkkkkkkkkkkkkkkdkkkkk",
-  "kkkkdkkkkkkkkkkkkkkkkdkkkkk",
-  "kkkkdkkkkkkkkkkkkkkkkdkkkkk",
-  "kkkkdkkkkkkkkkkkkkkkkdkkkkk",
-  "kkkkddkkkkkkkkkkkkkkddkkkkk",
-  ".kkkkdkkkkkkkkkkkkkkdkkkkk.",
-  ".kkkkdkkkkkkkkkkkkkkdkkkkk.",
-  ".kkkkkdkkkkkkkkkkkkdkkkkkk.",
-  "..kkkkkddddddddddddkkkkkk..",
-  "..kkkkkkkkkkkkkkkkkkkkkkk..",
-  ".kkkkkkkkkkkkkkkkkkkkkkkkk.",
-  ".kkkkkkkkkkkkkkkkkkkkkkkkk.",
-  "..kkkkkkkkkkkkkkkkkkkkkkk..",
-  "...kkkkkkkkkkkkkkkkkkkkk...",
-];
-
-// The cat beside me, ears up, tail laid along the boards. Her hat sits over
-// one ear, so the other still says cat.
-const cat = [
-  "........................",
-  "........................",
-  "........................",
-  "..r.........r...........",
-  ".rkk.......kkr..........",
-  ".kkkk.....kkkk..........",
-  ".kkkkrrrrrkkkk..........",
-  "kkkkkkkkkkkkkkk.........",
-  "kkkkkkkkkkkkkkk.........",
-  "kkkkkkkkkkkkkkk.........",
-  ".kkkkkkkkkkkkk..........",
-  "..ccccccccccc...........",
-  "..rkkkkkkkkkr...........",
-  ".rkkkkkkkkkkkr..........",
-  ".kkkkdddddkkkk..........",
-  "kkkkkkkkkkkkkkk.........",
-  "kkkkkdddddkkkkk.........",
-  "kkkkkkkkkkkkkkk.........",
-  "kkkkkkkkkkkkkkk.........",
-  "kkkkkkkkkkkkkkk.........",
-  "kkkkkkkkkkkkkkkk........",
-  ".kkkkkkkkkkkkkkkk.......",
-  "..kkkkkkkkkkkkk.........",
-];
-const catHat = [
-  ".hH.....",
-  "hHiiw...",
-  "hiiih...",
-  "TTTTTt..",
-  "wwwwwt..",
-];
-// Her tail from the hip to the tip. The last few pixels lift when it flicks.
-const tail = [[15, 21], [16, 21], [17, 21], [18, 21], [19, 20], [20, 20], [21, 19], [22, 18], [22, 17]];
-
-// Two strides for the dash along the deck, nose first.
-const dash = [
-  [
-    "....................k.k...",
-    "k..................kkkkr..",
-    ".kk................kkkkkk.",
-    "..kkk..rrrrrrrrrrrkkkkkkk.",
-    "...kkkkkkkkkkkkkkkkkkkkk..",
-    "....kkkkkkkkkkkkkkkkkk....",
-    "....kkkkkkkkkkkkkkkkk.....",
-    "...kkkkkkkkkkkkkkkkkk.....",
-    "..kkk.kk.......kk..kkk....",
-    ".kk...k.........k....kk...",
-    "kk....................kk..",
-  ],
-  [
-    "....................k.k...",
-    "...................kkkkr..",
-    "kk.................kkkkkk.",
-    ".kkkk..rrrrrrrrrrrkkkkkkk.",
-    "...kkkkkkkkkkkkkkkkkkkkk..",
-    "....kkkkkkkkkkkkkkkkkk....",
-    "....kkkkkkkkkkkkkkkkk.....",
-    "....kkkkkkkkkkkkkkkk......",
-    ".....kkkk.....kkkk........",
-    "......kkkk...kkk..........",
-    ".......kk....kk...........",
-  ],
-];
-
-// The gull on the rail, looking toward us two. Every so often it looks out to sea.
-const perch = [
-  "...hww.......",
-  "..hwwww......",
-  "yyhkwww......",
-  "..hwwwww.....",
-  "...wwwwggg...",
-  "...wwwggggg..",
-  "...wwgggggggd",
-  "....wwggggdd.",
-  ".....wwwwd...",
-  "......o.o....",
-  "......o.o....",
-  ".....oo.oo...",
-];
-const perchAway = [
-  "....wwh......",
-  "...wwwwh.....",
-  "...wwwkhyy...",
-  "..wwwwwh.....",
-];
-const wings = [
-  [
-    "..g...........g..",
-    "..gg.........gg..",
-    "...ggg.....ggg...",
-    "....ggggwgggg....",
-    "..yyhkwwwwww.....",
-    "....hwwwwwwd.....",
-    ".....wwwww.......",
-  ],
-  [
-    ".....hww.........",
-    "..yyhkwwwwwd.....",
-    "...gggwwwwggg....",
-    "..ggg.wwww..ggg..",
-    ".gg...........gg.",
-    ".g.............g.",
-  ],
-];
-
-// The same gull at the harbor's size, for the boat ride.
-const bird = [
-  "..hww....",
-  ".yhkww...",
-  "..hwwgg..",
-  "..hwgggg.",
-  "...wgggd.",
-  "...wwgd..",
-  "....o.o..",
-];
-const flying = [
-  [".d.....d.", ".gg...gg.", "..ggwgg..", ".yhwwwg..", "...www..."],
-  ["...hww...", ".yhkwwg..", ".ggwwwgg.", "gg.www.gg", "d.......d"],
-];
-// Head tucked under a wing on the bow.
-const asleep = [".hwwg..", "hwwgggd", ".wggggd"];
-
-function cloth(p) {
-  const { body, fold, rim, ember, hair, hat: velvet, trim, scarf: wool } = p.lookout;
-  return {
-    k: body, d: fold, r: rim, q: ember, j: hair,
-    h: velvet[0], i: velvet[1], H: velvet[2], t: trim[0], w: trim[1], T: trim[2],
-    s: wool[0], S: wool[1], e: wool[2],
-  };
-}
-const fur = p => ({ ...cloth(p), ...p.lookout.cat });
-
+// A little light from the lantern on the left shoulder, wool hat and the ends of the scarf.
 export function keeper(c, p) {
-  spriteGrid(c, 0, 0, me, cloth(p));
+  // The same red wool and striped scarf as the Santa on the pier.
+  const { red, snow } = p.winter;
+  const colors = { ...p.lookout.coat };
+  if (christmas) Object.assign(colors, {
+    a: red[2], o: red[1], y: red[3], R: red[2], r: red[1], s: red[3], d: snow[2],
+  });
+  spriteGrid(c, 1, 0, [
+    "............kkkkkk...........",
+    "..........kttffssRkk.........",
+    ".........ktfssRRRRrrk........",
+    ".......ktfsRRRRRRRrrrk.......",
+    "......kfsRRsRRRRRRRrrrk......",
+    ".....kfRRrsRRRRRrrrrrrk......",
+    "....kfRrrRRRRRrrrrrrrrrk.....",
+    "...kfRrkRRRRrrrrrrrrrrrk.....",
+    "..ktwrktttttwwwwwwwwwwddk....",
+    ".ktwwkwwwwwwwwwwwwddddddk....",
+    ".kwwdkddddddddddddddddddk....",
+    "..kdk.kekhhhhhbbhhhkhhkk.....",
+    "...k..kfhhhbhhhhhhhhhhkk.....",
+    "......kfhhhhhkhhhhhkhhkk.....",
+    "......kebhhhhhhhhhhhhhhk.....",
+    ".......kebhhhkhhhhhhhhk......",
+    ".......kwkkhhhhkhhhkkfk......",
+    "......ktwwwkkkkkkkkwwddk.....",
+    ".....kttwwwwwwwwwwdddddk.....",
+    "....ktttwwdwwwwddddddddk.....",
+    "...kYkkddddddddddddddooyk....",
+    "..kYYyrRRRroooooooooroaaok...",
+    "..kYyyRRRrooaaaaaaooooaaok...",
+    ".kYYywwwwryyaaaaaaaaaaaaook..",
+    ".kYyawwdkyyaaaaaaaaaaaoaook..",
+    ".kYyrRRrkaaaaaaaaaaaaaoaook..",
+    ".kyyRRrkkaaaaaaaaaaaaaooook..",
+    "kyyarRrkaaaaaaaaaaaaaaaooook.",
+    "kyaakkkkaaaaaaaaaaaaaaaooook.",
+    "kyaaakkoaaaaaaaaaaaaaaoooook.",
+    "kyaaakooaaaaaaaaoooooooooook.",
+    "kyaaokkkkkkkkkkkkkkkkkkkoook.",
+    "kaaookbhhhhhhhhhhhhhhhhkoook.",
+    "kaaookkooooooooooooooookkook.",
+    "kbbbkkaakaooooooooooookaabbk.",
+    "kbhhkkkaakkkkkkkkkkkkkaaahhk.",
+    "khhkkkhhkkkkkkkkkkkkkkkhhhhk.",
+    ".kkkkkhhhhhhhhhhhhhhhhkkkkk..",
+    "......kkkkkkkkkkkkkkkk.......",
+  ], colors);
+  spriteGrid(c, 0, 7, [".kkk.", "kttwk", "kwwwk", "kdddk", ".kkk."], colors);
 }
 
+// The pier cat has a ginger saddle and a white tip to her tail.
 export function keepercat(c, p) {
-  spriteGrid(c, 0, 0, cat, fur(p));
-  for (const [x, y] of tail) R(c, x, y, 1, 2, p.lookout.cat.k);
-  if (christmas) spriteGrid(c, 0, 1, catHat, cloth(p));
+  spriteGrid(c, 0, 0, [
+    ".k............k..",
+    ".hkk........kyk..",
+    ".hyyk......kyok..",
+    ".hyyyk....kyoobk.",
+    ".hyooyhhhyyoobbk.",
+    ".hyyhyoooyyoobbk.",
+    "khyyyyooyyyyobbk.",
+    "khyyyooyyyooobbk.",
+    "khhyyooooooobbbk.",
+    ".khyyoooobbbbbk..",
+    "..khhdooooodbk...",
+    "...krrrrrrrrk....",
+    "...khyyyoyobk....",
+    "..khhyoooooobk...",
+    "..khyyoooobbbk...",
+    ".khoyyyooobbbbk..",
+    ".khyoooooobbbbk..",
+    ".khyooooobbbbbk..",
+    "khoyyyooobbbbbbk.",
+    "khyooooobbbbbbdk.",
+    ".kwdbbbbbbbbbdk..",
+    "..kkkkkkkkkkkk...",
+  ], p.lookout.fur);
+  spriteGrid(c, 13, 14, [".........wk.", "........kwk.", "........kydk", "........kyok", ".......kyobk","kk....kyobk.","oyyyyyoobk..","kkkkkkkkk..."], p.lookout.fur);
 }
 
 export function gull(c, p) {
-  spriteGrid(c, 0, 0, perch, p.lookout.gull);
+  spriteGrid(c, 0, 0, [
+    "...........hhhh.....",
+    "..........hwwwwk....",
+    ".........hwwwwwwk...",
+    ".........hwwwkwwyy..",
+    ".........kwwwwwwyyy.",
+    "........hddwwwwwk...",
+    "......hddgggwwwwk...",
+    "....hddggggggwwwk...",
+    "..kddggggggggwwk....",
+    "kkggggggggggwwk.....",
+    ".kkkkgggggggwk......",
+    ".....kkkkkkkk.......",
+    "........k..k........",
+    "........k..k........",
+    "........kk.kk.......",
+  ], p.lookout.perch);
 }
 
-/** Top-left corner for a sprite that sits with the middle of its bottom row on `seat`. */
-const corner = (s, seat) => [seat.x - (s.w >> 1), seat.y - s.h];
+// In the close view the lamp only catches the leading edge of the wing.
+// Keep the perch sprite's head in view as the wing folds against its back.
+const landingMs = 880;
+const landingWing = [
+  [
+    ".h...........", ".hh..........", "..hd.........", "..hwd........",
+    "...hwwd......", "....hwwdd....", "....dwwwgd...", ".....dwwggd..",
+    "......dwwggd.", ".......dggggk",
+  ],
+  ["hhhhdddd.....", ".ddwwwwwddd..", "...dwwwwwggd.", ".....dggggggk", "........kkkk."],
+  ["........hhddk", "......hdwwwgk", "....hdwwwggk.", "...ddwwggkk..", "..dwgggkk....", ".dgggkk......", "kgkk........."],
+];
 
-export function drawKeeper(c, s, seat) {
-  const [x, y] = corner(s, seat);
-  c.drawImage(s.canvas, x, y);
+function settle(c, p, s, geo, t) {
+  const { bird, rail, source } = geo;
+  const remaining = (1 - t / landingMs) ** 1.45;
+  const x = bird - Math.round(Math.min(42, bird - source.x + 6) * remaining);
+  const y = rail(bird) - 25 - Math.round(65 * remaining);
+  // Extend the feet just before touching down.
+  const h = t > 620 ? s.h : s.h - 3;
+  c.drawImage(s.canvas, 0, 0, s.w, h, x - 10, y - s.h, s.w, h);
+  const stroke = [0, 1, 2, 1][Math.floor(t * 10 / landingMs) % 4];
+  spriteGrid(c, x - 12, y - [17, 11, 9][stroke], landingWing[stroke], p.lookout.perch);
 }
 
-/** The cat at the edge of the deck. Her tail flicks now and then. */
-export function drawCat(c, p, s, seat, t, still, nudge = 0) {
-  const [x, y] = corner(s, seat);
-  c.drawImage(s.canvas, x + nudge, y);
-  if (s.custom) return;
-  const beat = still ? 0 : t % 5200;
-  const lift = beat > 4300 ? Math.round(1.6 * Math.sin(((beat - 4300) / 900) * Math.PI * 3)) : 0;
-  const { k, r } = p.lookout.cat;
-  // Redraw the tip where it is this frame, with the lamp catching the top of it.
-  tail.slice(-4).forEach(([u, v], i) => {
-    R(c, x + nudge + u, y + v, 1, 2, k);
-    if (lift && i > 1) R(c, x + nudge + u + lift, y + v - 1, 1, 2, k);
-  });
-  const [u, v] = tail.at(-1);
-  R(c, x + nudge + u + lift, y + v - (lift ? 2 : 1), 1, 1, r);
+function runner(c, p, x, y, t) {
+  const extended = Math.floor(t / 95) % 2;
+  spriteGrid(c, x - 24, y - 12, [
+    "...................k...k..",
+    "k.................khkkkyk.",
+    "wk...............khyyyoook",
+    ".whkk.khhhhhhhhhkhyykyyyok",
+    "..kyykhyooyyoooyyyydwwwwk.",
+    "....khyooooyoooooorrwwwk..",
+    "....kyoooooobbbbbbbwwdk...",
+    "....kyoobbbbbbbbbbbddk....",
+    extended ? "...kyobbkkkkkkkkbbooykk..." : ".....kyobbkkkkkkbooyk.....",
+    extended ? "..kyobk.........kkkboook.." : "......kybbk....kboyk......",
+    extended ? ".kwwk..............kkwwk.." : ".......kwwk...kwwk........",
+    extended ? ".kkk................kkk..." : ".......kkk....kkk.........",
+  ], p.lookout.fur);
 }
 
-/** The gull on the rail. `seat` is the top of the rail under its feet. */
-export function drawGull(c, p, s, seat, t, still) {
-  const [x, y] = corner(s, seat);
-  if (s.custom || still || t % 9400 < 7100) return void c.drawImage(s.canvas, x, y);
-  c.drawImage(s.canvas, 0, 4, s.w, s.h - 4, x, y + 4, s.w, s.h - 4);
-  spriteGrid(c, x, y, perchAway, p.lookout.gull);
+function seated(c, s, x, y, lift = 0) {
+  const left = x - Math.floor(s.w / 2), top = y - s.h;
+  if (s.custom || !lift) return c.drawImage(s.canvas, left, top);
+  // Only the white tip moves. Keep the hip planted on the boards.
+  c.drawImage(s.canvas, 0, 0, 21, s.h, left, top, 21, s.h);
+  c.drawImage(s.canvas, 21, 0, 4, s.h, left + 21, top - lift, 4, s.h);
 }
 
-/** The gull coming in to land. (x, y) is the middle of its body. */
-export function drawWings(c, p, x, y, t) {
-  const frame = wings[Math.floor(t / 150) % 2];
-  spriteGrid(c, x - 8, y - 4, frame, p.lookout.gull);
-}
-
-/** The cat mid-stride. (x, y) is her nose and the row her paws touch. */
-export function drawDash(c, p, x, y, t) {
-  const frame = dash[Math.floor(t / 110) % 2];
-  spriteGrid(c, x - 25, y - frame.length + 1, frame, fur(p));
-}
-
-/** A mouse is a few pale pixels and a tail. (x, y) is its nose. */
-export function drawMouse(c, p, x, y) {
-  const [coat, shade] = p.lookout.mouse;
-  R(c, x - 4, y - 1, 4, 2, coat);
-  R(c, x - 1, y, 2, 1, coat);
-  R(c, x - 3, y - 2, 1, 1, coat);
-  R(c, x - 7, y, 3, 1, shade);
-}
-
-/** A cloud of breath beside my head that drifts up and thins. `age` runs from 0 to 1. */
-export function drawBreath(c, p, seat, age) {
-  const x = seat.x - 9, y = seat.y - 27;
-  const rise = Math.round(age * 9), drift = Math.round(age * 8), grow = age > 0.3 ? 1 : 0;
-  c.globalAlpha = 0.8 * (1 - age) ** 1.3;
-  R(c, x - 4 - drift, y - rise, 4 + grow, 3, p.lookout.breath);
-  R(c, x - 6 - drift - grow, y + 1 - rise, 3 + grow, 2, p.lookout.breath);
-  R(c, x - 3 - drift, y - 2 - rise, 2 + grow, 2, p.lookout.breath);
-  if (grow) R(c, x - 8 - drift, y - 1 - rise, 2, 1, p.lookout.breath);
-  c.globalAlpha = 1;
-}
-
-export function drawFlight(c, p, x, y, t, facing) {
-  const frame = flying[Math.floor(t / 130) % 2];
-  c.save();
-  c.translate(x, y);
-  c.scale(facing, 1);
-  spriteGrid(c, -4, -2, frame, p.lookout.gull);
-  c.restore();
-}
-
-/** The gull standing in the boat, or asleep on its bow with a slow breath. */
-export function drawBoatGull(c, p, x, y, t, awake, facing = 1) {
-  if (awake) {
-    c.save();
-    c.translate(x, y);
-    c.scale(facing, 1);
-    spriteGrid(c, -4, -6, bird, p.lookout.gull);
-    c.restore();
-    return;
+export function company(c, p, sprites, geo, t, { scratch, chase, breath, reply, step, landing }, calm) {
+  const { center, seats, rail, bird } = geo;
+  const x = center - 11, y = seats, cat = center + 15;
+  const shadow = p.reading.dim;
+  const swat = calm ? step?.scratch : scratch >= 0 && scratch < 400;
+  const lean = step?.sound === "purr" && !sprites.keepercat.custom;
+  oval(c, x, y, 18, 3, shadow);
+  seated(c, sprites.keeper, x - (swat && !calm ? 2 : 0), y);
+  // At the question, the slightest turn toward the cat. Follow her off the
+  // edge, then look back out over the bay for the last line.
+  if ((step?.turn || step?.chase) && !sprites.keeper.custom) {
+    spriteGrid(c, x + 4, y - 28, [
+      "hhhhhkk.", "hhhbhhk.", "hhhffwk.", "hhfwkwk.", "hbfwkwk.", "kkffsfk.", "dddkkk..",
+    ], p.lookout.coat);
   }
-  spriteGrid(c, x - 3, y - 2, asleep, p.lookout.gull);
-  if (Math.sin(t / 1500) > 0.55) spriteGrid(c, x - 3, y - 3, [asleep[0]], p.lookout.gull);
-}
-
-/**
- * Faces for the dialogue box. Mine is cropped from the figure on the pier, so
- * it follows whatever is drawn there. The cat's is the head from the favicon.
- */
-export function paintFace(c, who, visitor, p) {
-  const { width, height } = c.canvas;
-  c.clearRect(0, 0, width, height);
-  if (who === "me") {
-    c.drawImage(visitor.canvas, 4, visitor.h - 33, 24, 21, 0, height - 21, 24, 21);
-    return;
+  if (chase == null || chase < 470) {
+    oval(c, cat - 1, y, 11, 2, shadow);
+    const flick = t % 4900;
+    const lift = !calm && (reply < 650 || flick < 520) ? 1 : 0;
+    seated(c, sprites.keepercat, cat - (swat || lean ? 3 : 0), y, lift);
+    if (swat && !sprites.keepercat.custom) {
+      spriteGrid(c, cat - 16, y - 15, ["kkk.....","kwwkk...","kwwyykkk",".kkbyyyk","...kkkkk"], p.lookout.fur);
+      for (const dx of [0, 3, 6]) line(c, cat - 17 + dx, y - 19, cat - 19 + dx, y - 15, p.winter.gold[3]);
+    }
   }
-  const left = (width - 15) >> 1, top = height - 11;
-  catHead(c, left, top, false);
-  if (christmas) santaHat(c, p, left, top, true);
+  if (chase != null && chase < 1920) {
+    const run = (age, lead) => {
+      const u = Math.min(1, age / 1450);
+      const left = cat + lead;
+      const x = Math.round(left + (geo.W + 32 - left) * u ** 1.6);
+      return [x, rail(x) + 9 + Math.round(6 * u)];
+    };
+    if (chase < 1450) {
+      const [mx, my] = run(chase, 29);
+      oval(c, mx - 6, my, 7, 1, shadow);
+      spriteGrid(c, mx - 13, my - 6, ["........hh....",".......hpph...",".....hhhhhhk..","p...hhbhbbkhk.",".pppbhbbbbhhhp",".....kkbkkbk.."], p.lookout.mouse);
+      if (calm || chase < 380) {
+        line(c, mx + 1, my - 8, mx + 3, my - 11, p.winter.gold[3]);
+        line(c, mx + 4, my - 6, mx + 6, my - 7, p.winter.gold[3]);
+      }
+    }
+    if (chase >= 470 && chase < 1920) {
+      const [cx, cy] = run(chase - 470, 9);
+      oval(c, cx - 12, cy, 12, 2, shadow);
+      if (sprites.keepercat.custom) seated(c, sprites.keepercat, cx - 12, cy);
+      else runner(c, p, cx, cy, t);
+    }
+  }
+  if (landing && !calm && !sprites.gull.custom && t < landingMs) settle(c, p, sprites.gull, geo, t);
+  else {
+    const nod = !calm && t % 8300 > 7790 && !sprites.gull.custom;
+    seated(c, sprites.gull, bird, rail(bird) - 25 + (nod ? 1 : 0));
+  }
+  if (breath != null && breath < 3000) {
+    const u = calm ? 0.25 : (breath % 1500) / 1500;
+    c.globalAlpha = (1 - u) * 0.7;
+    const bx = x + 13 + Math.round(10 * u), by = y - 23 - Math.round(10 * u);
+    oval(c, bx, by, 2 + Math.floor(u * 3), 1 + Math.floor(u * 3), p.winter.frost);
+    R(c, bx - 3, by + 1, 3, 1, p.winter.frost);
+    c.globalAlpha = 1;
+  }
 }

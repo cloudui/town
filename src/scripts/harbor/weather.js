@@ -11,8 +11,6 @@ import { animateLights, lanterns } from "../christmas/lights.js";
 import { warmAir } from "../christmas/street.js";
 import { animateVisitor } from "../christmas/visitor.js";
 import { P } from "../palette.js";
-import { mooring } from "./bay.js";
-import { drawBoatGull } from "../lighthouse/cast.js";
 
 // Separable box blur with a running sum. Keeps the light identical in browsers
 // without CanvasRenderingContext2D.filter. Never blur the underlying artwork.
@@ -131,12 +129,9 @@ export function animateHarbor(c, time) {
   c.save();
   c.translate(state.ox, state.oy);
   // A few small animations, independent of the rain.
-  const out = state.trip?.out;
-  if (christmas && !out) animateVisitor(c, sprite("visitor", state.mode), t, still);
-  if (!out && !sprite("cat", state.mode).custom) animateCat(c, 364, 234, t, still);
-  // On December nights a gull sleeps on the bow of the rowboat until someone takes it out.
-  if (christmas && state.mode === "night" && !state.trip) drawBoatGull(c, P.night, mooring.x + 15, mooring.y - 2, t, false);
-  if (christmas) warmAir(c, P[state.mode], t, id => sprite(id, state.mode).custom);
+  if (christmas && !state.trip) animateVisitor(c, sprite("visitor", state.mode), t, still);
+  if (!state.trip && !sprite("cat", state.mode).custom) animateCat(c, 364, 234, t, still);
+  if (christmas) warmAir(c, P[state.mode], t, id => (state.trip && id === "visitor") || sprite(id, state.mode).custom);
   else if (!still && !sprite("shop", state.mode).custom) {
     for (let i = 0; i < 9; i++) {
       const k = (t / 4700 + i / 9) % 1,
@@ -161,7 +156,7 @@ export function animateHarbor(c, time) {
 function nightWater(c, t, still) {
   c.save();
   c.globalCompositeOperation = "lighter";
-  if (!still) light(c, 462, 42, 32, 31, "#ffc788", 0.1 + 0.09 * Math.cos(t / 1250));
+  if (!still && !sprite("lighthouse", "night").custom) light(c, 462, 42, 32, 31, "#ffc788", 0.1 + 0.09 * Math.cos(t / 1250));
   for (let i = 0; i < 35; i++) {
     const x = Math.round(462 + Math.sin(81 * i + t / 1700) * Math.cos(129 * i) * 17);
     const y = Math.round(126 + i * 1.6 + Math.sin(t / 400 + i));
