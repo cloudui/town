@@ -3,8 +3,7 @@ import { R, rng } from "../pixel.js";
 import { christmas } from "../season.js";
 import { block, cream, honey, ink, light, line, oval, pick, poly, spriteGrid } from "./pixels.js";
 
-function island(c, p, x, y) {
-  const [stripeShadow, stripe, stripeSun, wallShadow, wall, sun] = p.tower;
+function island(c, p, x, y, tower) {
   const r = rng(900),
     rocks = p.stone.slice(2, 5);
   oval(c, x, y, 47, 14, p.stone[0]);
@@ -106,6 +105,44 @@ function island(c, p, x, y) {
       }
     }
   }
+  tower();
+  if (p.day) {
+    for (let i = 0; i < 50; i++) {
+      const a = r() * Math.PI,
+        dx = Math.round(Math.cos(a) * 49),
+        dy = Math.round(Math.sin(a) * 14);
+      R(c, x + dx, y + dy + ((r() * 5) | 0), 2 + ((r() * 5) | 0), 1, "#e5ffefbc");
+    }
+    return;
+  }
+  const beam = c.createLinearGradient(x, y - 70, x + 144, y - 70);
+  beam.addColorStop(0, "#ffcb8055");
+  beam.addColorStop(1, "#ffe3b100");
+  poly(
+    c,
+    [
+      [x + 5, y - 73],
+      [x + 144, y - 63],
+      [x + 144, y - 23],
+      [x + 5, y - 67],
+    ],
+    beam,
+  );
+  light(c, x, y - 69, 53, 51, "#ff8954", 0.24);
+  light(c, x, y - 69, 31, 12, "#ffc16d", 0.4);
+  light(c, x, y - 11, 22, 17, "#ffa054", 0.12);
+}
+
+// The beacon is a sprite of its own, so it can carry a label and take a PNG.
+export const beaconBase = { x: 462, y: 111 };
+const doorWreath = [
+  "..gglgg..", ".glgggrg.", "glg...glg", "gg.....gg", "gr.....lg",
+  "glg...grg", ".ggrgrgg.", "..rRhRr..", "..rr.rr..",
+];
+
+export function lighthouse(c, p) {
+  const { x, y } = beaconBase;
+  const [stripeShadow, stripe, stripeSun, wallShadow, wall, sun] = p.tower;
   // Tapered masonry, red banding and a glazed lantern room.
   for (let i = 0; i < 49; i++) {
     const w = 10 - Math.floor(i / 12),
@@ -123,10 +160,7 @@ function island(c, p, x, y) {
   R(c, x - 5, y - 18, 3, 6, p.day ? p.dimGlass[1] : honey);
   if (christmas) {
     const { fir, red } = p.winter;
-    spriteGrid(c, x - 8, y - 20, [
-      "..gglgg..", ".glgggrg.", "glg...glg", "gg.....gg", "gr.....lg",
-      "glg...grg", ".ggrgrgg.", "..rRhRr..", "..rr.rr..",
-    ], { g: fir[1], l: fir[4], r: red[1], R: red[2], h: red[3] });
+    spriteGrid(c, x - 8, y - 20, doorWreath, { g: fir[1], l: fir[4], r: red[1], R: red[2], h: red[3] });
   }
   for (const b of [y - 48, y - 32]) {
     R(c, x + 2, b, 4, 6, ink);
@@ -166,31 +200,6 @@ function island(c, p, x, y) {
   }
   R(c, x, y - 91, 1, 8, "#513454");
   R(c, x - 1, y - 91, 3, 2, honey);
-  if (p.day) {
-    for (let i = 0; i < 50; i++) {
-      const a = r() * Math.PI,
-        dx = Math.round(Math.cos(a) * 49),
-        dy = Math.round(Math.sin(a) * 14);
-      R(c, x + dx, y + dy + ((r() * 5) | 0), 2 + ((r() * 5) | 0), 1, "#e5ffefbc");
-    }
-    return;
-  }
-  const beam = c.createLinearGradient(x, y - 70, x + 144, y - 70);
-  beam.addColorStop(0, "#ffcb8055");
-  beam.addColorStop(1, "#ffe3b100");
-  poly(
-    c,
-    [
-      [x + 5, y - 73],
-      [x + 144, y - 63],
-      [x + 144, y - 23],
-      [x + 5, y - 67],
-    ],
-    beam,
-  );
-  light(c, x, y - 69, 53, 51, "#ff8954", 0.24);
-  light(c, x, y - 69, 31, 12, "#ffc16d", 0.4);
-  light(c, x, y - 11, 22, 17, "#ffa054", 0.12);
 }
 
 function ship(c, p, x, y) {
@@ -438,7 +447,25 @@ function water(c, p, x0, y0, w, h) {
   c.putImageData(pixels, 0, 0);
 }
 
-export function bay(c, p, x0, y0, w, h) {
+// Oars shipped across the thwarts, in daylight only.
+function oar(c) {
+  line(c, 411, 168, 426, 196, "#764449", 2);
+  line(c, 412, 168, 427, 196, "#ffda88");
+}
+
+// Where the rowboat is tied up, and where the lighthouse scene lands it under
+// the rocks. Its reflection falls six rows below either spot.
+export const mooring = { x: 420, y: 184 };
+export const berth = { x: 437, y: 142 };
+export function rowboat(c, p) {
+  dinghy(c, p, mooring.x, mooring.y);
+  if (p.day) oar(c);
+}
+
+// `parts` draws the two sprites in their place in the paint order. The lighthouse
+// scene takes the boat out and moves its reflection. Its view back from the lamp
+// leaves out the boat and the whole breakwater.
+export function bay(c, p, x0, y0, w, h, parts) {
   const winterDay = christmas && p.day;
   const [quayShadow, pierShadow, mirror, wave] = winterDay ? p.winter.shadows : p.waterShadow;
   water(c, p, x0, y0, w, h);
@@ -465,7 +492,7 @@ export function bay(c, p, x0, y0, w, h) {
   } else {
     // Draw rippled pools of reflected light below the lanterns.
     for (const [x, y, s, color] of [
-      [462, 119, 70, "#ffa770"],
+      parts.tower && [462, 119, 70, "#ffa770"],
       [391, 140, 37, "#fa8755"],
       [304, 196, 26, "#ffaf6f"],
       [244, 250, 57, "#f69a55"],
@@ -473,7 +500,7 @@ export function bay(c, p, x0, y0, w, h) {
       [388, 260, 46, "#ffb678"],
       [179, 250, 39, "#ff985f"],
       [96, 294, 43, "#f48177"],
-    ]) {
+    ].filter(Boolean)) {
       light(c, x, y, 34, s, color, 0.18);
       for (let i = 0; i < s * 2; i++) {
         const a = r(),
@@ -535,25 +562,25 @@ export function bay(c, p, x0, y0, w, h) {
   // The reflections under the boats share their slant and taper at the far end.
   for (const [x, y, w, s] of [
     [366, 212, 35, 25],
-    [420, 190, 19, 13],
-    [462, 117, 31, 15],
-  ]) {
+    parts.afloat && [parts.afloat.x, parts.afloat.y + 6, 19, 13],
+    parts.tower && [462, 117, 31, 15],
+  ].filter(Boolean)) {
     for (let j = 0; j < s; j++) {
       const dx = Math.round(4 * r() - 2),
         span = Math.round(w * (1 - j / (2 * s)));
-      const slope = x === 462 ? 0 : Math.round(span * 0.4);
+      const slope = w === 31 ? 0 : Math.round(span * 0.4);
       c.globalAlpha = 0.86 - (j * 0.56) / s;
       line(c, x + dx - span, y + j - slope, x + dx + span, y + j + slope, mirror, 2);
       c.globalAlpha = 1;
       R(c, x + Math.floor((r() - 0.5) * span), y + j, 2 + ((r() * 7) | 0), 1, wave);
     }
   }
-  island(c, p, 462, 111);
+  if (parts.tower) island(c, p, beaconBase.x, beaconBase.y, parts.tower);
   line(c, 353, 207, 366, 218, "#2c1f37", 2);
   line(c, 366, 218, 380, 225, "#36253b", 2);
   line(c, 380, 225, 407, 186, "#382743");
   ship(c, p, 366, 206);
-  dinghy(c, p, 420, 184);
+  parts.boat?.();
   if (p.day) {
     for (const [x, y] of [
       [341, 202],
@@ -566,7 +593,7 @@ export function bay(c, p, x0, y0, w, h) {
       R(c, x - 3, y, 6, 1, "#ddfff1");
       R(c, x + 3, y + 2, 4, 1, "#bbf7e9");
     }
-    line(c, 411, 168, 426, 196, "#764449", 2);
-    line(c, 412, 168, 427, 196, "#ffda88");
+    // Foam laps over the blade, so restate the oar above it.
+    if (parts.boat) oar(c);
   }
 }

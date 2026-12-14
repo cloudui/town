@@ -10,6 +10,7 @@ import { addHeart } from "./effects.js";
 import { christmas } from "./season.js";
 import { christmasSigns } from "./christmas/signs.js";
 import { twinkle } from "./christmas/lights.js";
+import { startTrip } from "./lighthouse/index.js";
 
 const $ = (id) => document.getElementById(id);
 const data = JSON.parse($("town-data").textContent);
@@ -20,6 +21,13 @@ function activate(id, el) {
     twinkle();
     return;
   }
+  if (id === "rowboat") {
+    setHover(null);
+    startTrip(el);
+    return;
+  }
+  // The lighthouse only has a hint to give.
+  if (id === "lighthouse") return setHover(id);
   if (el.dataset.pet !== undefined) {
     state.pets++;
     addHeart();
@@ -50,7 +58,8 @@ async function boot() {
   // A preview URL can lead straight inside a building. Only internal doors
   // participate, so a link can never activate an external destination.
   const panel = new URLSearchParams(location.search).get("panel");
-  if (panel) {
+  if (panel === "lighthouse") startTrip($("stage").querySelector('[data-spot="rowboat"]'), true);
+  else if (panel) {
     const door = panel === "directory" ? $("dir-btn")
       : [...document.querySelectorAll(".spot[data-panel]")].find(el => el.dataset.panel === panel);
     if (door) openPanel(panel, door);

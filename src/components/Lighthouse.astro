@@ -1,0 +1,32 @@
+---
+// The hidden lighthouse scene: a canvas for the view from the gallery, its
+// controls and the dialogue box. src/scripts/lighthouse/ paints and runs it.
+import "../styles/lighthouse.css";
+import { lighthouse } from "../content/site.js";
+---
+<div id="lighthouse" role="dialog" aria-modal="true" aria-label={lighthouse.scene} tabindex="-1" hidden>
+  <canvas class="lh-view" aria-hidden="true" hidden></canvas>
+  <div class="lh-veil"></div>
+  <div class="lh-top">
+    <button class="pbtn lh-back" type="button">← {lighthouse.back}</button>
+    <button class="pbtn lh-mute" type="button" aria-pressed="false" aria-label={lighthouse.mute}>
+      <svg viewBox="0 0 9 8" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges">
+        <path d="M0 3h2v2H0zM2 2h1v4H2zM3 1h1v6H3z" />
+        <path class="lh-waves" d="M5 3h1v2H5zM7 1h1v1H7zM8 2h1v4H8zM7 6h1v1H7z" />
+        <path class="lh-cross" d="M5 2h1v1H5zM6 3h1v2H6zM7 2h1v1H7zM5 5h1v1H5zM7 5h1v1H7z" />
+      </svg>
+    </button>
+  </div>
+  <div class="lh-box" hidden>
+    <canvas class="lh-face" width="24" height="22" aria-hidden="true"></canvas>
+    <div class="lh-words" aria-hidden="true">
+      <p class="lh-name"></p>
+      <p class="lh-line"><span class="lh-said"></span><span class="lh-rest"></span></p>
+    </div>
+    <svg class="lh-more" viewBox="0 0 5 3" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges">
+      <path d="M0 0h5v1H0zM1 1h3v1H1zM2 2h1v1H2z" />
+    </svg>
+  </div>
+  <p class="sr-only lh-live" aria-live="polite"></p>
+  <button class="pbtn lh-home" type="button" hidden>{lighthouse.home}</button>
+</div>

@@ -1,0 +1,90 @@
+/* The lighthouse scene: its canvas over the harbor, its few controls and the
+   dialogue box, in the same matte plates as the harbor signs at night. */
+#lighthouse {
+  --rim: #e4ae75;
+  --plate: #1e213c;
+  --frame: #16132a;
+  --label: #fff0c8;
+  --subtitle: #f5c593;
+  --symbol: #ffd079;
+  --hot-plate: #353250;
+  --hot-rim: #ffdf9b;
+  --pad-x: max(24px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  color: var(--label);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+#lighthouse:focus { outline: none; }
+
+/* The harbor's own signs step aside while the boat is out. */
+html[data-trip] :is(.hud, #tag, .spot) { visibility: hidden; }
+
+/* The view from the gallery, at the harbor's pixel size. The script sizes it. */
+.lh-view { position: absolute; left: 0; top: 0; background: #070b25; image-rendering: crisp-edges; image-rendering: pixelated; }
+
+/* Faded from the scene's script on the way in and out. */
+.lh-veil { position: absolute; inset: 0; background: #070b25; opacity: 0; pointer-events: none; }
+
+.lh-top {
+  position: absolute; top: 0; left: 0; right: 0;
+  display: flex; justify-content: space-between;
+  padding: max(24px, env(safe-area-inset-top)) var(--pad-x) 0;
+  pointer-events: none;
+}
+#lighthouse :is(.lh-box, .pbtn) {
+  color: var(--label);
+  background: var(--plate);
+  box-shadow: 3px 0 var(--plate), -3px 0 var(--plate), 0 3px var(--plate), 0 -3px var(--plate),
+    0 0 0 2px var(--rim), 5px 0 var(--rim), -5px 0 var(--rim), 0 -5px var(--rim), 0 5px var(--rim),
+    0 0 0 4px var(--frame), 7px 0 var(--frame), -7px 0 var(--frame), 0 -7px var(--frame), 0 7px var(--frame),
+    0 4px 0 4px var(--frame), 0 10px var(--frame), 0 8px 18px #070b2580;
+}
+#lighthouse .pbtn { pointer-events: auto; font-size: 18px; padding: 8px 12px; }
+#lighthouse .pbtn:hover { --plate: var(--hot-plate); --rim: var(--hot-rim); }
+#lighthouse .pbtn:focus-visible { outline: 2px dashed var(--symbol); outline-offset: 10px; }
+.lh-mute svg { display: block; width: 20px; height: 18px; color: var(--symbol); }
+.lh-mute .lh-cross, .lh-mute.off .lh-waves { display: none; }
+.lh-mute.off .lh-cross { display: inline; }
+
+/* Along the foot of the frame, over the boards. The script measures it and
+   seats everyone above it. */
+.lh-box {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(28px, env(safe-area-inset-bottom));
+  width: min(600px, 100% - 2 * var(--pad-x));
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 9px 14px 11px 10px;
+  cursor: pointer;
+}
+.lh-face { flex: none; width: 72px; height: 66px; image-rendering: crisp-edges; image-rendering: pixelated; }
+.lh-words { flex: 1; min-width: 0; }
+.lh-name { margin: 0 0 2px; font: 400 15px/1.2 var(--pixel); letter-spacing: .06em; color: var(--subtitle); }
+.lh-line { margin: 0; min-height: 3.75em; font: 400 20px/1.25 var(--pixel); text-wrap: pretty; }
+.lh-rest { visibility: hidden; }
+/* The cat only makes sounds, and so does the mouse. */
+.lh-box.sound .lh-line { color: var(--subtitle); letter-spacing: .04em; }
+.lh-box[data-who=""] .lh-face { visibility: hidden; }
+.lh-more { position: absolute; right: 12px; bottom: 9px; width: 15px; height: 9px; color: var(--symbol); visibility: hidden; }
+.lh-box.done .lh-more { visibility: visible; }
+
+.lh-home { position: absolute; left: 50%; bottom: max(40px, env(safe-area-inset-bottom)); transform: translateX(-50%); }
+#lighthouse .lh-home:hover { transform: translate(calc(-50% - 1px), -1px); }
+#lighthouse .lh-home:active { transform: translate(calc(-50% + 1px), 1px); }
+
+@media (max-width: 700px), (max-height: 520px) {
+  #lighthouse { --pad-x: max(18px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
+  .lh-top { padding-top: max(18px, env(safe-area-inset-top)); }
+  #lighthouse .pbtn { font-size: 16px; padding: 7px 8px; }
+  .lh-box { gap: 10px; bottom: max(22px, env(safe-area-inset-bottom)); }
+  .lh-face { width: 48px; height: 44px; }
+  .lh-line { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #lighthouse .lh-home:hover, #lighthouse .lh-home:active { transform: translateX(-50%); }
+}

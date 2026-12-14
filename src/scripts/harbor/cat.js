@@ -21,18 +21,25 @@ const sitting = [
   "...ooooooo.....",
 ];
 
-export function sittingCat(c, x, y, day) {
-  const ivory = day ? "#fff4d7" : "#f4d9b0";
-  const ginger = day ? "#ffae51" : "#eea050";
-  spriteGrid(c, x, y, sitting, {
+function coat(day) {
+  return {
     o: "#483048",
-    w: ivory,
-    y: ginger,
+    w: day ? "#fff4d7" : "#f4d9b0",
+    y: day ? "#ffae51" : "#eea050",
     p: "#d37463",
     k: ink,
     r: "#b83641",
     g: "#ffda5b",
-  });
+  };
+}
+
+export function sittingCat(c, x, y, day) {
+  spriteGrid(c, x, y, sitting, coat(day));
+}
+
+/** Her head and collar alone, closed off underneath, for a portrait. */
+export function catHead(c, x, y, day) {
+  spriteGrid(c, x, y, [...sitting.slice(0, 10), "..ooooooooo...."], coat(day));
 }
 
 export function animateCat(c, x, y, t, still) {

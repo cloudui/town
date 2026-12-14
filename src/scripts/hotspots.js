@@ -16,6 +16,8 @@ import { overSteam } from "./christmas/street.js";
 
 // Each diagonal storefront has its own link, sharing one mall sprite.
 export const SPOTS = [
+  // The rowboat and the lighthouse belong to the hidden December scene.
+  ...(christmas ? [{ id: "lighthouse", obj: "lighthouse" }, { id: "rowboat", obj: "rowboat" }] : []),
   { id: "library", obj: "library" },
   { id: "booth",   obj: "booth" },
   { id: "shop",    obj: "shop" },
@@ -28,6 +30,9 @@ export const SPOTS = [
   { id: "x",       obj: "mall" },
   { id: "in",      obj: "mall" },
 ];
+
+// These take clicks without an outline or a label, so they stay a surprise.
+const quiet = new Set(["star", "rowboat"]);
 
 const order = Object.keys(harbor);
 const hitOrder = [...SPOTS].sort((a, b) => order.indexOf(b.obj) - order.indexOf(a.obj));
@@ -66,7 +71,7 @@ export function buildHotspots(outlineColor) {
     const w = tx1 - tx0, h = ty1 - ty0;
 
     // Use the entire fir for clicks. Only regular places get an outline and a label.
-    if (sp.id === "star") {
+    if (quiet.has(sp.id)) {
       geo[sp.id] = { s, x0: tx0, y0: ty0, x1: tx1, y1: ty1, mask };
       continue;
     }
@@ -162,13 +167,18 @@ export function placeTag() {
     tagEl.hidden = true;
     return;
   }
-  const tagCenter = Math.max(left + pad, Math.min(left + scroller.clientWidth - pad, center));
-  tagEl.style.left = tagCenter + "px";
-  tagEl.style.setProperty("--tip-offset", (center - tagCenter) + "px");
   const minY = scroller.clientWidth < 720 ? 146 : 82;
   const pet = el.dataset.pet !== undefined && !reduceMQ.matches;
   const top = pet ? state.oy + geo[state.hover].s.y - heartClearance : b.y;
-  tagEl.style.top = Math.max(minY, top * state.S) + "px";
+  const y = Math.max(minY, top * state.S);
+  // Up beside the mode button, the sign stops short of it. The lighthouse needs this.
+  const view = scroller.getBoundingClientRect(), mode = document.getElementById("mode")?.getBoundingClientRect();
+  const beside = mode && y - 25 - tagEl.offsetHeight < mode.bottom - view.top + 10;
+  const most = beside ? mode.left - view.left - 14 - tagEl.offsetWidth / 2 : scroller.clientWidth - pad;
+  const tagCenter = Math.max(left + pad, Math.min(left + most, center));
+  tagEl.style.left = tagCenter + "px";
+  tagEl.style.setProperty("--tip-offset", (center - tagCenter) + "px");
+  tagEl.style.top = y + "px";
 }
 
 /**
@@ -187,7 +197,7 @@ export function initHotspots(stageEl, tag, activate) {
   for (const el of stage.querySelectorAll("[data-spot]")) {
     const id = el.dataset.spot;
     els[id] = el;
-    el.addEventListener("focus", () => setHover(id === "star" ? null : id));
+    el.addEventListener("focus", () => setHover(quiet.has(id) ? null : id));
     el.addEventListener("blur", () => { if (state.hover === id && lastPT !== "touch") setHover(null); });
     // Keyboard, screen readers, and the forwarded pointer clicks below all land here.
     el.addEventListener("click", () => onActivate(id, el));
@@ -196,7 +206,7 @@ export function initHotspots(stageEl, tag, activate) {
   stage.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
     const id = hitTest(e, 0);
-    const hover = id === "star" ? null : id;
+    const hover = quiet.has(id) ? null : id;
     if (hover !== state.hover) setHover(hover);
     stage.style.cursor = id ? "pointer" : "";
   });
@@ -215,7 +225,7 @@ export function initHotspots(stageEl, tag, activate) {
     if (!id) return;
     const el = els[id];
     // On touch, the first tap shows the label and the second tap goes in.
-    if (lastPT === "touch" && !armed && el.dataset.pet === undefined && id !== "star") {
+    if (lastPT === "touch" && !armed && el.dataset.pet === undefined && !quiet.has(id)) {
       setHover(id);
       armed = true;
       return;

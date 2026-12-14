@@ -6,6 +6,10 @@ import { drawHearts, drawFade, startFade } from "./effects.js";
 import { buildHotspots, drawHover, setHover } from "./hotspots.js";
 
 let scroller, stage, cv, ctx, hintEl, background;
+// The lighthouse scene borrows this stage for its boat ride. The harbor is
+// drawn exactly as usual. The guest pans the scroller, paints its boat over
+// each frame, and says when its own view covers the harbor.
+let guest = null;
 
 function build() {
   background = buildHarbor();
@@ -13,12 +17,13 @@ function build() {
 }
 
 function draw(t) {
-  if (!background) return;
+  if (!background || guest?.covers) return;
   ctx.drawImage(background, 0, 0);
   animateHarbor(ctx, t);
   drawHover(ctx);
   drawHearts(ctx, t);
-  drawFade(ctx, t);
+  const fading = drawFade(ctx, t);
+  guest?.over?.(ctx, t, fading);
 }
 
 let last = 0;
@@ -47,14 +52,16 @@ function layout() {
   const cw = state.W * state.S, ch = state.H * state.S;
   cv.style.width = stage.style.width = cw + "px";
   cv.style.height = stage.style.height = ch + "px";
-  scroller.style.overflowX = state.scrollMode ? "auto" : "hidden";
+  scroller.style.overflowX = state.scrollMode && !guest ? "auto" : "hidden";
   scroller.scrollLeft = state.scrollMode ? (state.ox + center) * state.S - vw / 2 : 0;
   build();
+  guest?.staged?.();
   draw(performance.now());
   hintEl.textContent = state.scrollMode ? "‹  Swipe to explore  ›" : touchMQ.matches ? "Tap a place twice to enter" : "Click a place to explore";
 }
 
 export function setMode(mode, animate) {
+  if (guest) return false; // the lighthouse scene keeps its own night
   if (mode === state.mode && background) return false;
   state.mode = mode;
   if (!background) return true;
@@ -68,6 +75,28 @@ export function setMode(mode, animate) {
   if (snapshot) startFade(snapshot);
   draw(performance.now());
   return true;
+}
+
+/** Lend the stage to a guest scene, or take it back with null. Lays the map out again. */
+export function lendStage(scene) {
+  guest = scene;
+  setHover(null);
+  layout();
+}
+
+/** Paint the map again after the guest changes what is on it, fading from `from` if given. */
+export function restage(from, duration) {
+  build();
+  if (from) startFade(from, duration);
+  draw(performance.now());
+}
+
+/** The harbor as it stands this instant, without anything a guest paints over it. */
+export function still() {
+  const copy = mk(state.W, state.H), c = copy.getContext("2d");
+  c.drawImage(background, 0, 0);
+  animateHarbor(c, performance.now());
+  return copy;
 }
 
 export function initScene(els) {

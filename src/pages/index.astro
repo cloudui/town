@@ -4,7 +4,8 @@ import path from "node:path";
 import "@fontsource/tiny5/latin-400.css";
 import "../styles/town.css";
 import Panels from "../components/Panels.astro";
-import { site, places, directory, links, december } from "../content/site.js";
+import Lighthouse from "../components/Lighthouse.astro";
+import { site, places, directory, links, december, lighthouse } from "../content/site.js";
 import { christmas } from "../scripts/season.js";
 
 // Which hand-drawn PNGs exist? Checked at build time (and on every request in dev),
@@ -88,6 +89,8 @@ const ext = { target: "_blank", rel: "noopener" };
               : <button {...common} type="button" data-panel={pl.panel} data-pet={pl.pet ? "" : undefined}></button>;
           })}
           <button type="button" class="spot" data-spot="star" hidden aria-label={december.star}></button>
+          <button type="button" class="spot" data-spot="rowboat" hidden aria-label={lighthouse.boat}></button>
+          <button type="button" class="spot" data-spot="lighthouse" hidden data-name={lighthouse.tower.name} data-blurb={lighthouse.tower.blurb} aria-label={`${lighthouse.tower.name}: ${lighthouse.tower.blurb}`}></button>
         </div>
       </div>
 
@@ -141,6 +144,7 @@ const ext = { target: "_blank", rel: "noopener" };
     </div>
 
     <Panels />
+    <Lighthouse />
 
     <noscript>
       <div class="nojs">

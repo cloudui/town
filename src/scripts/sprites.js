@@ -1,9 +1,11 @@
 // Shared sprite bounds in drawing order. Day and night art use the same anchors.
+import { lighthouse, rowboat } from "./harbor/bay.js";
 import { library, mall, shop } from "./harbor/buildings.js";
 import { booth, cart, cat, mail, visitor } from "./harbor/neighbors.js";
 import { christmas } from "./season.js";
 import { pierTree } from "./christmas/tree.js";
 import { canopyLift } from "./christmas/street.js";
+import { gull, keeper, keepercat, sizes } from "./lighthouse/cast.js";
 
 function place(x, y, w, h, draw, headroom = 0) {
   return {
@@ -20,6 +22,8 @@ function place(x, y, w, h, draw, headroom = 0) {
 }
 
 export const harbor = {
+  lighthouse: place(450, 20, 25, 82, lighthouse),
+  rowboat: place(396, 166, 50, 33, rowboat),
   shop: place(240, 6, 134, 128, shop),
   library: place(108, 25, 158, 153, library),
   mall: place(-12, 94, 154, 146, mall),
@@ -30,6 +34,11 @@ export const harbor = {
   // Roomy enough for a hat above the head and a scarf blowing to the left.
   visitor: place(324, 221, 30, 36, visitor),
   cat: place(364, 234, 15, 16, cat, christmas ? 6 : 0),
+  // The view from the lighthouse only: me, the cat and the gull from behind.
+  // They are placed by the scene, so each sits in a box of its own at the origin.
+  keeper: place(0, 0, ...sizes.keeper, keeper),
+  keepercat: place(0, 0, ...sizes.keepercat, keepercat),
+  gull: place(0, 0, ...sizes.gull, gull),
 };
 
 // The diagonal shopfronts are shortcuts. The roof and upper floor enter the mall.

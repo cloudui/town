@@ -61,6 +61,22 @@ const scoops = {
   cocoa: ["#773c45", "#bb6d50", "#ebac7b"],
 };
 
+// The lighthouse scene is always a December night, so both modes share it.
+// The three on the gallery are dark shapes with a warm edge where the lamp
+// above catches them, and the gull is pale enough to find.
+const lookout = {
+  body: "#1a1730", fold: "#2b2546", rim: "#ffb369", ember: "#b9684f", hair: "#1f1830",
+  hat: ["#4a1a37", "#8d2646", "#d8554e"], trim: ["#6f6a8f", "#b9b3cc", "#ffe9c4"], scarf: ["#4a1a37", "#8d2646", "#d8554e"],
+  cat: { k: "#33202f", d: "#55303c", r: "#f0a052", c: "#b83641" },
+  gull: { h: "#fff0cf", w: "#cfc8dc", g: "#6f6c90", d: "#4a476b", k: "#211d36", y: "#f2a94e", o: "#b5683f" },
+  mouse: ["#8d86a8", "#4a476b"],
+  breath: "#d1e5ff", beam: "#ffcb80", pool: "#ffc16d",
+  sky: ["#060a20", "#0c1433", "#1b2858"], star: ["#8d9ad0", "#fff6cf"], moon: ["#fff6cf", "#cfdcff"],
+  wakes: ["#06082255", "#ac6c8820", "#57579740", "#8a94d024"], shore: "#080c22",
+  planks: ["#8a4f58", "#99595b", "#7d4754", "#3a2139"], shade: "#170f3099",
+  iron: ["#15122a", "#2f2948"], edge: ["#352b4d", "#4e3a57", "#7b5060", "#b3765f", "#e2a172"], drift: ["#4d5788", "#6f7db0", "#a5b0d6", "#d9cfd6", "#fbe6cc"],
+};
+
 // Pools on the polished tile take their color from the light in each bay.
 const shopLight = { github: "#ffb752", x: "#ff7350", linkedin: "#6bcabd", blog: "#ff9837", games: "#ff5982" };
 
@@ -115,6 +131,7 @@ export const P = {
     },
     tuxedo,
     reading,
+    lookout,
     clay: ["#9c4d53", "#ce644d", "#e67a53", "#f28a59", "#ff9964", "#ffdd9a"],
     slate: ["#454866", "#576593", "#687eae", "#738cb9", "#829ec8", "#e3e8cd"],
     jade: ["#32606b", "#388282", "#449e95", "#51b3a1", "#6ec4a3", "#daedb8"],
@@ -207,6 +224,7 @@ export const P = {
       frost: "#d1e5ff", cocoa: "#542639",
     },
     tuxedo: { ...tuxedo, h: "#676a90", b: "#242239", w: "#e1d9d5", d: "#afa6bb", r: "#b54349" },
+    lookout,
     reading: {
       ...reading,
       wallpaper: ["#35223b", "#734354", "#995244", "#371f3955"],

@@ -63,6 +63,73 @@ export const december = {
   preview: "A snowy pixel harbor with Christmas lights, a tree and a cat in a Santa hat on the pier.",
 };
 
+// The lighthouse scene, hidden in the harbor in December. Click the rowboat.
+export const lighthouse = {
+  boat: "Rowboat",
+  // Hovering the lighthouse itself only gives a hint.
+  tower: { name: "Lighthouse", blurb: "I’d need a boat to get there." },
+  scene: "Night at the lighthouse. My cat and I sit on the gallery under the lamp, looking back at the town. A gull listens from the rail.",
+  back: "Harbor",
+  home: "Row back",
+  mute: "Mute the sound",
+  unmute: "Turn the sound on",
+  names: { me: "Me", cat: "Cat" },
+  // Letters typed each second. Slower than reading, on purpose.
+  typing: 21,
+  // One step at a time, top to bottom.
+  //   { me: "..." }          I say it, typed out. Add beam: "mall" to rest the lamp on a place
+  //                          while the line shows. Places: mall, library, shop, cart, pier.
+  //                          A list like ["mall", "shop"] visits each in turn.
+  //                          Add breath: true for a puff of cold air.
+  //   { cat: "meow" }        The cat answers with a sound. The first word picks it: meow, purr
+  //                          or hiss. A full stop or question mark changes the meow.
+  //                          Add also: "scratch" for a second sound from `sounds`.
+  //   { pause: 3 }           Seconds of quiet with the box put away.
+  //   { action: "mouse" }    A mouse squeaks and the cat runs after it. `word` shows in the box.
+  script: [
+    { me: "I can’t believe the year is over already." },
+    { cat: "meow" },
+    { me: "Things have really changed around here. The mall has an arcade now. The workshop has a bunch of new stuff. I haven’t even found the time to check it out.", beam: ["mall", "shop"] },
+    { cat: "meow meow meow" },
+    { me: "Ok fine. I only added one book to the library. But I’m working on more!", beam: "library" },
+    { cat: "meow." },
+    { me: "Yes I am! I’ve been busy with other things." },
+    { cat: "meow?" },
+    { me: "...The tennis film is coming along." },
+    { cat: "meow." },
+    { me: "And I will write about 2023. Eventually." },
+    { cat: "purr" },
+    { me: "At least you’re still the same." },
+    { cat: "hiss", also: "scratch" },
+    { me: "Ow! Ok fine, you’ve lost some weight. You’ve put in the work." },
+    { cat: "purr" },
+    { pause: 3 },
+    { me: "Everything has kind of just flown by. At work, I’d just be waiting for it to be the weekend, but I can’t really remember what I did on the weekends, either." },
+    { cat: "meow" },
+    { me: "No, I had a lot of fun, too. I hung out with so many friends and ate so much good food." },
+    { me: "I know people tell you to live in the moment, and I try to." },
+    { me: "I don’t even know if it makes a difference. I can only look back at it with longing whether I appreciated it in the moment or not." },
+    { me: "Even now, I’m thankful for everything this year. But it’s going to fade once we go back to the dock.", beam: "pier" },
+    { me: "Don’t you agree?" },
+    { action: "mouse", word: "squeak" },
+    { me: "Brr. It’s cold. Guess we should go back soon.", breath: true },
+  ],
+  // Every sound is made in the browser. To use a recording instead, put the file
+  // under public/ and write its path here, like "sounds/meow.mp3". An empty slot
+  // keeps the built-in sound. `music` loops under the scene and is silent when empty.
+  sounds: {
+    music: "",
+    water: "",
+    hum: "",
+    blip: "",
+    meow: "",
+    purr: "",
+    hiss: "",
+    scratch: "",
+    squeak: "",
+  },
+};
+
 // Archive slugs stay stable when the author edits a title or publishes a post.
 const binding = (shelf, emblem, cloth, desc) => ({ shelf, emblem, cloth, desc });
 

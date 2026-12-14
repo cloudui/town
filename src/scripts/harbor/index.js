@@ -1,7 +1,7 @@
 // Assemble the static harbor once per layout, then animate its surface.
 import { bloom, atmosphere } from "./weather.js";
 export { animateHarbor } from "./weather.js";
-import { bay } from "./bay.js";
+import { bay, berth, lighthouse, mooring, rowboat } from "./bay.js";
 import { light, oval } from "./pixels.js";
 import { christmas } from "../season.js";
 import { harborLights } from "../christmas/lights.js";
@@ -15,8 +15,14 @@ import { state } from "../state.js";
 import { town, garden, pier, rail } from "./street.js";
 import { bench } from "./neighbors.js";
 
-export function buildHarbor() {
-  const { W, H, ox, oy, mode } = state;
+/**
+ * The static map for the current layout. The lighthouse scene passes its own
+ * `view` ({ W, H, ox, oy }) to get the night harbor as it looks from the lamp:
+ * no breakwater, the boat gone and the bench empty.
+ */
+export function buildHarbor(view) {
+  const { W, H, ox, oy } = view ?? state;
+  const mode = view ? "night" : state.mode;
   const p = P[mode];
   const canvas = mk(W, H),
     c = canvas.getContext("2d");
@@ -25,7 +31,16 @@ export function buildHarbor() {
     const s = sprite(id, mode);
     c.drawImage(s.canvas, s.x, s.y);
   };
-  bay(c, p, -ox, -oy, W, H);
+  // Code-drawn art goes straight onto the map here, as it did before these two
+  // were sprites. A PNG is copied in. While the boat is out, the lighthouse
+  // scene draws it.
+  const trip = view ? { boat: true, out: true } : state.trip;
+  const paint = (id, direct) => (sprite(id, mode).custom ? draw(id) : direct(c, p));
+  bay(c, p, -ox, -oy, W, H, {
+    tower: view ? null : () => paint("lighthouse", lighthouse),
+    boat: trip?.boat ? null : () => paint("rowboat", rowboat),
+    afloat: view ? null : trip?.out ? berth : mooring,
+  });
   town(c, p, -ox, -oy);
   draw("shop");
   draw("library");
@@ -44,10 +59,13 @@ export function buildHarbor() {
     draw("tree");
   }
   bench(c, p);
-  if (!christmas || !prepareVisitor(sprite("visitor", mode), p)) draw("visitor");
-  draw("cat");
+  // Both friends are up on the lighthouse while its scene plays.
+  if (!trip?.out) {
+    if (!christmas || !prepareVisitor(sprite("visitor", mode), p)) draw("visitor");
+    draw("cat");
+  }
   rail(c, p);
-  if (christmas) harborLights(c, p, id => sprite(id, mode).custom);
+  if (christmas) harborLights(c, p, id => sprite(id, mode).custom, !view);
   if (!p.day) {
     // Windows illuminate the cold plaster around them. Keep these casts
     // separate from the bright cores used to calculate bloom.
@@ -62,6 +80,6 @@ export function buildHarbor() {
       if (!sprite(id, mode).custom) light(c, x, y, w, h, color, 0.16, -0.32);
   }
   bloom(c, p.day);
-  atmosphere();
+  if (!view) atmosphere();
   return canvas;
 }

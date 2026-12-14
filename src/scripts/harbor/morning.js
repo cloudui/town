@@ -4,6 +4,7 @@ import { R, rng } from "../pixel.js";
 import { P } from "../palette.js";
 import { christmas, winterBirds } from "../season.js";
 import { cream, ink, oval, spriteGrid } from "./pixels.js";
+import { state } from "../state.js";
 
 const gull = [
   ".......ooo..",
@@ -151,7 +152,9 @@ function dabble(c, t, phase) {
   }
 }
 
-const gullPlumage = { ...plumage, o: "#564754" };
+export const gullPlumage = { ...plumage, o: "#564754" };
+export const ropeGull = [382, 124, -1];
+export { gull as ropeGullGrid };
 
 // A few flecks follow the prevailing breeze from the flowering trees.
 const petals = [];
@@ -198,10 +201,12 @@ export function morning(c, t, glints) {
   }
 
   // Gulls on the ropes, one watching the ducks and one looking inland.
+  // The second has hopped into the rowboat once the lighthouse trip begins.
   for (const [x, y, dir] of [
     [305, 258, 1],
-    christmas ? [382, 124, -1] : [365, 132, -1],
+    christmas ? ropeGull : [365, 132, -1],
   ]) {
+    if (state.trip && x === ropeGull[0]) continue;
     c.save();
     c.translate(x, y);
     c.scale(dir, 1);
