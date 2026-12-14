@@ -3,6 +3,8 @@
 import { R, rng } from "../pixel.js";
 import { cream, honey, light, line, oval, pick, poly } from "../harbor/pixels.js";
 
+const postGap = 37;
+
 function signalLantern(c, p, x, y) {
   const { iron, brass } = p.lookout;
   oval(c, x, y, 10, 2, p.reading.vignette);
@@ -20,6 +22,33 @@ function signalLantern(c, p, x, y) {
   R(c, x - 4, y - 17, 9, 1, brass[2]);
   light(c, x, y - 7, 22, 24, "#ff8540", 0.47);
   light(c, x, y, 40, 13, "#ff9244", 0.27);
+}
+
+// Hook each run to the posts, leaving the low seat open. The bulbs hang
+// just clear of the lower rail, with a little light on the snow underneath.
+function stringLights(c, p, x, side, rail, index, lamp) {
+  const { iron } = p.lookout;
+  const [red, , green, , , blue] = p.winter.bulbs;
+  const colors = [honey, red, honey, green, honey, honey, red, honey, green, honey, honey, blue];
+  const wire = i => rail(x + side * i) - 22 + Math.round(6 * Math.sin(i * Math.PI / postGap));
+  for (let i = 0; i < postGap; i++) {
+    const u = x + side * i, y = wire(i);
+    R(c, u, y, 1, 2, iron[0]);
+    R(c, u, y, 1, 1, iron[2]);
+  }
+  for (let i = 0; i < 3; i++) {
+    const n = Math.round((i + 0.5) * postGap / 3);
+    const u = x + n * side, y = wire(n);
+    if (Math.abs(u - lamp) < 8) continue; // Keep the lantern handle clear in both layouts.
+    const color = colors[(index * 3 + i + (side > 0 ? 2 : 0)) % colors.length];
+    R(c, u - 1, y, 3, 2, iron[1]);
+    R(c, u - 1, y + 2, 3, 2, color);
+    R(c, u, y + 4, 1, 1, color);
+    R(c, u, y + 2, 1, 1, cream);
+    light(c, u, y + 3, 8, 8, color, 0.33);
+    light(c, u, rail(u) - 25, 7, 3, color, 0.17);
+    light(c, u, rail(u), 8, 5, color, 0.14);
+  }
 }
 
 export function gallery(c, p, { W, H, center, seats, rail, bird, compact }) {
@@ -74,9 +103,10 @@ export function gallery(c, p, { W, H, center, seats, rail, bird, compact }) {
     R(c, x, y - 11, 1, 1, iron[2]);
   }
   for (const side of [-1, 1]) {
-    for (let i = 0; i < W / 35; i++) {
-      const x = center + side * (34 + i * 37), y = rail(x);
-      if (x < -5 || x > W + 5) continue;
+    for (let i = 0; i <= W / postGap; i++) {
+      const x = center + side * (34 + i * postGap), y = rail(x);
+      if (x < -5 || x > W + 5) break;
+      stringLights(c, p, x, side, rail, i, lamp);
       const w = i % 2 ? 1 : 2;
       R(c, x - w, y - 26, 2 * w + 1, 28, iron[0]);
       R(c, x - side, y - 21, 1, 22, i ? iron[3] : wood[5]);

@@ -2,12 +2,36 @@
 // the crossing. No dialogue line advances until the visitor is ready.
 import { lighthouse as story } from "../../content/site.js";
 import { sprite } from "../art.js";
+import { prepareVisitor } from "../christmas/visitor.js";
+import { christmas } from "../season.js";
+import { P } from "../palette.js";
 import { state, reduceMQ } from "../state.js";
 import { currentMode, paintToggle } from "../theme.js";
 import { setTrip } from "../scene.js";
 import { crossing, crossingMs } from "./ride.js";
 import { soundtrack } from "./sound.js";
 import { lookout } from "./view.js";
+
+// Frame the face of the pier visitor, keeping the pom-pom and a little
+// scarf in December. The cat fits in the same frame from ears to paws.
+function portrait(c, me) {
+  const s = sprite(me ? "visitor" : "cat", "night");
+  const { width, height } = c.canvas;
+  c.clearRect(0, 0, width, height);
+  if (me && christmas && prepareVisitor(s, P.night)) {
+    c.drawImage(s.canvas, 1, 4, 26, 21, 0, 1, 26, 21);
+    c.clearRect(0, 15, 10, 7); // Leave the trailing end of the scarf out of frame.
+    c.clearRect(10, 20, 1, 2);
+    c.clearRect(11, 21, 2, 1);
+  } else if (me && !s.custom) {
+    c.drawImage(s.canvas, 11, 7, 16, 17, 5, 3, 16, 17);
+    c.clearRect(5, 18, 2, 2);
+    c.clearRect(7, 19, 2, 1);
+    c.clearRect(17, 19, 1, 1);
+  } else {
+    c.drawImage(s.canvas, (width - s.w) >> 1, me ? 0 : (height - s.h) >> 1);
+  }
+}
 
 export function startTrip(from, preview = false) {
   if (state.trip) return;
@@ -71,10 +95,7 @@ export function startTrip(from, preview = false) {
     const who = step.me ? "me" : "cat";
     text = step[who];
     q("name").textContent = story.names[who];
-    // Show the same sprites as the pier, including Eric's seasonal drawings.
-    const s = sprite(step.me ? "visitor" : "cat", "night");
-    face.clearRect(0, 0, face.canvas.width, face.canvas.height);
-    face.drawImage(s.canvas, (face.canvas.width - s.w) >> 1, (face.canvas.height - s.h) >> 1);
+    portrait(face, step.me);
     live.textContent = story.names[who] + ": " + text + (step.scratch ? ". " + story.scratch : "");
     if (step.sound) sound.play(step.sound);
     if (step.cat) reply = elapsed;

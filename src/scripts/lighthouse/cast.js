@@ -1,4 +1,5 @@
 // The gallery seen from behind. The three seated sprites can be replaced independently.
+import { christmas } from "../season.js";
 import { R } from "../pixel.js";
 import { line, oval, spriteGrid } from "../harbor/pixels.js";
 
@@ -6,7 +7,12 @@ export const sizes = { keeper: [31, 39], keepercat: [25, 22], gull: [20, 15] };
 
 // A little light from the lantern on the left shoulder, wool hat and the ends of the scarf.
 export function keeper(c, p) {
-  const colors = p.lookout.coat;
+  // The same red wool and striped scarf as the Santa on the pier.
+  const { red, snow } = p.winter;
+  const colors = { ...p.lookout.coat };
+  if (christmas) Object.assign(colors, {
+    a: red[2], o: red[1], y: red[3], R: red[2], r: red[1], s: red[3], d: snow[2],
+  });
   spriteGrid(c, 1, 0, [
     "............kkkkkk...........",
     "..........kttffssRkk.........",
@@ -25,24 +31,24 @@ export function keeper(c, p) {
     "......kebhhhhhhhhhhhhhhk.....",
     ".......kebhhhkhhhhhhhhk......",
     ".......kwkkhhhhkhhhkkfk......",
-    "......kfsRRkkkkkkkkRRrrk.....",
-    ".....kfsRRRRRRRRRRRrrrrk.....",
-    "....ktttwwdRRRrrrrrrrrrk.....",
-    "...kYkkdddrRRrrrrrrrraayk....",
-    "..kYYyrRRRraaaaaaaaaaoyook...",
-    "..kYyyRRRraoyyyooooooooook...",
-    ".kYYywwwwroooooooaaaaaaaoak..",
-    ".kYyowwdkaooooaaaaaaaaaooak..",
-    ".kYyrRRrkaaaaaaaaaaaaaaooak..",
-    ".kyyRRrkkoaaaaaaaaaaaaaoaak..",
-    "kyyorRrkaaaaaaaaaaaaaaaaoaak.",
-    "kyyokkkkaaaaaaaaaaaaaaaaoaak.",
-    "kyoaakkoaaaaaaaaaaaaaaaaoaak.",
-    "kyoaakoaaaaaaaaaaaaaaaaaaaak.",
-    "kyoaakaaaaakkkkkkkkaaaaakaak.",
-    "koaaakaaaaaaaaaaaaaaaaaakaak.",
-    "koaaakkaaaaaaaaaaaaaaaakkaak.",
-    "kbbbkkaakaaaaaaaaaaaaakaabbk.",
+    "......ktwwwkkkkkkkkwwddk.....",
+    ".....kttwwwwwwwwwwdddddk.....",
+    "....ktttwwdwwwwddddddddk.....",
+    "...kYkkddddddddddddddooyk....",
+    "..kYYyrRRRroooooooooroaaok...",
+    "..kYyyRRRrooaaaaaaooooaaok...",
+    ".kYYywwwwryyaaaaaaaaaaaaook..",
+    ".kYyawwdkyyaaaaaaaaaaaoaook..",
+    ".kYyrRRrkaaaaaaaaaaaaaoaook..",
+    ".kyyRRrkkaaaaaaaaaaaaaooook..",
+    "kyyarRrkaaaaaaaaaaaaaaaooook.",
+    "kyaakkkkaaaaaaaaaaaaaaaooook.",
+    "kyaaakkoaaaaaaaaaaaaaaoooook.",
+    "kyaaakooaaaaaaaaoooooooooook.",
+    "kyaaokkkkkkkkkkkkkkkkkkkoook.",
+    "kaaookbhhhhhhhhhhhhhhhhkoook.",
+    "kaaookkooooooooooooooookkook.",
+    "kbbbkkaakaooooooooooookaabbk.",
     "kbhhkkkaakkkkkkkkkkkkkaaahhk.",
     "khhkkkhhkkkkkkkkkkkkkkkhhhhk.",
     ".kkkkkhhhhhhhhhhhhhhhhkkkkk..",
@@ -138,7 +144,7 @@ export function company(c, p, sprites, geo, t, { scratch, chase, breath, reply, 
   // edge, then look back out over the bay for the last line.
   if ((step?.turn || step?.chase) && !sprites.keeper.custom) {
     spriteGrid(c, x + 4, y - 28, [
-      "hhhhhkk.", "hhhbhhk.", "hhhffwk.", "hhfwkwk.", "hbfwkwk.", "kkffsfk.", "rrrkkk..",
+      "hhhhhkk.", "hhhbhhk.", "hhhffwk.", "hhfwkwk.", "hbfwkwk.", "kkffsfk.", "dddkkk..",
     ], p.lookout.coat);
   }
   if (chase == null || chase < 470) {

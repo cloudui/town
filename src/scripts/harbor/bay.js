@@ -339,71 +339,66 @@ function ship(c, p, x, y) {
 }
 
 export const mooring = { x: 420, y: 184 };
-export const bow = { x: 16, y: -3 };
+export const bow = [16, -3];
 
-// Paint the sleeper into the idle sprite so a tap on it also takes the boat.
-export function boatGull(c, p, awake) {
+export function boatGull(c, p, awake, [x, y] = bow) {
   const bird = awake
     ? ["....kkk..", "...khhhk.", "...kwkhyY", "kkkwwwwk.", ".kgggwk..", "..kwwk...", "...y.y..."]
     : ["..khhk...", ".khwwkkk.", "Ykwkkgggk", ".kwwgggk.", "..kkkkk.."];
-  spriteGrid(c, mooring.x + bow.x - 4, mooring.y + bow.y - bird.length + 1, bird, p.lookout.gull);
+  spriteGrid(c, x - 4, y - bird.length + 1, bird, p.lookout.gull);
 }
 
-export function rowboat(c, p, sailing = false) {
-  const { x, y } = mooring;
-  const [shadow, hull, rim, well, seat, edge] = p.dinghy;
+// Paint the sleeper into the idle sprite so a tap on it also takes the boat.
+export function rowboat(c, p) {
   c.save();
-  c.translate(x, y);
-  oval(c, 1, 2, 22, 8, shadow);
-  poly(
-    c,
-    [
-      [-23, -8],
-      [-11, -15],
-      [14, -4],
-      [24, 5],
-      [23, 11],
-      [9, 12],
-      [-22, -2],
-    ],
-    hull,
-  );
-  poly(
-    c,
-    [
-      [-24, -9],
-      [-11, -16],
-      [16, -4],
-      [24, 5],
-      [9, 6],
-    ],
-    rim,
-  );
-  poly(
-    c,
-    [
-      [-20, -9],
-      [-11, -14],
-      [15, -3],
-      [20, 4],
-      [9, 4],
-    ],
-    well,
-  );
-  for (const a of [-12, 0]) line(c, a, -3 + (a >> 1), a + 10, -8 + (a >> 1), seat, 3);
-  line(c, -23, -8, 9, 7, edge, 2);
+  c.translate(mooring.x, mooring.y);
+  boatHull(c, p);
+  if (!p.day) boatGull(c, p, false);
+  c.restore();
+}
+
+// The moored and moving boats share a deck plan. Only points on the water
+// plane turn. The height of the gunwale and the gull stay vertical.
+export function boatHull(c, p, turn) {
+  const [shadow, hull, rim, well, seat, edge] = p.dinghy;
+  const at = turn ?? ((x, y) => [x, y]);
+  const rail = [at(-24, -9), at(-11, -16), at(16, -4), at(24, 5), at(9, 6)];
+  if (turn) {
+    // The visible sides change as the stern swings round.
+    poly(c, rail.map(([x, y]) => [x, y + 8]), shadow);
+    for (let i = 0; i < rail.length; i++) {
+      const [x, y] = rail[i], [u, v] = rail[(i + 1) % rail.length];
+      if (x <= u) continue;
+      line(c, x, y, u, v, hull, 6);
+      line(c, x, y, u, v, edge, 2);
+    }
+  } else {
+    oval(c, 1, 2, 22, 8, shadow);
+    poly(c, [[-23, -8], [-11, -15], [14, -4], [24, 5], [23, 11], [9, 12], [-22, -2]], hull);
+  }
+  poly(c, rail, rim);
+  poly(c, [at(-20, -9), at(-11, -14), at(15, -3), at(20, 4), at(9, 4)], well);
+  function plank([x, y], [u, v], color, height, lift = 0) {
+    // A cross-bench seen end-on still needs a couple of pixels of width.
+    line(c, x, y - lift, u, v - lift, color, height);
+    if (Math.abs(y - v) > Math.abs(x - u)) line(c, x + 1, y - lift, u + 1, v - lift, color, height);
+  }
+  const benches = (color, height, lift) => {
+    for (const a of [-12, 0]) plank(at(a, -1 + a / 2), at(a + 10, -6 + a / 2), color, height, lift);
+  };
+  benches(seat, 3, 2);
+  if (!turn) line(c, -23, -8, 9, 7, edge, 2);
   if (christmas) {
     const s = p.winter.snow;
-    for (const a of [-12, 0]) line(c, a, -4 + (a >> 1), a + 10, -9 + (a >> 1), s[3], 2);
-    line(c, -23, -10, 9, 5, s[2], 2);
-    line(c, -11, -17, 15, -5, s[3], 2);
-    line(c, 10, 5, 22, 4, s[3], 2);
+    benches(s[3], 2, 3);
+    plank(at(-23, -9), at(9, 6), s[2], 2, 1);
+    plank(at(-11, -16), at(15, -4), s[3], 2, 1);
+    plank(at(10, 6), at(22, 5), s[3], 2, 1);
   }
-  c.restore();
   if (p.day) {
-    line(c, 411, 168, 426, 196, "#764449", 2);
-    line(c, 412, 168, 427, 196, "#ffda88");
-  } else if (!sailing) boatGull(c, p, false);
+    line(c, ...at(-9, -16), ...at(6, 12), "#764449", 2);
+    line(c, ...at(-8, -16), ...at(7, 12), "#ffda88");
+  }
 }
 
 // Layer several wavelengths of low-contrast noise beneath the sharp white wavelets.

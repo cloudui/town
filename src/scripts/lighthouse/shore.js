@@ -45,7 +45,7 @@ function forms(c, project) {
     face(cap, [a, b, h], [end, b, h], [end, back, h], [a, back, h]);
     edge([a, b, h], [end, b, h], cap);
   }
-  return { c, project, edge, face, block };
+  return { c, project, edge, face, block, chimneys: [] };
 }
 
 // A few pixels of glass per light. Keep the cold side of each house in
@@ -224,10 +224,13 @@ function house(scene, p, [a, b, w, d, h, rise, material], distant = false) {
       line(c, x, y - 5, x + 2, y - 3, snow[2]);
       glass(c, x - 1, y - 3, 2, 3, id === 63 || id === 44 ? 0 : 1, p);
     }
+  }
+  if (!distant) {
     const chimneys = shop ? [31, 44] : library ? [35] : [];
     for (const id of chimneys) {
       const [x, y] = project(a + id, mid, high);
-      const size = shop && id === 44 ? 5 : 7;
+      const size = small ? 4 : shop && id === 44 ? 5 : 7;
+      scene.chimneys.push({ x: x + 1, y: y - size - 1, height: size * 3 + 2 });
       face("#0e194761", slope(a + id, 0), slope(a + id + 9, 0), slope(a + id + 15, 0.41), slope(a + id + 9, 0.37));
       R(c, x, y - size, 4, size + 2, p.brick[1]);
       R(c, x, y - size, 2, size + 2, p.brick[0]);
@@ -518,5 +521,5 @@ export function shoreline(p, geo, lights) {
 
   ctx.globalCompositeOperation = "source-atop";
   R(ctx, 0, 0, W, H, "#1b224516");
-  return shore;
+  return { shore, chimneys: scene.chimneys };
 }

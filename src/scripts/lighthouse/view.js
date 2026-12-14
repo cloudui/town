@@ -25,6 +25,8 @@ function layout(canvas, available) {
   const source = { x: round(Math.min(68, W * 0.104)), y: Math.min(46, round(horizon * 0.35)) };
   // Keep the reflection in open water beside the pier on narrow screens.
   const moon = { x: round(Math.min(W * 0.295, W * 0.4 - 31)), y: round(horizon * 0.51) };
+  // On short portrait screens the longer lines push the sky up under Back.
+  if (moon.x * scale < 140) moon.y = Math.max(moon.y, Math.min(horizon - 14, round(62 / scale) + 12));
   const rail = x => seats - 5 + round(0.00091 * (x - center) ** 2 * Math.min(1.6, 480 / W));
   const bird = center - Math.min(round(W * 0.33), 157);
   return { W, H, compact, center, seats, horizon, source, moon, rail, bird };
@@ -179,7 +181,7 @@ function distance(geo) {
   water(c, p, 0, 0, W, H);
   sky(c, geo);
   const lights = [[moon.x, horizon, seats - horizon, "#ffe5bc"]];
-  const shore = shoreline(p, geo, lights);
+  const { shore, chimneys } = shoreline(p, geo, lights);
   const waterline = reflections(c, shore, geo);
   const r = rng(792), waves = [];
   for (const [x, base, length, color] of lights) {
@@ -198,7 +200,23 @@ function distance(geo) {
   }
   c.drawImage(shore, 0, 0);
   glowHighlights(c, false);
-  return { canvas, waves };
+  return { canvas, waves, chimneys };
+}
+
+// At this distance individual puffs can blink as they overlap. Keep each
+// plume continuous, with a slow curl rising through it and a feathered edge.
+function smoke(c, { x, y, height }, t) {
+  for (let i = 0; i < height; i++) {
+    const k = i / height, phase = i * 0.53 - t / 1080 + x;
+    const center = x + 0.5 - 0.74 * height * k * k + k * (1.8 * Math.sin(phase) + 2.2 * Math.sin(t / 3440));
+    const radius = 2.25 + k * height * 0.39 + 0.48 * Math.cos(phase);
+    const opacity = 0.47 * (1 - k) ** 1.18;
+    for (let u = Math.ceil(center - radius); u <= center + radius; u++) {
+      const d = Math.abs(center - u) / radius;
+      c.globalAlpha = opacity * (1 - d * d);
+      R(c, u, y - i, 1, 1, p.winter.smoke);
+    }
+  }
 }
 
 // A thin fan seen obliquely. Its far end rakes the water first and climbs
@@ -256,6 +274,7 @@ export function lookout(canvas, available) {
       c.globalAlpha = opacity * (0.86 + 0.65 * Math.cos(t / 560 + phase));
       R(c, u + round(2 * Math.sin(t / 810 + phase)), v, width, 1, color);
     }
+    for (const chimney of far.chimneys) smoke(c, chimney, t);
     c.globalAlpha = 1;
     const beam = sweep(c, geo, t);
     for (const flake of flakes) {

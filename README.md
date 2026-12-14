@@ -108,7 +108,7 @@ Both modes use the same 544 × 306 grid. The renderer extends the edges or crops
 | `keepercat` | 25 × 22 | gallery seat |
 | `gull` | 20 × 15 | gallery rail |
 
-The three gallery poses face away from the camera and use the night PNGs. The drawing is anchored at the center of its bottom edge. The harbor boat and lighthouse use the normal map coordinates. The night boat includes the sleeping gull when drawn in code.
+The three gallery poses face away from the camera and use the night PNGs. The drawing is anchored at the center of its bottom edge. The harbor boat and lighthouse use the normal map coordinates. The code-drawn rowboat carries a sleeping gull at night. Its hull turns along the curve in `lighthouse/ride.js`. A custom rowboat PNG keeps its painted angle on the same route. The dialogue portraits use the head of the pier visitor and the full pier cat. Adjust the crops in `lighthouse/index.js` if the faces move.
 
 `visitor` is the figure on the pier bench. Its box leaves room for a hat above the head and a scarf to the left. The figure's own outline starts 11 pixels in from the left, and the feet touch the bottom row. `drawings/visitor/` has the code-drawn figure at this size to start from.
 

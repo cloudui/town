@@ -4,7 +4,7 @@ import { R, mk } from "../pixel.js";
 import { state } from "../state.js";
 import { sprite } from "../art.js";
 import { P } from "../palette.js";
-import { boatGull, bow, mooring, rowboat } from "../harbor/bay.js";
+import { boatGull, boatHull, bow, mooring } from "../harbor/bay.js";
 import { line, spriteGrid } from "../harbor/pixels.js";
 import { gullPlumage, ropeGull, ropeGullGrid } from "../harbor/morning.js";
 
@@ -14,18 +14,59 @@ const mix = (a, b, k) => Math.round(a + (b - a) * k);
 const dock = { x: 447, y: 141 };
 export const crossingMs = 3200;
 
+// A quadratic curve leaves along the moored bow, then bends toward the
+// island. Use its tangent for the heading, undoing the bay's 2:1 projection.
+const bend = { x: 437, y: 191 };
+function course(k) {
+  const a = 1 - k;
+  const x = a * mooring.x + k * bend.x, y = a * mooring.y + k * bend.y;
+  const dx = a * bend.x + k * dock.x - x, dy = a * bend.y + k * dock.y - y;
+  const angle = Math.atan2(2 * dy, dx) - Math.atan2(2 * (bend.y - mooring.y), bend.x - mooring.x);
+  const cos = Math.cos(angle), sin = Math.sin(angle);
+  // The rim is four pixels above the water at the boat's center.
+  const turn = (u, v) => [
+    Math.round(u * cos - 2 * (v + 4) * sin),
+    Math.round(u * sin / 2 + (v + 4) * cos) - 4,
+  ];
+  return { x: Math.round(x + k * dx), y: Math.round(y + k * dy), turn };
+}
+
+function wake(ctx, x, y, turn, k, sun) {
+  const at = turn ?? ((u, v) => [u, v]);
+  for (let i = 0; i < 13; i++) {
+    const w = 19 - (i >> 1), d = Math.round(w * 0.4);
+    const [u, v] = at(-w, -4 - d), [a, b] = at(w, -4 + d);
+    ctx.globalAlpha = (0.81 - 0.04 * i) * (1 - sun * 0.64);
+    line(ctx, u, v + 10 + i, a, b + 10 + i, P.night.waterShadow[2], 2);
+    R(ctx, -9 + (i * 7) % 19, 6 + i, 4, 1, P.night.waterShadow[3]);
+  }
+  if (turn && k < 1) {
+    // Let the ripples fall behind where the stern actually passed.
+    for (let j = 0; j < 10; j++) {
+      const age = (k * 4 + j / 10) % 1;
+      const past = course(Math.max(0, k - age / 4));
+      const side = j % 2 ? 1 : -1;
+      const spread = side * (7 + 7 * age);
+      const [u, v] = past.turn(-18 + spread, -13 - spread / 2);
+      ctx.globalAlpha = Math.min(1, k * 5, (1 - k) * 5) * (1 - age) * 0.6;
+      R(ctx, past.x - x + u - 2, past.y - y + v + 8, 4, 1, P.night.winter.frost);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
 export function crossing(scroller, sound) {
   const day = state.mode === "day";
   const left = scroller.scrollLeft;
-  const boat = sprite("rowboat", "night");
-  const hull = mk(boat.w, boat.h), pen = hull.getContext("2d");
-  pen.translate(-boat.x, -boat.y);
-  rowboat(pen, P.night, true);
+  const nightBoat = sprite("rowboat", "night"), dayBoat = sprite("rowboat", "day");
+  // Composite the daylight planks as one layer during the dissolve.
+  const hull = mk(72, 48), pen = hull.getContext("2d");
+  pen.translate(36, 24);
   let launched = false;
   sound.play(day ? "hop" : "wake");
   return (ctx, t, morning) => {
     const { W, H, S, ox, oy } = state;
-    const hop = clamp(t / 660), k = ease(clamp((t - 620) / 2210));
+    const hop = clamp(t / 660), k = ease(clamp((t - 660) / 2170));
     const sun = day ? 1 - ease(clamp((t - 610) / 1550)) : 0;
     if (!launched && k > 0) {
       launched = true;
@@ -41,34 +82,28 @@ export function crossing(scroller, sound) {
       ctx.globalAlpha = 1;
     }
     ctx.save();
-    ctx.translate(ox, oy);
-    const dx = mix(0, dock.x - mooring.x, k) + Math.round(5 * Math.sin(k * Math.PI));
-    const dy = mix(0, dock.y - mooring.y, k) + Math.round(Math.sin(k * Math.PI * 3));
-    ctx.translate(dx, dy);
-    const x = mooring.x, y = mooring.y;
-    for (let i = 0; i < 13; i++) {
-      const width = 19 - (i >> 1), v = y + 6 + i, d = Math.round(width * 0.4);
-      ctx.globalAlpha = (0.81 - 0.04 * i) * (1 - sun * 0.64);
-      line(ctx, x - width, v - d, x + width, v + d, P.night.waterShadow[2], 2);
-      R(ctx, x - 9 + (i * 7) % 19, v, 4, 1, P.night.waterShadow[3]);
-    }
-    if (k > 0 && k < 1) {
-      for (let j = 0; j < 8; j++) {
-        const a = (k * 3 + j / 8) % 1;
-        ctx.globalAlpha = (1 - a) * 0.55;
-        R(ctx, x - 12 + j * 3 - Math.round(12 * a), y + 10 + Math.round(16 * a), 4, 1, P.night.winter.frost);
-      }
-    }
-    ctx.globalAlpha = 1;
+    const { x, y, turn } = course(k);
+    ctx.translate(ox + x, oy + y);
+    // A replacement PNG has a single painted heading.
+    const heading = k > 0 && !nightBoat.custom && !(day && dayBoat.custom) ? turn : null;
+    const perch = heading ? heading(...bow) : bow;
+    wake(ctx, x, y, heading, k, sun);
     if (sun < 1) {
-      ctx.drawImage(boat.custom ? boat.canvas : hull, boat.x, boat.y);
-      boatGull(ctx, P.night, t > 180);
+      if (nightBoat.custom) ctx.drawImage(nightBoat.canvas, nightBoat.x - mooring.x, nightBoat.y - mooring.y);
+      else boatHull(ctx, P.night, heading);
+      boatGull(ctx, P.night, t > 180, perch);
     }
     if (sun > 0) {
-      const s = sprite("rowboat", "day");
       ctx.globalAlpha = sun;
-      ctx.drawImage(s.canvas, s.x, s.y);
-      ctx.translate(mix(ropeGull[0], x + bow.x, ease(hop)), mix(ropeGull[1], y + bow.y, hop ** 2) - Math.round(14 * Math.sin(Math.PI * hop)));
+      if (heading) {
+        pen.clearRect(-36, -24, hull.width, hull.height);
+        boatHull(pen, P.day, heading);
+        ctx.drawImage(hull, -36, -24);
+      } else ctx.drawImage(dayBoat.canvas, dayBoat.x - mooring.x, dayBoat.y - mooring.y);
+      ctx.translate(
+        mix(ropeGull[0] - x, perch[0], ease(hop)),
+        mix(ropeGull[1] - y, perch[1], hop ** 2) - Math.round(14 * Math.sin(Math.PI * hop)),
+      );
       if (hop < 0.08) ctx.scale(-1, 1);
       spriteGrid(ctx, -5, -9, ropeGullGrid, gullPlumage);
     }
