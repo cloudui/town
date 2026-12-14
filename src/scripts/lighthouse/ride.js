@@ -41,6 +41,15 @@ function flyUp(c, [x, y], age) {
   spriteGrid(c, dx - 7, dy - 8, flight[stroke], P.night.lookout.gull);
 }
 
+// The day gull's hop from the rope. Its body without the folded wing or the
+// feet, and the near wing raised and lowered, in the rope gull's own colors.
+const gliding = [
+  ".......ooo..", "......owwwo.", "......owokwyy", "...oooowwwo.",
+  "ooowwwwwwo..", ".owwwwwwwo..", "..owwwwwo...", "...ooooo....",
+];
+const wingUp = [".oo...", "oddo..", "odddo.", ".odddo", "..oddo", "...dd."];
+const wingDown = ["..dd", ".ddd", "oddo", "oddo", "odo.", "oo.."];
+
 // A quadratic curve leaves along the moored bow, then bends toward the
 // island. Use its tangent for the heading, undoing the bay's 2:1 projection.
 const bend = { x: 437, y: 191 };
@@ -138,7 +147,12 @@ export function crossing(scroller, sound) {
         mix(ropeGull[1] - y, perch[1], hop ** 2) - Math.round(14 * Math.sin(Math.PI * hop)),
       );
       if (hop < 0.08) ctx.scale(-1, 1);
-      spriteGrid(ctx, -5, -9, ropeGullGrid, gullPlumage);
+      // In the air the feet tuck up and the near wing beats: up, level, down, level.
+      const aloft = hop > 0.08 && hop < 0.94;
+      const stroke = aloft ? [0, 1, 2, 1][Math.floor(t / 75) % 4] : 1;
+      spriteGrid(ctx, -5, -9, stroke === 1 ? ropeGullGrid.slice(0, aloft ? -1 : undefined) : gliding, gullPlumage);
+      if (stroke === 0) spriteGrid(ctx, -4, -10, wingUp, gullPlumage);
+      if (stroke === 2) spriteGrid(ctx, -3, -5, wingDown, gullPlumage);
     }
     ctx.restore();
   };
