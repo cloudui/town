@@ -260,14 +260,41 @@ function seated(c, s, x, y, lift = 0, trim = 0) {
   c.drawImage(s.canvas, 21, trim, 4, h, left + 21, top - lift, 4, h);
 }
 
-export function company(c, p, sprites, geo, t, { scratch, chase, breath, reply, step, landing }, calm) {
+// Tuck the chin into the scarf and lift the shoulders in two short tremors.
+// Split at the scarf and the plain band of coat so the seat stays planted.
+const shiverFrames = [[0, 1], [-1, 2], [0, 2], [1, 1], [0, 1], [-1, 2], [0, 1], [0, 1]];
+function drawShiver(c, p, s, x, y, frame) {
+  const [dx, lift] = shiverFrames[frame];
+  const left = x - (s.w >> 1), top = y - s.h;
+  c.drawImage(s.canvas, 0, 0, s.w, 16 - lift, left + dx, top + 1, s.w, 16 - lift);
+  c.drawImage(s.canvas, 0, 17, s.w, 12, left, top + 17 - lift, s.w, 12);
+  const hem = 29 - lift;
+  c.drawImage(s.canvas, 0, hem, s.w, s.h - hem, left, top + hem, s.w, s.h - hem);
+
+  // A pair of little frost-colored ripples on either side of the coat.
+  c.save();
+  c.globalAlpha = Math.min(1, (frame + 1) / 2, (shiverFrames.length - frame) / 3);
+  for (const side of [-1, 1]) {
+    const u = x + side * (15 + lift), v = y - 18 - lift;
+    for (const [i, offset] of [0, 1, 1, 0, 0, 1, 1].entries()) {
+      R(c, u + offset * side, v + i, 1, 1, p.winter.frost);
+      if (i > 0 && i < 5) R(c, u + (offset + 3) * side, v + i, 1, 1, p.winter.snow[3]);
+    }
+  }
+  c.restore();
+}
+
+export function company(c, p, sprites, geo, t, { scratch, chase, shiver, breath, reply, step, landing }, calm) {
   const { center, seats, rail, bird } = geo;
   const x = center - 11, y = seats, cat = center + 15;
   const shadow = p.reading.dim;
   const swat = calm ? step?.scratch : scratch >= 0 && scratch < 400;
   const lean = step?.sound === "purr" && !sprites.keepercat.custom;
   oval(c, x, y, 18, 3, shadow);
-  seated(c, sprites.keeper, x - (swat && !calm ? 2 : 0), y);
+  const frame = calm ? 2 : Math.floor(shiver / 90);
+  if (shiver != null && frame < shiverFrames.length && !sprites.keeper.custom) {
+    drawShiver(c, p, sprites.keeper, x, y, frame);
+  } else seated(c, sprites.keeper, x - (swat && !calm ? 2 : 0), y);
   // A glimpse of the pier portrait in profile, tucked between the hat and scarf.
   if ((step?.turn || step?.chase) && !sprites.keeper.custom) {
     spriteGrid(c, x - 1, y - 28, [

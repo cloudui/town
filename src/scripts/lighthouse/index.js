@@ -215,7 +215,7 @@ export function startTrip(from, preview = false) {
     const running = calm ? (step?.chase ? chaseMs.still : chaseMs.end) : since(chase);
     view(elapsed - arrived, {
       index, step, landing: fadeIn, scratch: since(scratch), chase: chase == null ? null : running,
-      breath: since(breath), reply: since(reply),
+      shiver: step?.shiver ? elapsed - start : null, breath: since(breath), reply: since(reply),
     }, calm);
   }
 

@@ -114,7 +114,9 @@ export const lighthouse = {
     { me: "But it's going to fade once we go back to the dock." },
     { me: "Don't you agree?", turn: true },
     { chase: true },
-    { me: "Brr. It's cold. Guess we should go back soon.", breath: true },
+    { pause: 4 },
+    { me: "Brr.", shiver: true, breath: true },
+    { me: "It's cold. Guess we should go back soon." },
   ],
   // Paths under public/, e.g. "sounds/tide.ogg". Empty slots stay silent.
   sounds: {
