@@ -4,6 +4,7 @@
 import { links, site } from "../content/site.js";
 import descriptions from "../content/repos.json";
 import ClawMachine from "./ClawMachine.astro";
+import PixelLogo from "./PixelLogo.astro";
 import "../styles/mall.css";
 
 const { mall } = Astro.props;
@@ -28,22 +29,26 @@ const label = item => `${item.name}. ${item.desc}`;
   <div class="concourse">
     <div class="west">
       <div data-shop="github">
-        <a class="shop-sign" href={profile.href} {...ext} data-pick aria-label={label(profile)}>{profile.name}</a>
+        <a class="shop-sign" href={profile.href} {...ext} data-pick aria-label={label(profile)}>
+          {profile.name}<PixelLogo name="outbound" />
+        </a>
         <div class="models">
           {projects.map(project => (
             <a href={project.href} {...ext} data-pick aria-label={label(project)} data-model={project.model}></a>
           ))}
         </div>
       </div>
-      <a data-shop="x" href={note.href} {...ext} data-pick aria-label={`${links.x.label}. ${label(note)}`}></a>
+      <a data-shop="x" href={note.href} {...ext} data-pick aria-label={`${links.x.label}. ${label(note)}`}>
+        <PixelLogo name="outbound" />
+      </a>
       <a data-shop="linkedin" href={office.href} {...ext} data-pick aria-label={`${site.name}. ${label(office)}`}>
-        <span class="shop-sign">{office.name}</span>
+        <span class="shop-sign">{office.name}<PixelLogo name="outbound" /></span>
         <span class="nameplate">{site.name}</span>
       </a>
     </div>
     <div class="east">
       <a data-shop="blog" href={blog.href} {...ext} data-pick aria-label={label(blog)}>
-        <span class="shop-sign">{blog.name}</span>
+        <span class="shop-sign">{blog.name}<PixelLogo name="outbound" /></span>
       </a>
       <div data-shop="games" role="group" aria-label={mall.games}>
         <span class="shop-sign">{mall.games}</span>

@@ -1,9 +1,21 @@
-// Pixel art for the framed prints and the desktop in Kernel works.
+// Pixel art for Kernel works and the mall.
 // Each logo is a grid of characters: "." is empty, any other character is looked up
 // in `colors`. Every row must be the same length. `px` is the size of one cell on screen.
 // To add one: draw the grid here, then use its key as `logo` in a `jobs` entry in site.js.
 
 export const logos = {
+  outbound: {
+    colors: { a: "currentColor" },
+    rows: [
+      "..aaaaa",
+      "..aaaaa",
+      "...aaaa",
+      "..aa.aa",
+      ".aa..aa",
+      "aa.....",
+      "a......",
+    ],
+  },
   folder: {
     colors: { k: "#201930", o: "#d87740", y: "#ffbd51", h: "#ffe299", p: "#fff3d0" },
     rows: [

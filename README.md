@@ -145,7 +145,7 @@ Edit `panels.about.intro` and `panels.about.flavors` in `src/content/site.js`. E
 
 ## Mall
 
-Choose the roof or upper floor in the harbor to see the mall [in daylight](http://localhost:4321/?mode=day&panel=mall&season=base) or [on a December night](http://localhost:4321/?mode=night&panel=mall&season=christmas). The three street signs still go straight to their profiles. Inside, hover, focus or tap a display to read its caption. Follow the link in the caption or tap the display again. The GitHub sign opens the profile and the Blog door goes straight to the blog. Each Arcade cabinet links out separately. The Directory button keeps its quick list.
+Choose the roof or upper floor in the harbor to see the mall [in daylight](http://localhost:4321/?mode=day&panel=mall&season=base) or [on a December night](http://localhost:4321/?mode=night&panel=mall&season=christmas). The three street signs still go straight to their profiles. Inside, brass arrows mark the four linked shop signs. Hover, focus or tap a display to light it up and read its caption. Follow the link in the caption or tap the display again. The GitHub sign opens the profile and each drawer opens the project above it. The Blog door goes straight to the blog. The Directory button keeps its quick list.
 
 Pick four repositories in `panels.mall.projects` in `src/content/site.js`, in shelf order. Set each `name` to the GitHub repository name, pick a `model` (`gpu`, `computer`, `camp` or `lighthouse`) and give it a `title` and a short `desc` for the caption. Leave `desc` out to show the GitHub description instead. Edit the other captions in `panels.mall` and profile addresses in `links`.
 

@@ -116,7 +116,7 @@ function github(c, p, w, projects) {
   plate(c, 34, 2, 94, 22, ink, 4);
   plate(c, 35, 3, 92, 19, brass[2], 3);
   plate(c, 36, 4, 90, 17, velvet[0]);
-  shingle(c, 55, 3, "gh", cream);
+  shingle(c, 52, 3, "gh", cream);
   for (const x of [12, 149]) stud(c, p, x, 12);
 }
 
@@ -124,7 +124,7 @@ function noticeboard(c, p, w) {
   const { brass, pages, cloth, binding, shade, shadow } = p.reading;
   const mid = w / 2, edge = w < 60 ? 3 : 6;
   trim(c, 2, 0, w - 4, 106, cloth.wine[1], cloth.wine[2], cloth.wine[0]);
-  shingle(c, mid, 4, "x", cream);
+  shingle(c, mid - 5, 4, "x", cream);
   wood(c, edge, 24, w - 2 * edge, 58);
   const cork = w - 2 * (edge + 4);
   R(c, edge + 3, 27, cork + 2, 51, brass[0]);

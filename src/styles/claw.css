@@ -37,8 +37,11 @@
 .crane-controls button {
   position: relative; display: grid; place-items: center; background: var(--key);
   color: var(--outline); border-radius: .8cqw; font-size: 5.3cqw; font-weight: 700;
-  box-shadow: inset 0 1.2cqw var(--lip), 0 0 0 .65cqw var(--outline),
-    0 1.8cqw var(--base), 0 2.5cqw var(--outline);
+  /* One outline around the face and its two-pixel lower bevel. */
+  --depth: .9cqw;
+  padding-bottom: var(--depth);
+  box-shadow: inset 0 .45cqw var(--lip), inset 0 calc(-1 * var(--depth)) var(--base),
+    0 0 0 .45cqw var(--outline);
   touch-action: none;
 }
 .crane-controls button::before { content: ""; position: absolute; inset: -2cqw -1.2cqw -3cqw; }
@@ -47,9 +50,8 @@
 .crane-controls .crane-drop { --key: #ffb347; --lip: #fff2a4; --base: #bb4c2a; }
 .crane-controls button:not([aria-disabled="true"]):hover { filter: brightness(1.1); }
 .crane-controls button:not([aria-disabled="true"]):is(:active, .pressed) {
-  transform: translateY(1.2cqw);
-  box-shadow: inset 0 .6cqw var(--lip), 0 0 0 .65cqw var(--outline),
-    0 .6cqw var(--base), 0 1.3cqw var(--outline);
+  margin-top: .6cqw;
+  --depth: .3cqw;
 }
 .crane-controls [aria-disabled="true"] { cursor: default; filter: saturate(.55); }
 .crane:has([aria-disabled="true"]) .crane-glass { cursor: default; }

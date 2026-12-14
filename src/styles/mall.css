@@ -46,24 +46,44 @@
   font: 600 max(14px, calc(9.6 * var(--u)))/1 var(--pixel); text-shadow: 0 var(--u) var(--shade);
 }
 .mall [data-shop="github"] .shop-sign {
-  inset-inline: 20%; padding-left: calc(16 * var(--u)); font-size: max(17px, calc(11.5 * var(--u)));
+  inset-inline: 20%; padding-left: calc(23 * var(--u)); font-size: max(17px, calc(11.5 * var(--u)));
 }
 .mall .models {
   position: absolute; inset: calc(33 * var(--u)) calc(9 * var(--u)) auto;
-  height: calc(44 * var(--u)); display: grid; grid-template-columns: repeat(4, 1fr);
+  height: calc(65 * var(--u)); display: grid; grid-template-columns: repeat(4, 1fr);
 }
 .mall .cabinets {
   position: absolute; inset: calc(32 * var(--u)) calc(3 * var(--u)) 0;
   display: grid; grid-template-columns: repeat(3, 1fr);
 }
-.mall :is(.models, .cabinets) a { position: relative; }
-.mall :is(.models, .cabinets) .on::before {
-  content: ""; position: absolute; inset: 0;
-  background: radial-gradient(ellipse at 50% 85%, var(--shelf-light), transparent 72%);
+/* Only the four linked shop signs carry brass arrows. */
+.mall .shop-sign { grid-auto-flow: column; align-items: center; gap: calc(3 * var(--u)); }
+.mall .pxlogo {
+  width: calc(7 * var(--u)); height: auto; color: var(--gold);
+  shape-rendering: crispEdges; filter: drop-shadow(0 var(--u) var(--shade));
+  pointer-events: none;
 }
-.mall .cabinets .on::before {
-  background: radial-gradient(ellipse at 50% 38%, var(--shelf-light), transparent 68%);
+.mall [data-shop="x"] .pxlogo {
+  position: absolute; left: calc(50% + 7 * var(--u)); top: calc(10 * var(--u));
 }
+.mall .on .pxlogo { color: var(--warm); filter: drop-shadow(0 0 calc(2 * var(--u)) var(--shine)); }
+/* Pool the light over the selected display, keeping adjacent links dark. */
+.mall [data-shop="x"] { --spot: 50% 46%; }
+.mall [data-shop="linkedin"] { --spot: 30% 54%; }
+.mall [data-shop="blog"] { --spot: 74% 56%; }
+.mall .concourse a.on:not([data-model]) {
+  background: radial-gradient(ellipse closest-side at var(--spot, center), var(--shelf-light), transparent);
+}
+/* Brighten the canvas through the active link. Stop at the shelf so the
+   drawers stay in shadow even though they also open the project. */
+.mall [data-model] { position: relative; }
+.mall [data-model].on::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  -webkit-backdrop-filter: brightness(1.3);
+  backdrop-filter: brightness(1.3);
+  mask-image: radial-gradient(ellipse closest-side, black 65%, transparent);
+}
+.mall .models .on::before { bottom: calc(26 * var(--u)); }
 .mall .nameplate {
   top: calc(79 * var(--u)); height: calc(13 * var(--u)); white-space: nowrap;
   color: var(--inked); text-shadow: none; font: 500 max(11px, calc(7.6 * var(--u)))/1 var(--pixel);
@@ -72,13 +92,13 @@
   color: var(--inked); text-shadow: none; top: calc(45 * var(--u)); height: calc(22 * var(--u));
   font: 500 max(10px, calc(6.8 * var(--u)))/1 var(--pixel); padding-inline: 11%;
 }
-.mall [data-shop="blog"] .shop-sign { padding-left: calc(15 * var(--u)); }
+.mall [data-shop="blog"] .shop-sign { padding-left: calc(24 * var(--u)); }
 .mall [data-shop="games"] .shop-sign { color: var(--games); }
 [data-mode="night"] .mall [data-shop="games"] .shop-sign {
   text-shadow: 0 var(--u) #b33257, 0 0 calc(4 * var(--u)) #ff583e;
 }
 .mall [data-pick].on, .mall [data-pick].on .shop-sign { color: var(--gold); }
-.mall [data-pick].on::after {
+.mall :is([data-shop], .shop-sign, .claw-entry).on::after {
   content: ""; position: absolute; left: 50%; bottom: calc(3 * var(--u));
   transform: translateX(-50%); background: var(--gold);
   width: calc(12 * var(--u)); height: calc(2 * var(--u));
@@ -115,6 +135,7 @@
   .concourse { grid-template-columns: 1fr; row-gap: calc(37 * var(--u)); }
   .concourse .west { grid-template-columns: 162fr 40fr 58fr; }
   .concourse .east { grid-template-columns: 96fr 126fr 38fr; }
+  .mall [data-shop="linkedin"] .shop-sign { gap: calc(2 * var(--u)); font-size: max(12px, calc(10.3 * var(--u))); }
   .mall .claw-entry { right: calc(8 * var(--u)); }
   .mall .blurbs { width: 98%; min-height: max(72px, calc(40 * var(--u))); font-size: max(15px, calc(9 * var(--u))); }
 }
