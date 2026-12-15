@@ -10,7 +10,8 @@
     "prebuild": "npm run books && npm run repos",
     "build": "astro build",
     "preview": "astro preview",
-    "og": "node scripts/og-image.mjs"
+    "og": "node scripts/og-image.mjs",
+    "sounds": "node scripts/sounds.mjs"
   },
   "dependencies": {
     "@fontsource/figtree": "^5.3.0",

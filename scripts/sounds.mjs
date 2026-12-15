@@ -1,0 +1,134 @@
+// Cuts and levels the lighthouse recordings into public/sounds/.
+// Run on a Mac with `npm run sounds` or `node scripts/sounds.mjs <folder of recordings>`.
+// It decodes and encodes with afconvert, which ships with macOS, so there is nothing to install.
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
+import { join } from "node:path";
+
+// One entry per slot in `lighthouse.sounds`. Times are seconds into the recording.
+//   loop:     seconds of the end blended back into the start, so the cut repeats without a seam
+//   fade:     seconds of fade in and fade out, for a sound that plays once
+//   highpass: removes rumble below this many Hz
+//   even:     pulls quiet and loud stretches toward each other. 1 leaves them alone, 2 halves the gap.
+//   rms:      average loudness of the result in dB. Lower is quieter.
+//   peak:     loudest point in dB, for a short sound where the average means little
+//   kbps:     size of the saved file
+const cuts = {
+  water: { from: "waves.mp3", start: 51.5, end: 92.5, loop: 3, even: 2.6, rms: -30, kbps: 96 },
+  snow: { from: "snow.mp3", start: 12, end: 40, loop: 3, highpass: 90, rms: -36, kbps: 64 },
+  purr: { from: "purr.mp3", start: 2.33, end: 5.2, fade: [0.06, 0.7], highpass: 30, rms: -24, kbps: 64 },
+  mouse: { from: "mouse.mp3", start: 4.12, end: 4.64, fade: [0.005, 0.02], peak: -10, kbps: 64 },
+};
+
+const source = process.argv[2] ?? join(homedir(), "Downloads", "sounds");
+const out = new URL("../public/sounds/", import.meta.url).pathname;
+const work = mkdtempSync(join(tmpdir(), "sounds-"));
+const gain = db => 10 ** (db / 20), toDb = x => 20 * Math.log10(Math.max(x, 1e-9));
+
+function readWav(path) {
+  const b = readFileSync(path);
+  let at = 12, rate, count, data;
+  while (at < b.length - 8) {
+    const id = b.toString("ascii", at, at + 4), size = b.readUInt32LE(at + 4);
+    if (id === "fmt ") { count = b.readUInt16LE(at + 10); rate = b.readUInt32LE(at + 12); }
+    if (id === "data") { data = b.subarray(at + 8, at + 8 + size); break; }
+    at += 8 + size + (size & 1);
+  }
+  const frames = data.length / 2 / count;
+  const channels = Array.from({ length: count }, () => new Float32Array(frames));
+  for (let i = 0; i < frames; i++) for (let c = 0; c < count; c++) channels[c][i] = data.readInt16LE((i * count + c) * 2) / 32768;
+  return { rate, channels };
+}
+
+function writeWav(path, rate, channels) {
+  const frames = channels[0].length, count = channels.length, bytes = frames * count * 2;
+  const b = Buffer.alloc(44 + bytes);
+  b.write("RIFF", 0); b.writeUInt32LE(36 + bytes, 4); b.write("WAVEfmt ", 8);
+  b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(count, 22); b.writeUInt32LE(rate, 24);
+  b.writeUInt32LE(rate * count * 2, 28); b.writeUInt16LE(count * 2, 32); b.writeUInt16LE(16, 34);
+  b.write("data", 36); b.writeUInt32LE(bytes, 40);
+  for (let i = 0; i < frames; i++) for (let c = 0; c < count; c++)
+    b.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(channels[c][i] * 32767))), 44 + (i * count + c) * 2);
+  writeFileSync(path, b);
+}
+
+// A two-pole Butterworth high-pass.
+function highpass(x, rate, hz) {
+  const w = 2 * Math.PI * hz / rate, cos = Math.cos(w), alpha = Math.sin(w) / Math.SQRT2, a0 = 1 + alpha;
+  const b0 = (1 + cos) / 2 / a0, b1 = -(1 + cos) / a0, a1 = -2 * cos / a0, a2 = (1 - alpha) / a0;
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  return x.map(v => {
+    const y = b0 * v + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2;
+    x2 = x1; x1 = v; y2 = y1; y1 = y;
+    return y;
+  });
+}
+
+function measure(channels) {
+  let sum = 0, peak = 0;
+  for (const x of channels) for (const v of x) { sum += v * v; peak = Math.max(peak, Math.abs(v)); }
+  return { rms: toDb(Math.sqrt(sum / channels.length / channels[0].length)), peak: toDb(peak) };
+}
+
+// Rides the level slowly, so a lull between waves does not drop to silence and a big one does not jump out.
+function even(channels, rate, ratio) {
+  const hop = Math.round(rate / 4), frames = channels[0].length, steps = Math.ceil(frames / hop);
+  const loud = new Float64Array(steps);
+  for (let k = 0; k < steps; k++) {
+    let sum = 0, n = 0;
+    for (let i = Math.max(0, (k - 2) * hop); i < Math.min(frames, (k + 3) * hop); i++, n++) for (const x of channels) sum += x[i] * x[i];
+    loud[k] = toDb(Math.sqrt(sum / n / channels.length));
+  }
+  const middle = measure(channels).rms;
+  const lift = Array.from(loud, (_, k) => {
+    let sum = 0, n = 0;
+    for (let j = Math.max(0, k - 4); j <= Math.min(steps - 1, k + 4); j++, n++) sum += loud[j];
+    return Math.max(-9, Math.min(9, (middle - sum / n) * (1 - 1 / ratio)));
+  });
+  return channels.map(x => x.map((v, i) => {
+    const at = Math.min(i / hop, steps - 1), k = Math.floor(at), next = Math.min(k + 1, steps - 1);
+    return v * gain(lift[k] + (lift[next] - lift[k]) * (at - k));
+  }));
+}
+
+// Blends the last `seconds` into the first, at equal power, and drops them from the end.
+function seamless(x, rate, seconds) {
+  const blend = Math.round(seconds * rate), length = x.length - blend, y = x.slice(0, length);
+  for (let i = 0; i < blend; i++) {
+    const turn = i / blend * Math.PI / 2;
+    y[i] = x[i] * Math.sin(turn) + x[length + i] * Math.cos(turn);
+  }
+  return y;
+}
+
+function fade(x, rate, [rise, fall]) {
+  const up = Math.round(rise * rate), down = Math.round(fall * rate);
+  return x.map((v, i) => v * Math.min(1, i / up, (x.length - 1 - i) / down) ** 2);
+}
+
+mkdirSync(out, { recursive: true });
+for (const [name, cut] of Object.entries(cuts)) {
+  const raw = join(work, name + "-raw.wav"), cooked = join(work, name + ".wav"), file = join(out, name + ".m4a");
+  execFileSync("afconvert", ["-f", "WAVE", "-d", "LEI16", join(source, cut.from), raw]);
+  const { rate, channels: whole } = readWav(raw);
+  let channels = whole.map(x => x.slice(Math.round(cut.start * rate), Math.round(cut.end * rate)));
+  if (cut.highpass) {
+    // Filter from two seconds early, so the filter has settled by the first sample kept.
+    const lead = Math.min(Math.round(cut.start * rate), 2 * rate);
+    channels = whole.map(x => highpass(x.slice(Math.round(cut.start * rate) - lead, Math.round(cut.end * rate)), rate, cut.highpass).slice(lead));
+  }
+  if (cut.even) channels = even(channels, rate, cut.even);
+  if (cut.loop) channels = channels.map(x => seamless(x, rate, cut.loop));
+  if (cut.fade) channels = channels.map(x => fade(x, rate, cut.fade));
+  const before = measure(channels);
+  let lift = cut.peak != null ? cut.peak - before.peak : cut.rms - before.rms;
+  // Never let the loudest point clip.
+  lift = Math.min(lift, -1 - before.peak);
+  channels = channels.map(x => x.map(v => v * gain(lift)));
+  writeWav(cooked, rate, channels);
+  execFileSync("afconvert", ["-f", "m4af", "-d", "aac", "-b", String(cut.kbps * 1000), cooked, file]);
+  const after = measure(channels), seconds = channels[0].length / rate;
+  console.log(`${name.padEnd(6)} ${seconds.toFixed(2).padStart(6)} s  ${(lift >= 0 ? "+" : "") + lift.toFixed(1)} dB  average ${after.rms.toFixed(1)} dB  peak ${after.peak.toFixed(1)} dB  ${Math.round(statSync(file).size / 1024)} KB`);
+}
+rmSync(work, { recursive: true });

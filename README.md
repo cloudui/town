@@ -29,7 +29,9 @@ The view back to town is drawn in `src/scripts/lighthouse/shore.js`. The `street
 
 Edit `lighthouse` in `src/content/site.js`. Each `script` entry holds one speaker's line or a stage direction. Set `typing` in letters per second. `linger` is how long a finished line stays, in milliseconds: a base, plus an amount per letter. The cat's lines appear a word at a time and use `catLinger`. A `pause` is in seconds. Use `scratch: true` on a hiss, `{ chase: true }` for the mouse, and `turn: true` to look toward the cat. On “Brr.”, `shiver: true` lifts the shoulders and `breath: true` adds the mist and plays the breath sound.
 
-For audio, put recordings under `public/sounds/` and fill in paths such as `water: "sounds/water.mp3"` in `lighthouse.sounds`. No leading slash. Empty slots stay silent. Audio starts with the boat gesture and stops when you leave. Mute lasts until the page reloads.
+For audio, put recordings under `public/sounds/` and fill in paths such as `water: "sounds/water.m4a"` in `lighthouse.sounds`. No leading slash. Empty slots stay silent. Audio starts with the boat gesture and stops when you leave. Mute lasts until the page reloads.
+
+The water, snow, purr and mouse sounds are cut from longer recordings by `scripts/sounds.mjs`. The recordings stay out of the repo, in `~/Downloads/sounds` unless you pass another folder. Each entry in `cuts` at the top of that file says where a cut starts and ends and how loud it comes out. Change `rms` to make a sound louder or quieter, then run `npm run sounds` on a Mac and reload the page.
 
 | Cue | Slots |
 | --- | --- |
@@ -136,7 +138,7 @@ During the transition it's fine to use downloaded art. Prefer CC0 or clearly lic
 
 | File | Source | License |
 | --- | --- | --- |
-| _none yet_ | | |
+| `public/sounds/water.m4a`, `snow.m4a`, `purr.m4a`, `mouse.m4a` | [Pixabay](https://pixabay.com/sound-effects/) sound effects, cut and levelled by `scripts/sounds.mjs` | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
 
 ## Ice cream stand
 
