@@ -68,7 +68,7 @@ function gpuGift(c, p, x, y) {
   // Same shroud and twin fans as the PC, with a bare bracket and gold PCIe contacts.
   c.save();
   c.translate(x - 24, y - 28);
-  const { gold, red, snow } = p.winter;
+  const { gold, snow } = p.winter;
   oval(c, 24, 27, 24, 3, p.reading.shadow);
   R(c, 2, 5, 3, 23, snow[1]);
   R(c, 0, 5, 5, 2, snow[4]);
@@ -77,16 +77,12 @@ function gpuGift(c, p, x, y) {
   for (let i = 9; i < 33; i += 2) R(c, i, 26, 1, 2, gold[3]);
   graphics(c, !p.day);
   for (const u of [13, 35]) fan(c, u, 16, 0);
-  R(c, 21, 7, 6, 19, red[1]);
-  R(c, 22, 7, 4, 18, red[2]);
-  R(c, 22, 7, 1, 18, red[3]);
-  bow(c, p, 24, 7);
   c.restore();
 }
 
 // Leave room for the branches above the card in the narrower office.
 function smallGpuGift(c, p, x, y) {
-  const { red, snow, gold } = p.winter;
+  const { snow, gold } = p.winter;
   oval(c, x, y, 17, 2, p.reading.shadow);
   R(c, x - 16, y - 15, 32, 14, ink);
   R(c, x - 15, y - 14, 30, 12, snow[1]);
@@ -102,9 +98,36 @@ function smallGpuGift(c, p, x, y) {
     }
     R(c, u - 1, y - 9, 2, 2, snow[3]);
   }
-  R(c, x - 2, y - 15, 4, 14, red[2]);
-  R(c, x - 2, y - 15, 1, 14, red[3]);
-  bow(c, p, x, y - 15);
+}
+
+// Lift the ribbon free, then let the bow tumble onto the floor beside the GPU.
+export function gpuRibbon(c, p, compact, t) {
+  const { red, gold } = p.winter;
+  const x = compact ? 140 : 431, y = 120, h = compact ? 15 : 21;
+  const u = x + Math.round((compact ? 20 : 26) * t);
+  const v = y - h + Math.round(t * (h + 2) - 88 * t * (1 - t));
+  const length = Math.round((h - 1) * (1 - 3 * t));
+  if (length > 0) {
+    if (!compact) R(c, x - 3, y - h, 6, length + 1, red[1]);
+    R(c, x - 2, y - h, 4, length, red[2]);
+    R(c, x - 2, y - h, 1, length, red[3]);
+  }
+  if (t > 0) {
+    const tail = Math.round(4 * Math.sin(Math.PI * t));
+    for (const d of [-1, 1]) {
+      R(c, u + d * 2 - 1, v, 3, 3 + tail, red[1]);
+      R(c, u + d * 3 - 1, v + 1, 2, 2 + tail, red[2]);
+    }
+    if (t === 1) oval(c, u, v + 3, 8, 1, p.reading.shadow);
+    for (const [dx, delay] of [[-10, .15], [5, .32], [13, .45]]) {
+      const size = Math.round(3 - Math.abs(t - delay - .18) * 16);
+      if (size < 1) continue;
+      const top = y - h - Math.round((t - delay) * 25);
+      R(c, x + dx - size, top, size * 2 + 1, 1, gold[2]);
+      R(c, x + dx, top - size, 1, size * 2 + 1, cream);
+    }
+  }
+  bow(c, p, u, v);
 }
 
 // The rooms darken the wall and furniture after painting. Save the bulbs in

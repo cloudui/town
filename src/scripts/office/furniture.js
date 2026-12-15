@@ -125,6 +125,17 @@ export function plant(c, x, y, s = 1) {
   trim(c, x - 9 * s, y - 12 * s, 18 * s, 5 * s, "#cd6742", "#ffcb86");
 }
 
+// The same camera sits on the PC when the bookcase is out of view.
+export function camera(c, x, y) {
+  trim(c, x, y - 13, 22, 13, "#4c475e", "#a3acba");
+  R(c, x + 5, y - 16, 9, 4, edge);
+  oval(c, x + 10, y - 7, 6, 6, edge);
+  oval(c, x + 10, y - 7, 5, 5, "#a1a2b1");
+  oval(c, x + 10, y - 7, 4, 4, "#2a3853");
+  R(c, x + 8, y - 9, 2, 2, "#bdf8ef");
+  R(c, x + 16, y - 11, 3, 2, "#ffce91");
+}
+
 // A palm-sized llama plush with a red scarf.
 export function llama(c, x, y, night) {
   oval(c, x + 9, y - 1, 9, 1, "#1a122670");

@@ -1,7 +1,7 @@
 // The foreground of Kernel works. All positions are relative to the desk area.
 import { R } from "../pixel.js";
 import { oval, line, poly, light } from "../harbor/pixels.js";
-import { trim, wood, drawer, stack, wash, llama, edge, gold, cream } from "./furniture.js";
+import { trim, wood, drawer, stack, wash, llama, camera, edge, gold, cream } from "./furniture.js";
 import { computer, animateComputer, pc } from "./computer.js";
 import { christmas } from "../season.js";
 import { cocoa, cookies, indoorTree, stockings } from "../christmas/rooms.js";
@@ -280,7 +280,10 @@ export function desk(c, p, compact, lights) {
     if (compact) stockings(c, p, 263, 78);
   } else popcorn(c, night);
   // The bookshelves are out of frame on phones.
-  if (compact) llama(c, pc.x + 23, pc.y, night);
+  if (compact) {
+    llama(c, pc.x + 23, pc.y, night);
+    camera(c, pc.x + 44, pc.y);
+  }
   accessories(c, p);
   chair(c);
   if (night) {

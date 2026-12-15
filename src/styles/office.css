@@ -26,16 +26,21 @@
 .room-open .close:hover { color: white; background: #85403c; }
 .room-open .close:focus-visible, .office button:focus-visible { outline: 3px dashed #fff6b0; outline-offset: 4px; }
 .office h2 {
-  position: absolute; left: 50%; transform: translateX(-50%); top: 2.35cqw; margin: 0;
+  position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); top: 2.35cqw; margin: 0;
   white-space: nowrap; font: 700 2.55cqw/1 var(--pixel); color: #fff1c4;
   display: flex; gap: .3em; align-items: center;
   text-shadow: 0 2px #743545;
 }
-.office h2 svg { width: 1.04em; height: auto; shape-rendering: crispEdges; }
+.office-cube, .office-camera, .gpu-gift {
+  background: none; padding: 0; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.office-cube { position: relative; font: inherit; width: 1.04em; }
+.office-cube::before { content: ""; position: absolute; inset: -10px; }
+.office-cube:hover { filter: brightness(1.2); }
 .portraits {
   --dot: .21cqw;
   position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6.25cqw;
-  margin-inline: 18.75cqw; padding: 8.5cqw 0 2.4cqw; z-index: 1;
+  margin-inline: 18.75cqw; padding: 8.5cqw 0 2.4cqw; z-index: 2;
 }
 .portrait { position: relative; }
 .pick-job {
@@ -65,8 +70,8 @@
 }
 .pick-job:is([aria-expanded=true], :hover) .plaque { border-color: #ffe694; color: #fffbdc; }
 .pick-job:focus-visible { outline-offset: 7px; }
-.caption {
-  position: absolute; z-index: 2; top: calc(100% + 14px); left: 50%; transform: translateX(-50%);
+.caption, .gift-note {
+  position: absolute; z-index: 2;
   width: clamp(270px, 24cqw, 380px); padding: .8em 1em; text-align: center; text-wrap: balance;
   font: 400 clamp(16px, 1.3cqw, 21px)/1.22 var(--pixel);
   --note: #fff6dc; --rim: #e9a460; color: #493039; background: var(--note);
@@ -74,9 +79,10 @@
     0 0 0 2px var(--rim), 5px 0 var(--rim), -5px 0 var(--rim), 0 -5px var(--rim), 0 5px var(--rim),
     0 0 0 4px #271b35, 7px 0 #271b35, -7px 0 #271b35, 0 -7px #271b35, 0 9px #271b35;
 }
-[data-mode="night"] .caption { --note: #1e213c; --rim: #e4ae75; color: #fff0c8; }
+[data-mode="night"] :is(.caption, .gift-note) { --note: #1e213c; --rim: #e4ae75; color: #fff0c8; }
+.caption { top: calc(100% + 14px); left: 50%; transform: translateX(-50%); }
 .caption::before { content: ""; position: absolute; inset: -19px 0 100%; }
-.caption::after {
+.caption::after, .gift-note::after {
   content: ""; position: absolute; bottom: calc(100% + 4px); left: var(--tail, 50%);
   width: 5px; height: 5px; background: var(--rim);
   box-shadow: -5px 0 var(--rim), 5px 0 var(--rim), 0 -5px var(--rim);
@@ -107,6 +113,51 @@
 .monitor span { position: absolute; inset: 8% 0 auto; text-shadow: 1px 2px #162139; }
 .monitor:hover, .monitor:focus-visible { background: #55ffe21c; box-shadow: 0 0 0 .4cqw #adffde, 0 0 2cqw #6bffe483; }
 .monitor:hover span, .monitor:focus-visible span { text-decoration: underline; text-underline-offset: .2em; }
+
+/* Center each hit area on the drawing, with extra room for a fingertip. */
+.office-camera, .gpu-gift {
+  position: absolute; transform: translate(-50%, -50%); min-width: 40px; min-height: 40px;
+}
+.office-camera { left: 88.96%; top: 25cqw; width: 5cqw; height: 4cqw; z-index: 1; }
+.gpu-gift { left: 89.79%; top: 78.68%; width: 10cqw; height: 6.25cqw; }
+.gift-note {
+  bottom: calc(33% + 14px); right: 4.5cqw; width: clamp(208px, 19cqw, 300px); padding: .7em;
+  --tail: calc(100% - 5.7cqw);
+}
+.gift-note::after { top: calc(100% + 4px); bottom: auto; transform: rotate(180deg); }
+.gift-note span { display: block; }
+.gift-note strong { display: block; margin-top: .4em; color: var(--accent); }
+
+/* The shelf camera produces a small instant print. The whole print puts it away. */
+.snapshot {
+  width: min(80vw, 68dvh, 348px); margin: auto; padding: 0; border: none; overflow: visible;
+  background: transparent; --paper: #fff4d9; --lip: #d8b9a0; transform: rotate(-1.5deg);
+}
+.snapshot::backdrop { background: #100d25a6; }
+.snapshot button {
+  display: block; width: 100%; background: var(--paper); border: 0; padding: 5% 5% 0;
+  color: var(--timber); font: 400 clamp(18px, 4.2dvh, 26px)/1 var(--pixel); cursor: pointer;
+  box-shadow: inset 0 3px #fffcef, 0 4px var(--lip), 0 0 0 3px var(--timber),
+    0 4px 0 3px var(--timber), 0 12px 0 2px #110e2459;
+}
+.snapshot canvas { outline: 2px solid var(--timber); }
+#snapshot-caption { display: block; padding: .6em 0 .75em; }
+@media (prefers-reduced-motion: no-preference) {
+  .office-camera:has(~ .snapshot[open])::after {
+    content: ""; position: absolute; left: 76%; top: 39%; width: 6px; height: 6px;
+    transform: translate(-50%, -50%); background: white; pointer-events: none;
+    box-shadow: 0 0 6px 5px white, 0 0 26px 20px #fffbd9, 0 0 62px 44px #ffedb48f;
+    animation: shutter 260ms ease-out forwards;
+  }
+  .snapshot[open]::backdrop { animation: expose 400ms ease-out; }
+  .snapshot[open] button { animation: print-photo 300ms 140ms ease-out backwards; }
+  .snapshot[open] canvas { animation: develop 560ms 180ms ease-out backwards; }
+  .gift-note.unwrap { animation: print-photo 160ms 560ms ease-out backwards; }
+}
+@keyframes shutter { to { opacity: 0; } }
+@keyframes expose { from { background: #fff7d759; } 35% { background: transparent; } }
+@keyframes print-photo { from { opacity: 0; transform: translateY(1em); } }
+@keyframes develop { from { opacity: .05; } }
 @media (max-width: 800px) {
   .room-open .card { width: min(100%, 620px); }
   .room-open .close { top: 12px; right: 4%; font-size: 14px; padding-inline: 8px; }
@@ -122,6 +173,9 @@
   .portrait:first-child .caption { --tail: 12%; }
   .portrait:last-child .caption { --tail: 88%; }
   .desk { height: 45.333cqw; }
+  .office-camera { left: 86.67%; top: calc(100% - 35cqw); width: 8cqw; height: 6cqw; }
+  .gpu-gift { left: 16.67%; top: 80.88%; width: 12cqw; height: 8cqw; }
+  .gift-note { left: 6cqw; right: auto; bottom: calc(28% + 14px); --tail: 10.67cqw; }
   .advent-date { left: 58.667%; width: 13%; font-size: 2.78cqw; }
   .monitor { left: 24.33%; width: 31.33%; font-size: max(11px, 2.8cqw); }
 }

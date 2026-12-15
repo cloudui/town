@@ -9,6 +9,7 @@ import { paintPrint } from "./prints.js";
 import { room, lighting, windowWeather } from "./room.js";
 import { desk, animateDesk } from "./desk.js";
 import { setupDesktop } from "./desktop.js";
+import { setupProps } from "./props.js";
 import { christmas } from "../season.js";
 import { localDay, adventCalendar } from "../christmas/calendar.js";
 import { lightRoom } from "../christmas/rooms.js";
@@ -77,6 +78,7 @@ export function enterOffice(office) {
   const canvas = office.querySelector(".room");
   const ctx = canvas.getContext("2d");
   const desktop = setupDesktop(office);
+  const props = setupProps(office, () => draw(0));
 
   let scene,
     frame,
@@ -89,6 +91,7 @@ export function enterOffice(office) {
     ctx.save();
     ctx.translate(compact ? -90 : 0, base);
     animateDesk(ctx, time, scene.palette);
+    props.draw(ctx, compact, scene.palette);
     // The window seat is out of frame on phones, so she sits by the drawers.
     if (!scene.cat.custom) officeCat(ctx, compact ? 339 : 33, compact ? 120 : 59, scene.palette, time);
     ctx.restore();
@@ -148,6 +151,7 @@ export function enterOffice(office) {
     const date = office.querySelector(".advent-date");
     stopDay = localDay(day => {
       today = day;
+      props.setDay(day);
       date.hidden = false;
       date.dateTime = "12-" + String(day).padStart(2, "0");
       date.textContent = december.date(day);
@@ -168,6 +172,7 @@ export function enterOffice(office) {
     cancelAnimationFrame(frame);
     leaveGallery();
     desktop.stop();
+    props.stop();
     stopDay?.();
     resize.disconnect();
     mode.disconnect();

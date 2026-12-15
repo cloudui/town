@@ -58,7 +58,13 @@ export const december = {
   postbox: "A snowy red postbox with two lanterns and my cat on top in a Santa hat.",
   photos: "A camera above velvet curtains, prints pegged under Christmas lights and my cat beside a little fir.",
   contact: "I’m collecting Santa’s mail this month. Letters and regular email both come to me.",
-  work: "My office with three framed prints, hot chocolate and a tuxedo cat in a Santa hat. There’s a gift-wrapped GPU under the tree.",
+  work: "My office with three framed prints, hot chocolate and a tuxedo cat in a Santa hat. There’s a GPU under the tree.",
+  gift: "Present under the tree",
+  wait: "Hey! No peeking until Christmas.",
+  santa: ["Ho ho ho!", "One night to deliver all the presents.", "Eleven months to find this GPU."],
+  signed: "Santa",
+  snapshot: "My cat in her Santa hat, looking horrified. There are cookie crumbs on her chin.",
+  caption: "What cookie?",
   writing: "Two bookcases flank an open book. A cat in a Santa hat reads beside a little Christmas tree and presents.",
   preview: "A snowy pixel harbor at night, with Christmas lights, a glowing tree and a cat in a Santa hat on the pier.",
 };
@@ -138,6 +144,12 @@ export const panels = {
     back: "Harbor",
     monitor: "Projects",
     desktop: "Back to desk",
+    cube: "Turn the cube",
+    solved: "Cube face solved!",
+    camera: "Take a picture",
+    snapshot: "My cat staring in panic at the camera, one paw in the popcorn.",
+    caption: "What popcorn?",
+    putAway: "Put the photo away",
     // Framed prints with a landmark, company plaque and pop-up details.
     //   logo:   a key in src/content/logos.js (pixel art)
     //   role:   the job title shown in the note. Use title for its full accessible name.

@@ -4,7 +4,7 @@ import { christmas } from "../season.js";
 import { indoorGarland, roomBulb, stockings } from "../christmas/rooms.js";
 import { officeFrost, windowSnow } from "../christmas/windows.js";
 import { line, oval, poly, light, pick, ink } from "../harbor/pixels.js";
-import { trim, wood, wash, plant, books, stack, vine, drawer, llama, edge, gold, cream } from "./furniture.js";
+import { trim, wood, wash, plant, books, stack, vine, drawer, llama, camera, edge, gold, cream } from "./furniture.js";
 
 export function structure(c, w, h, p, roof = p.jade) {
   const night = !p.day;
@@ -247,13 +247,7 @@ function bookcase(c, base, night) {
         trim(c, 436, y - 23, 18, 23, "#ffe7af");
         wash(c, 439, y - 20, 12, 15, "#ffa38c", "#ffd791", "#4d829c");
         oval(c, 446, y - 15, 2, 2, cream);
-        trim(c, 416, y - 13, 22, 13, "#4c475e", "#a3acba");
-        R(c, 421, y - 16, 9, 4, edge);
-        oval(c, 426, y - 7, 6, 6, edge);
-        oval(c, 426, y - 7, 5, 5, "#a1a2b1");
-        oval(c, 426, y - 7, 4, 4, "#2a3853");
-        R(c, 424, y - 9, 2, 2, "#bdf8ef");
-        R(c, 432, y - 11, 3, 2, "#ffce91");
+        camera(c, 416, y);
         break;
       case 2:
         if (christmas) break; // Leave space for both stockings.

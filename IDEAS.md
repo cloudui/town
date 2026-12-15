@@ -6,7 +6,6 @@ Things Eric liked the sound of but hasn't decided to build. Nothing here is a pl
 
 - **A Chess960 board.** A small chessboard somewhere in the harbor or the Library that shows a different valid Chess960 starting position on each visit. He wrote a post about counting them.
 - **A secret neon mode.** A hidden trigger, such as clicking the Kernel works sign five times, turns the harbor neon until the page reloads. He liked the neon look and it didn't suit the houses.
-- **The cube solves itself.** Click the Rubik's cube sign and it scrambles, then solves.
 - **The library clock shows the real time.**
 - **The popcorn pops.** Click the bowl in the office and a few kernels jump out.
 - **A shooting star at night,** rarely. Clicking it does something small, like making every lantern flicker.

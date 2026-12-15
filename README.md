@@ -72,6 +72,7 @@ The scene code in `src/scripts/`:
 | `panels.js` | Opening/closing cards and rooms, focus handling, copy email |
 | `office/index.js`, `office/room.js`, `office/furniture.js` | Kernel works layout, lighting, window, bookcase and furniture |
 | `office/prints.js`, `office/desk.js`, `office/computer.js` | Framed landscapes, desk, monitor and PC |
+| `office/props.js`, `office/snapshot.js` | The cube, shelf camera, cat photos and Christmas present |
 | `kiosks/index.js`, `kiosks/fittings.js` | Shared layout, cat animation, enamel, peppermint poles and snow on the smaller cutaways |
 | `kiosks/mailbox.js`, `kiosks/booth.js` | Postbox, letter and postage, curtains, marquee and print counter |
 | `kiosks/stand.js`, `kiosks/menu.js` | Ice cream and cocoa counter, chalkboard art and flavor previews |
@@ -192,9 +193,13 @@ Redraw a title bar icon by editing its grid in `src/content/logos.js`. The monit
 
 `src/components/Office.astro` and `src/styles/office.css` position the text and controls. Each print has an 80 × 49 landscape in `src/scripts/office/prints.js` and a pixel logo in `src/content/logos.js`, both keyed by the job’s `logo`. Set the landmark description in `print` and the job title in `role`. If you abbreviate the role, add the full `title` for screen readers.
 
-The storefront and office sign share the `kernel` cube face in the same logo file. The pier cat in `harbor/cat.js` is 16 pixels tall. The 24-pixel tuxedo in `office/cat.js` uses the same pose on the room’s pixel grid. Edit its day and night colors under `tuxedo` in `palette.js`. The PC and its animated duck display live in `office/computer.js`.
+The storefront and office sign share the `kernel` cube face in the same logo file. Click the cube inside to solve it in a random color. The shelf camera takes an instant photo of my cat stealing popcorn, or a cookie in December. Tap the photo or press Escape to put it away. Edit the two prints in `office/snapshot.js` and their captions in `panels.work` and `december`.
 
-The room is 480 art pixels wide. On phones it shows the middle 300px of the desk, moves the llama plush onto the PC and seats the cat beside the drawers. If you move the monitor in `desk.js`, update both widths in `office.css`.
+In December the GPU under the tree unwraps on the first click from December 25 onward, using the same local day as the Advent calendar. Click it again to hide or reread Santa’s note. Leaving the office resets the gift and the cube. Reduced motion skips the turns, flash and bow animation.
+
+The pier cat in `harbor/cat.js` is 16 pixels tall. The 24-pixel tuxedo in `office/cat.js` uses the same pose on the room’s pixel grid. Edit its day and night colors under `tuxedo` in `palette.js`. The PC and its animated duck display live in `office/computer.js`.
+
+The room is 480 art pixels wide. On phones it shows the middle 300px of the desk, moves the llama plush and camera onto the PC and seats the cat beside the drawers. If you move the monitor, camera or GPU, update both layouts in `office.css`.
 
 ## Library
 

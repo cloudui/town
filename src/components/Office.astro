@@ -2,6 +2,7 @@
 // The room is painted behind real headings, captions and controls.
 import PixelLogo from "./PixelLogo.astro";
 import Projects from "./Projects.astro";
+import { december } from "../content/site.js";
 import "../styles/office.css";
 
 const { work } = Astro.props;
@@ -9,7 +10,13 @@ const ext = { target: "_blank", rel: "noopener" };
 ---
 <section class="office" data-office data-exit={work.back} aria-labelledby="panel-title">
   <canvas class="room" role="img" aria-label={work.scene}></canvas>
-  <h2 id="panel-title"><PixelLogo name="kernel" label="" />{work.title}</h2>
+  <h2 id="panel-title" aria-label={work.title}>
+    <button type="button" class="office-cube" aria-label={work.cube}>
+      <canvas width="13" height="13" aria-hidden="true"></canvas>
+    </button>
+    {work.title}
+  </h2>
+  <span class="sr-only" role="status" data-solve></span>
   <h3 class="sr-only">{work.jobsTitle}</h3>
   <div class="portraits">
     {work.jobs.map((job, i) => (
@@ -31,11 +38,29 @@ const ext = { target: "_blank", rel: "noopener" };
       </div>
     ))}
   </div>
+  <button type="button" class="office-camera" aria-label={work.camera} aria-haspopup="dialog"></button>
   <div class="desk">
     <time class="advent-date" hidden></time>
     <button type="button" class="monitor" aria-haspopup="dialog">
       <span>{work.monitor}</span>
     </button>
+    <button type="button" class="gpu-gift" aria-label={december.gift} aria-expanded="false" aria-controls="gift-note" hidden></button>
+    <div role="status">
+      <div class="gift-note" id="gift-note" hidden>
+        <span>{december.wait}</span>
+        <div hidden>
+          {december.santa.map(line => <span>{line}</span>)}
+          <strong>{december.signed}</strong>
+        </div>
+      </div>
+    </div>
   </div>
+  <dialog class="snapshot" aria-labelledby="snapshot-caption" aria-describedby="snapshot-description">
+    <button type="button" aria-label={work.putAway}>
+      <canvas width="104" height="92" aria-hidden="true"></canvas>
+      <span id="snapshot-caption"></span>
+    </button>
+    <span class="sr-only" id="snapshot-description"></span>
+  </dialog>
   <Projects work={work} />
 </section>
