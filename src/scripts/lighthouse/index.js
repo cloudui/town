@@ -37,7 +37,8 @@ function portrait(c) {
   }
 }
 
-const catBeat = 280, catWord = 300; // ms before her first word, and between words
+// Ms before her first word, and between words. The three mews in the recording are 400 ms apart too.
+const catBeat = 280, catWord = 400;
 
 export function startTrip(from, preview = false) {
   if (state.trip) return;

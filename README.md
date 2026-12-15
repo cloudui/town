@@ -31,7 +31,7 @@ Edit `lighthouse` in `src/content/site.js`. Each `script` entry holds one speake
 
 For audio, put recordings under `public/sounds/` and fill in paths such as `water: "sounds/water.m4a"` in `lighthouse.sounds`. No leading slash. Empty slots stay silent. Audio starts with the boat gesture and stops when you leave. Mute lasts until the page reloads.
 
-The water, snow, purr and mouse sounds are cut from longer recordings by `scripts/sounds.mjs`. The recordings stay out of the repo, in `~/Downloads/sounds` unless you pass another folder. Each entry in `cuts` at the top of that file says where a cut starts and ends and how loud it comes out. Change `rms` to make a sound louder or quieter, then run `npm run sounds` on a Mac and reload the page.
+The sounds are cut from longer recordings by `scripts/sounds.mjs`. The recordings stay out of the repo, in `~/Downloads/sounds` unless you pass another folder. Each entry in `cuts` at the top of that file says where a cut starts and ends and how loud it comes out. Change `rms` on a loop or `loud` on a one-off sound to make it louder or quieter, then run `npm run sounds` on a Mac and reload the page.
 
 | Cue | Slots |
 | --- | --- |
@@ -138,7 +138,7 @@ During the transition it's fine to use downloaded art. Prefer CC0 or clearly lic
 
 | File | Source | License |
 | --- | --- | --- |
-| `public/sounds/water.m4a`, `snow.m4a`, `purr.m4a`, `mouse.m4a` | [Pixabay](https://pixabay.com/sound-effects/) sound effects, cut and levelled by `scripts/sounds.mjs` | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
+| Everything in `public/sounds/` | [Pixabay](https://pixabay.com/sound-effects/) sound effects, cut and levelled by `scripts/sounds.mjs` | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
 
 ## Ice cream stand
 

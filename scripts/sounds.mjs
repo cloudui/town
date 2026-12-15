@@ -11,14 +11,22 @@ import { join } from "node:path";
 //   fade:     seconds of fade in and fade out, for a sound that plays once
 //   highpass: removes rumble below this many Hz
 //   even:     pulls quiet and loud stretches toward each other. 1 leaves them alone, 2 halves the gap.
-//   rms:      average loudness of the result in dB. Lower is quieter.
-//   peak:     loudest point in dB, for a short sound where the average means little
+//   rms:      average loudness of a loop in dB. Lower is quieter.
+//   loud:     loudness of the loudest fifth of a second in dB, for a sound that plays once.
+//             Sounds with the same number come out about equally loud, however long their tails are.
 //   kbps:     size of the saved file
 const cuts = {
   water: { from: "waves.mp3", start: 51.5, end: 92.5, loop: 3, even: 2.6, rms: -30, kbps: 96 },
   snow: { from: "snow.mp3", start: 12, end: 40, loop: 3, highpass: 90, rms: -36, kbps: 64 },
-  purr: { from: "purr.mp3", start: 2.33, end: 5.2, fade: [0.06, 0.7], highpass: 30, rms: -24, kbps: 64 },
-  mouse: { from: "mouse.mp3", start: 4.12, end: 4.64, fade: [0.005, 0.02], peak: -10, kbps: 64 },
+  purr: { from: "purr.mp3", start: 2.33, end: 5.2, fade: [0.06, 0.7], highpass: 30, loud: -19, kbps: 64 },
+  mouse: { from: "mouse.mp3", start: 4.12, end: 4.64, fade: [0.005, 0.02], loud: -20, kbps: 64 },
+  // Her answers start with the line, and her first word appears 0.28 s later, on the loud part of the call.
+  meow: { from: "meow.mp3", start: 0, end: 0.84, fade: [0.005, 0.05], loud: -20, kbps: 64 },
+  // Three mews 0.4 s apart, the same as `catWord` in lighthouse/index.js, so each word lands on one.
+  meowThree: { from: "mewmewmew.mp3", start: 0.15, end: 1.72, fade: [0.06, 0.06], loud: -20, kbps: 64 },
+  meowFlat: { from: "mrow.mp3", start: 0.04, end: 1.04, fade: [0.02, 0.05], loud: -21, kbps: 64 },
+  // The boat creaks as it pushes off.
+  drift: { from: "boat-creak.mp3", start: 0, end: 1.66, fade: [0.03, 0.04], loud: -24, kbps: 64 },
 };
 
 const source = process.argv[2] ?? join(homedir(), "Downloads", "sounds");
@@ -69,6 +77,19 @@ function measure(channels) {
   let sum = 0, peak = 0;
   for (const x of channels) for (const v of x) { sum += v * v; peak = Math.max(peak, Math.abs(v)); }
   return { rms: toDb(Math.sqrt(sum / channels.length / channels[0].length)), peak: toDb(peak) };
+}
+
+// The loudest fifth of a second, which is roughly how loud a short sound seems.
+function loudest(channels, rate) {
+  const size = Math.round(rate / 5), hop = Math.round(rate / 100), frames = channels[0].length;
+  let most = 0;
+  for (let at = 0; at === 0 || at + size <= frames; at += hop) {
+    let sum = 0;
+    const end = Math.min(frames, at + size);
+    for (const x of channels) for (let i = at; i < end; i++) sum += x[i] * x[i];
+    most = Math.max(most, sum / (end - at) / channels.length);
+  }
+  return toDb(Math.sqrt(most));
 }
 
 // Rides the level slowly, so a lull between waves does not drop to silence and a big one does not jump out.
@@ -122,13 +143,13 @@ for (const [name, cut] of Object.entries(cuts)) {
   if (cut.loop) channels = channels.map(x => seamless(x, rate, cut.loop));
   if (cut.fade) channels = channels.map(x => fade(x, rate, cut.fade));
   const before = measure(channels);
-  let lift = cut.peak != null ? cut.peak - before.peak : cut.rms - before.rms;
+  let lift = cut.loud != null ? cut.loud - loudest(channels, rate) : cut.rms - before.rms;
   // Never let the loudest point clip.
   lift = Math.min(lift, -1 - before.peak);
   channels = channels.map(x => x.map(v => v * gain(lift)));
   writeWav(cooked, rate, channels);
   execFileSync("afconvert", ["-f", "m4af", "-d", "aac", "-b", String(cut.kbps * 1000), cooked, file]);
   const after = measure(channels), seconds = channels[0].length / rate;
-  console.log(`${name.padEnd(6)} ${seconds.toFixed(2).padStart(6)} s  ${(lift >= 0 ? "+" : "") + lift.toFixed(1)} dB  average ${after.rms.toFixed(1)} dB  peak ${after.peak.toFixed(1)} dB  ${Math.round(statSync(file).size / 1024)} KB`);
+  console.log(`${name.padEnd(9)} ${seconds.toFixed(2).padStart(6)} s  ${(lift >= 0 ? "+" : "") + lift.toFixed(1)} dB  average ${after.rms.toFixed(1)} dB  loudest ${loudest(channels, rate).toFixed(1)} dB  peak ${after.peak.toFixed(1)} dB  ${Math.round(statSync(file).size / 1024)} KB`);
 }
 rmSync(work, { recursive: true });
