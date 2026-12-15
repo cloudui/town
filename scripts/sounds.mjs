@@ -1,5 +1,6 @@
 // Cuts and levels the lighthouse recordings into public/sounds/.
-// Run on a Mac with `npm run sounds` or `node scripts/sounds.mjs <folder of recordings>`.
+// Run on a Mac with `npm run sounds`. Add names to redo only those, as in `npm run sounds -- purr mouse`.
+// A path among the arguments is the folder of recordings, which is ~/Downloads/sounds otherwise.
 // It decodes and encodes with afconvert, which ships with macOS, so there is nothing to install.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -18,7 +19,10 @@ import { join } from "node:path";
 const cuts = {
   water: { from: "waves.mp3", start: 51.5, end: 92.5, loop: 3, even: 2.6, rms: -30, kbps: 96 },
   snow: { from: "snow.mp3", start: 12, end: 40, loop: 3, highpass: 90, rms: -36, kbps: 64 },
-  purr: { from: "purr.mp3", start: 2.33, end: 5.2, fade: [0.06, 0.7], highpass: 30, loud: -19, kbps: 64 },
+  // A purr is a softer thing than a meow, so it sits a little under them.
+  purr: { from: "purr.mp3", start: 2.33, end: 5.2, fade: [0.06, 0.7], highpass: 30, loud: -24, kbps: 64 },
+  // The last purr carries through the three-second pause and fades as I start talking again.
+  purrLong: { from: "purr.mp3", start: 2.33, end: 7.9, fade: [0.06, 1.4], highpass: 30, loud: -24, kbps: 64 },
   mouse: { from: "mouse.mp3", start: 4.12, end: 4.64, fade: [0.005, 0.02], loud: -20, kbps: 64 },
   // Her answers start with the line, and her first word appears 0.28 s later, on the loud part of the call.
   meow: { from: "meow.mp3", start: 0, end: 0.84, fade: [0.005, 0.05], loud: -20, kbps: 64 },
@@ -29,7 +33,8 @@ const cuts = {
   drift: { from: "boat-creak.mp3", start: 0, end: 1.66, fade: [0.03, 0.04], loud: -24, kbps: 64 },
 };
 
-const source = process.argv[2] ?? join(homedir(), "Downloads", "sounds");
+const asked = process.argv.slice(2).filter(word => word in cuts);
+const source = process.argv.slice(2).find(word => !(word in cuts)) ?? join(homedir(), "Downloads", "sounds");
 const out = new URL("../public/sounds/", import.meta.url).pathname;
 const work = mkdtempSync(join(tmpdir(), "sounds-"));
 const gain = db => 10 ** (db / 20), toDb = x => 20 * Math.log10(Math.max(x, 1e-9));
@@ -130,6 +135,7 @@ function fade(x, rate, [rise, fall]) {
 
 mkdirSync(out, { recursive: true });
 for (const [name, cut] of Object.entries(cuts)) {
+  if (asked.length && !asked.includes(name)) continue;
   const raw = join(work, name + "-raw.wav"), cooked = join(work, name + ".wav"), file = join(out, name + ".m4a");
   execFileSync("afconvert", ["-f", "WAVE", "-d", "LEI16", join(source, cut.from), raw]);
   const { rate, channels: whole } = readWav(raw);

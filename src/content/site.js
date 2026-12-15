@@ -105,7 +105,7 @@ export const lighthouse = {
     { me: "At least you're still the same." },
     { cat: "Hsss!", scratch: true, sound: "hiss" },
     { me: "Ow! Ok fine, you've lost some weight. You've put in the work." },
-    { cat: "Prrrr.", sound: "purr" },
+    { cat: "Prrrr.", sound: "purrLong" },
     { pause: 3 },
     { me: "Everything has kind of just flown by." },
     { me: "At work, I'd just be waiting for it to be the weekend." },
@@ -129,7 +129,7 @@ export const lighthouse = {
     music: "", water: "sounds/water.m4a", snow: "sounds/snow.m4a", lamp: "",
     hop: "", wake: "", drift: "sounds/drift.m4a", flutter: "", land: "", type: "",
     meow: "sounds/meow.m4a", meowThree: "sounds/meowThree.m4a", meowFlat: "sounds/meowFlat.m4a", meowQuestion: "",
-    purr: "sounds/purr.m4a", hiss: "", scratch: "", mouse: "sounds/mouse.m4a", paws: "", breath: "",
+    purr: "sounds/purr.m4a", purrLong: "sounds/purrLong.m4a", hiss: "", scratch: "", mouse: "sounds/mouse.m4a", paws: "", breath: "",
   },
 };
 

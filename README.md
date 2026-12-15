@@ -31,14 +31,14 @@ Edit `lighthouse` in `src/content/site.js`. Each `script` entry holds one speake
 
 For audio, put recordings under `public/sounds/` and fill in paths such as `water: "sounds/water.m4a"` in `lighthouse.sounds`. No leading slash. Empty slots stay silent. Audio starts with the boat gesture and stops when you leave. Mute lasts until the page reloads.
 
-The sounds are cut from longer recordings by `scripts/sounds.mjs`. The recordings stay out of the repo, in `~/Downloads/sounds` unless you pass another folder. Each entry in `cuts` at the top of that file says where a cut starts and ends and how loud it comes out. Change `rms` on a loop or `loud` on a one-off sound to make it louder or quieter, then run `npm run sounds` on a Mac and reload the page.
+The sounds are cut from longer recordings by `scripts/sounds.mjs`. The recordings stay out of the repo, in `~/Downloads/sounds` unless you pass another folder. Each entry in `cuts` at the top of that file says where a cut starts and ends and how loud it comes out. Change `rms` on a loop or `loud` on a one-off sound to make it louder or quieter, then run `npm run sounds` on a Mac and reload the page. Name the sounds to redo only those, as in `npm run sounds -- purr mouse`.
 
 | Cue | Slots |
 | --- | --- |
 | Loops from departure | `music`, `water`, `snow`, `lamp` |
 | Day hop or night wake, crossing and arrival | `hop`, `wake`, `drift`, `land` |
 | Short typing tick for Eric's lines | `type` |
-| Cat replies, chosen with each line's `sound` key | `meow`, `meowThree`, `meowFlat`, `meowQuestion`, `purr`, `hiss` |
+| Cat replies, chosen with each line's `sound` key | `meow`, `meowThree`, `meowFlat`, `meowQuestion`, `purr`, `purrLong`, `hiss` |
 | Actions | `scratch`, `mouse`, `paws`, `breath` |
 
 ## Where things live
