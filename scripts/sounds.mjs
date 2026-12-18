@@ -8,7 +8,9 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
 // One entry per slot in `lighthouse.sounds`. Times are seconds into the recording.
-//   loop:     seconds of the end blended back into the start, so the cut repeats without a seam
+//   loop:     seconds of the end blended back into the start, so the cut repeats without a seam.
+//             What is left must be a whole number of seconds. The file is saved as <name>.loop.m4a
+//             with a spare second of the same sound at each end, which lighthouse/sound.js skips.
 //   fade:     seconds of fade in and fade out, for a sound that plays once
 //   highpass: removes rumble below this many Hz
 //   even:     pulls quiet and loud stretches toward each other. 1 leaves them alone, 2 halves the gap.
@@ -28,7 +30,8 @@ const cuts = {
   meow: { from: "meow.mp3", start: 0, end: 0.84, fade: [0.005, 0.05], loud: -20, kbps: 64 },
   // Three mews 0.4 s apart, the same as `catWord` in lighthouse/index.js, so each word lands on one.
   meowThree: { from: "mewmewmew.mp3", start: 0.15, end: 1.72, fade: [0.06, 0.06], loud: -20, kbps: 64 },
-  meowFlat: { from: "mrow.mp3", start: 0.04, end: 1.04, fade: [0.02, 0.05], loud: -21, kbps: 64 },
+  // This recording has some hiss behind it, so it eases in and out instead of stopping short.
+  meowFlat: { from: "mrow.mp3", start: 0.04, end: 1.04, fade: [0.1, 0.32], highpass: 150, loud: -21, kbps: 64 },
   // The boat creaks as it pushes off.
   drift: { from: "boat-creak.mp3", start: 0, end: 1.66, fade: [0.03, 0.04], loud: -24, kbps: 64 },
 };
@@ -136,7 +139,8 @@ function fade(x, rate, [rise, fall]) {
 mkdirSync(out, { recursive: true });
 for (const [name, cut] of Object.entries(cuts)) {
   if (asked.length && !asked.includes(name)) continue;
-  const raw = join(work, name + "-raw.wav"), cooked = join(work, name + ".wav"), file = join(out, name + ".m4a");
+  const raw = join(work, name + "-raw.wav"), cooked = join(work, name + ".wav");
+  const file = join(out, name + (cut.loop ? ".loop.m4a" : ".m4a"));
   execFileSync("afconvert", ["-f", "WAVE", "-d", "LEI16", join(source, cut.from), raw]);
   const { rate, channels: whole } = readWav(raw);
   let channels = whole.map(x => x.slice(Math.round(cut.start * rate), Math.round(cut.end * rate)));
@@ -153,7 +157,16 @@ for (const [name, cut] of Object.entries(cuts)) {
   // Never let the loudest point clip.
   lift = Math.min(lift, -1 - before.peak);
   channels = channels.map(x => x.map(v => v * gain(lift)));
-  writeWav(cooked, rate, channels);
+  if (cut.loop && channels[0].length % rate) throw Error(`${name}: end - start - loop must be a whole number of seconds`);
+  // The spare second at each end is the loop carried on, so the join never falls at the edge of the file.
+  const saved = !cut.loop ? channels : channels.map(x => {
+    const padded = new Float32Array(x.length + 2 * rate);
+    padded.set(x.subarray(x.length - rate), 0);
+    padded.set(x, rate);
+    padded.set(x.subarray(0, rate), rate + x.length);
+    return padded;
+  });
+  writeWav(cooked, rate, saved);
   execFileSync("afconvert", ["-f", "m4af", "-d", "aac", "-b", String(cut.kbps * 1000), cooked, file]);
   const after = measure(channels), seconds = channels[0].length / rate;
   console.log(`${name.padEnd(9)} ${seconds.toFixed(2).padStart(6)} s  ${(lift >= 0 ? "+" : "") + lift.toFixed(1)} dB  average ${after.rms.toFixed(1)} dB  loudest ${loudest(channels, rate).toFixed(1)} dB  peak ${after.peak.toFixed(1)} dB  ${Math.round(statSync(file).size / 1024)} KB`);

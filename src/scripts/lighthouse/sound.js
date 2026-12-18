@@ -33,7 +33,15 @@ export function soundtrack() {
     source.buffer = buffer;
     source.loop = loop;
     source.connect(volume);
-    source.start();
+    // A file named *.loop.* was cut by scripts/sounds.mjs. It repeats a whole number of seconds and
+    // carries a spare second of the same sound at each end. Looping between those keeps the join
+    // off the file's edges, where some browsers leave codec padding that plays as a gap.
+    const spare = loop && /\.loop\.\w+$/.test(lighthouse.sounds[name]) ? 1 : 0;
+    if (spare) {
+      source.loopStart = spare;
+      source.loopEnd = spare + Math.round(buffer.duration - 2 * spare);
+    }
+    source.start(0, spare);
   }
 
   return {
