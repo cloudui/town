@@ -23,7 +23,7 @@ const cuts = {
   snow: { from: "snow.mp3", start: 12, end: 40, loop: 3, highpass: 90, rms: -36, kbps: 64 },
   // A purr is a softer thing than a meow, so it sits a little under them.
   purr: { from: "purr.mp3", start: 2.33, end: 5.2, fade: [0.06, 0.7], highpass: 30, loud: -24, kbps: 64 },
-  // The last purr carries through the three-second pause and fades as I start talking again.
+  // The last purr carries into the pause after it and fades out about a second before I talk again.
   purrLong: { from: "purr.mp3", start: 2.33, end: 7.9, fade: [0.06, 1.4], highpass: 30, loud: -24, kbps: 64 },
   mouse: { from: "mouse.mp3", start: 4.12, end: 4.64, fade: [0.005, 0.02], loud: -20, kbps: 64 },
   // Her answers start with the line, and her first word appears 0.28 s later, on the loud part of the call.
