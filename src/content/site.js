@@ -86,7 +86,7 @@ export const lighthouse = {
   // The soft blip under my lines as they type. `pitch` is in Hz. `wander` is how far a blip may stray
   // from it, in semitones. `gap` is the shortest time between blips, in ms. `volume` runs from 0 to 1.
   // A recording in `sounds.type` replaces it.
-  voice: { pitch: 320, wander: 1, gap: 110, volume: 0.14 },
+  voice: { pitch: 270, wander: 1, gap: 110, volume: 0.14 },
   // How long a finished line stays before the next one starts, in ms: a base, plus this much per letter.
   linger: [1200, 24],
   // The cat's words appear one at a time, so her lines move on a little sooner.
