@@ -29,6 +29,8 @@ The view back to town is drawn in `src/scripts/lighthouse/shore.js`. The `street
 
 Edit `lighthouse` in `src/content/site.js`. Each `script` entry holds one speaker's line or a stage direction. Set `typing` in letters per second. `linger` is how long a finished line stays, in milliseconds: a base, plus an amount per letter. The cat's lines appear a word at a time and use `catLinger`. A `pause` is in seconds. Use `scratch: true` on a hiss, `{ chase: true }` for the mouse, and `turn: true` to look toward the cat. On “Brr.”, `shiver: true` lifts the shoulders and `breath: true` adds the mist and plays the breath sound.
 
+My lines type with a soft blip that is made in code, so it needs no file. Tune it with `voice` in `lighthouse`: `pitch`, how far it may `wander`, the shortest `gap` between blips and its `volume`. Remove `voice` to type in silence.
+
 For audio, put recordings under `public/sounds/` and fill in paths such as `purr: "sounds/purr.m4a"` in `lighthouse.sounds`. No leading slash. Empty slots stay silent. Audio starts with the boat gesture and stops when you leave. Mute lasts until the page reloads.
 
 The sounds are cut from longer recordings by `scripts/sounds.mjs`. The recordings stay out of the repo, in `~/Downloads/sounds` unless you pass another folder. Each entry in `cuts` at the top of that file says where a cut starts and ends and how loud it comes out. Change `rms` on a loop or `loud` on a one-off sound to make it louder or quieter, then run `npm run sounds` on a Mac and reload the page. Name the sounds to redo only those, as in `npm run sounds -- purr mouse`.
@@ -39,7 +41,7 @@ The script saves the water and snow as `water.loop.m4a` and `snow.loop.m4a`, wit
 | --- | --- |
 | Loops from departure | `music`, `water`, `snow`, `lamp` |
 | Day hop or night wake, crossing and arrival | `hop`, `wake`, `drift`, `land` |
-| Short typing tick for Eric's lines | `type` |
+| A recording to replace the blip under Eric's lines | `type` |
 | Cat replies, chosen with each line's `sound` key | `meow`, `meowThree`, `meowFlat`, `meowQuestion`, `purr`, `purrLong`, `hiss` |
 | Actions | `scratch`, `mouse`, `paws`, `breath` |
 

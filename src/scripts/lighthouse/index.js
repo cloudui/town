@@ -167,7 +167,8 @@ export function startTrip(from, preview = false) {
       if (".?!".includes(ch)) nextLetter += text[n] === "." ? 100 : 240;
     }
     if (n === shown) return;
-    if (text[n - 1] !== " " && step.me) sound.play("type");
+    // Letters and digits speak. Spaces and punctuation are the breaths between.
+    if (step.me && /[a-z0-9]/i.test(text[n - 1])) sound.tick();
     reveal(n);
   }
 

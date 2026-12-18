@@ -1,14 +1,15 @@
-// Optional local recordings. Empty slots never create an audio context or make requests.
+// The lighthouse sounds: local recordings, and the soft blip under my lines, which is made here.
+// Empty slots make no requests. Nothing plays before the boat gesture.
 import { lighthouse } from "../../content/site.js";
 
 let muted = false;
 export function soundtrack() {
   const files = Object.entries(lighthouse.sounds).filter(([, path]) => path);
   const tracks = new Map();
-  let context, volume;
+  let context, volume, spoke = 0;
 
   function start() {
-    if (context || !files.length || !window.AudioContext) return;
+    if (context || !(files.length || lighthouse.voice) || !window.AudioContext) return;
     try { context = new AudioContext(); } catch { return; }
     context.resume().catch(() => {});
     volume = context.createGain();
@@ -44,8 +45,30 @@ export function soundtrack() {
     source.start(0, spare);
   }
 
+  // One letter of my lines. A recording in the `type` slot plays on every letter. Otherwise a short
+  // triangle-wave blip stands in for my voice, spaced out so fast typing does not turn into a buzz.
+  function tick() {
+    if (tracks.has("type")) return play("type");
+    const voice = lighthouse.voice;
+    if (!voice || context?.state !== "running" || muted) return;
+    const now = context.currentTime;
+    if (now - spoke < voice.gap / 1000) return;
+    spoke = now;
+    const tone = context.createOscillator(), shape = context.createGain();
+    tone.type = "triangle";
+    tone.frequency.value = voice.pitch * 2 ** ((Math.random() * 2 - 1) * voice.wander / 12);
+    // A quick rise and a longer fall, like a soft tap.
+    shape.gain.setValueAtTime(0, now);
+    shape.gain.linearRampToValueAtTime(voice.volume, now + 0.006);
+    shape.gain.exponentialRampToValueAtTime(voice.volume / 100, now + 0.065);
+    shape.gain.linearRampToValueAtTime(0, now + 0.07);
+    tone.connect(shape).connect(volume);
+    tone.start(now);
+    tone.stop(now + 0.075);
+  }
+
   return {
-    start, play,
+    start, play, tick,
     get muted() { return muted; },
     toggle() {
       muted = !muted;
