@@ -110,7 +110,7 @@ export const lighthouse = {
     { cat: "Hsss!", scratch: true, sound: "hiss" },
     { me: "Ow! Ok fine, you've lost some weight. You've put in the work." },
     { cat: "Prrrr.", sound: "purrLong" },
-    { pause: 5 },
+    { pause: 8 },
     { me: "Everything has kind of just flown by." },
     { me: "At work, I'd just be waiting for it to be the weekend." },
     { me: "But I can't really remember what I did on the weekends, either." },
