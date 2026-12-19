@@ -97,7 +97,7 @@ export const lighthouse = {
     { me: "Things have really changed around here." },
     { me: "The mall has an arcade now. The workshop has a bunch of new stuff." },
     { me: "I haven't even found the time to check it out." },
-    { cat: "Mew! Mew! Mew!", sound: "meowThree" },
+    { cat: "Mrow.", sound: "meowFlat" },
     { me: "Ok fine. I only added one book to the library. But I'm working on more!" },
     { cat: "Mrow.", sound: "meowFlat" },
     { me: "Yes I am! I've been busy with other things." },

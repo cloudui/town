@@ -142,7 +142,7 @@ During the transition it's fine to use downloaded art. Prefer CC0 or clearly lic
 
 | File | Source | License |
 | --- | --- | --- |
-| Everything in `public/sounds/` | [Pixabay](https://pixabay.com/sound-effects/) sound effects, cut and levelled by `scripts/sounds.mjs` | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
+| Everything in `public/sounds/` | [Pixabay](https://pixabay.com/sound-effects/) and [Freesound](https://freesound.org/) sound effects, cut and levelled by `scripts/sounds.mjs` | [Pixabay Content License](https://pixabay.com/service/license-summary/). Each Freesound recording has its own Creative Commons licence |
 
 ## Ice cream stand
 
