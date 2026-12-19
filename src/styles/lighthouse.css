@@ -32,10 +32,13 @@ html[data-trip] :is(#app .hud, #tag, .spot) { visibility: hidden; }
 .lh-skip { position: absolute; right: var(--gutter); bottom: var(--bottom); }
 .lh-box {
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  --wide: min(852px, 100% - 2 * var(--gutter));
+  left: calc(50% - var(--wide) / 2);
+  /* Centred on a whole pixel. On a half pixel the browser leaves a sliver of an earlier line's first letter
+     in front of the words. */
+  left: round(down, calc(50% - var(--wide) / 2), 1px);
   bottom: var(--bottom);
-  width: min(852px, 100% - 2 * var(--gutter));
+  width: var(--wide);
   display: flex;
   align-items: flex-start;
   gap: 16px;
