@@ -32,8 +32,16 @@ const cuts = {
   meowThree: { from: "mewmewmew.mp3", start: 0.15, end: 1.72, fade: [0.06, 0.06], loud: -20, kbps: 64 },
   // This recording has some hiss behind it, so it eases in and out instead of stopping short.
   meowFlat: { from: "mrow.mp3", start: 0.04, end: 1.04, fade: [0.1, 0.32], highpass: 150, loud: -21, kbps: 64 },
+  // "Mrrp?" rises at the end. The quiet at the front of the recording stays, so the call lands on her word.
+  meowQuestion: { from: "meowquestion.mp3", start: 0, end: 0.78, fade: [0.005, 0.03], loud: -20, kbps: 64 },
+  // A hiss is all noise, which sounds louder than a meow at the same number, so it sits a little under them.
+  hiss: { from: "hiss.wav", start: 0.26, end: 1.22, fade: [0.1, 0.08], highpass: 300, loud: -22, kbps: 64 },
   // The boat creaks as it pushes off.
   drift: { from: "boat-creak.mp3", start: 0, end: 1.66, fade: [0.03, 0.04], loud: -24, kbps: 64 },
+  // One big flap as the gull leaves the bow, then a few smaller ones trailing off.
+  flutter: { from: "wingflap.wav", start: 0.3, end: 1.5, fade: [0.03, 0.3], loud: -24, kbps: 64 },
+  // A short chatter of teeth under "Brr.", about eight clicks, with the last few dying away.
+  breath: { from: "shiver.wav", start: 0.16, end: 0.86, fade: [0.005, 0.25], loud: -26, kbps: 64 },
 };
 
 const asked = process.argv.slice(2).filter(word => word in cuts);
@@ -142,6 +150,8 @@ for (const [name, cut] of Object.entries(cuts)) {
   const raw = join(work, name + "-raw.wav"), cooked = join(work, name + ".wav");
   const file = join(out, name + (cut.loop ? ".loop.m4a" : ".m4a"));
   execFileSync("afconvert", ["-f", "WAVE", "-d", "LEI16", join(source, cut.from), raw]);
+  // A recording made above 48 kHz is brought down to it, which is plenty and plays in every browser.
+  if (readWav(raw).rate > 48000) execFileSync("afconvert", ["-f", "WAVE", "-d", "LEI16@48000", join(source, cut.from), raw]);
   const { rate, channels: whole } = readWav(raw);
   let channels = whole.map(x => x.slice(Math.round(cut.start * rate), Math.round(cut.end * rate)));
   if (cut.highpass) {
