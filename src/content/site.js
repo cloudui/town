@@ -244,7 +244,7 @@ export const panels = {
     labels: { start: "Start here", recent: "Recent", life: "Life & love", ideas: "Ideas & arguments", math: "Math & machines" },
     startHere: "beyond-the-honeymoon",
     // A real book here replaces its namesake object on the low shelf.
-    // Keys are camera, cube, knight and plant. See README for the book fields.
+    // Keys are camera, cube, knight and plant. See MANUAL.md for the book fields.
     readingList: {},
     // The two recent spines move to their home shelves as new posts arrive.
     books: {
