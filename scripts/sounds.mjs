@@ -36,6 +36,8 @@ const cuts = {
   meowQuestion: { from: "meowquestion.mp3", start: 0, end: 0.78, fade: [0.005, 0.03], loud: -20, kbps: 64 },
   // A hiss is all noise, which sounds louder than a meow at the same number, so it sits a little under them.
   hiss: { from: "hiss.wav", start: 0.26, end: 1.22, fade: [0.1, 0.08], highpass: 300, loud: -22, kbps: 64 },
+  // Her swipe is the third of seven swishes in the recording. It plays with the hiss, as her paw comes across.
+  scratch: { from: "swish.mp3", start: 1.8, end: 2.28, fade: [0.005, 0.05], loud: -23, kbps: 64 },
   // The boat creaks as it pushes off.
   drift: { from: "boat-creak.mp3", start: 0, end: 1.66, fade: [0.03, 0.04], loud: -24, kbps: 64 },
   // One big flap as the gull leaves the bow, then a few smaller ones trailing off.
