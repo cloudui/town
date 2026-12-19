@@ -13,6 +13,8 @@ import { join } from "node:path";
 //             with a spare second of the same sound at each end, which lighthouse/sound.js skips.
 //   fade:     seconds of fade in and fade out, for a sound that plays once
 //   highpass: removes rumble below this many Hz
+//   speed:    plays the recording this many times faster, which also raises its pitch.
+//             `start` and `end` stay in seconds of the recording as it was.
 //   even:     pulls quiet and loud stretches toward each other. 1 leaves them alone, 2 halves the gap.
 //   rms:      average loudness of a loop in dB. Lower is quieter.
 //   loud:     loudness of the loudest fifth of a second in dB, for a sound that plays once.
@@ -38,6 +40,9 @@ const cuts = {
   hiss: { from: "hiss.wav", start: 0.26, end: 1.22, fade: [0.1, 0.08], highpass: 300, loud: -22, kbps: 64 },
   // Her swipe is the third of seven swishes in the recording. It plays with the hiss, as her paw comes across.
   scratch: { from: "swish.mp3", start: 1.8, end: 2.28, fade: [0.005, 0.05], loud: -23, kbps: 64 },
+  // The recording is a person running on boards. Sped up with the boom taken out, the steps are
+  // quick and light enough for a cat: eleven of them over the second and a half of her run.
+  paws: { from: "woodrun.mp3", start: 0.44, end: 3.04, speed: 1.75, fade: [0.01, 0.35], highpass: 220, loud: -24, kbps: 64 },
   // The boat creaks as it pushes off.
   drift: { from: "boat-creak.mp3", start: 0, end: 1.66, fade: [0.03, 0.04], loud: -24, kbps: 64 },
   // One big flap as the gull leaves the bow, then a few smaller ones trailing off.
@@ -88,6 +93,14 @@ function highpass(x, rate, hz) {
     const y = b0 * v + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2;
     x2 = x1; x1 = v; y2 = y1; y1 = y;
     return y;
+  });
+}
+
+// Reads through the samples `speed` times as fast, taking each new one from between its two neighbours.
+function faster(x, speed) {
+  return Float32Array.from({ length: Math.floor((x.length - 1) / speed) }, (_, i) => {
+    const at = i * speed, k = Math.floor(at);
+    return x[k] + (x[k + 1] - x[k]) * (at - k);
   });
 }
 
@@ -154,12 +167,14 @@ for (const [name, cut] of Object.entries(cuts)) {
   execFileSync("afconvert", ["-f", "WAVE", "-d", "LEI16", join(source, cut.from), raw]);
   // A recording made above 48 kHz is brought down to it, which is plenty and plays in every browser.
   if (readWav(raw).rate > 48000) execFileSync("afconvert", ["-f", "WAVE", "-d", "LEI16@48000", join(source, cut.from), raw]);
-  const { rate, channels: whole } = readWav(raw);
-  let channels = whole.map(x => x.slice(Math.round(cut.start * rate), Math.round(cut.end * rate)));
+  const { rate, channels: heard } = readWav(raw);
+  const speed = cut.speed ?? 1, whole = cut.speed ? heard.map(x => faster(x, speed)) : heard;
+  const first = Math.round(cut.start / speed * rate), last = Math.round(cut.end / speed * rate);
+  let channels = whole.map(x => x.slice(first, last));
   if (cut.highpass) {
     // Filter from two seconds early, so the filter has settled by the first sample kept.
-    const lead = Math.min(Math.round(cut.start * rate), 2 * rate);
-    channels = whole.map(x => highpass(x.slice(Math.round(cut.start * rate) - lead, Math.round(cut.end * rate)), rate, cut.highpass).slice(lead));
+    const lead = Math.min(first, 2 * rate);
+    channels = whole.map(x => highpass(x.slice(first - lead, last), rate, cut.highpass).slice(lead));
   }
   if (cut.even) channels = even(channels, rate, cut.even);
   if (cut.loop) channels = channels.map(x => seamless(x, rate, cut.loop));
