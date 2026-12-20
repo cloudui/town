@@ -149,13 +149,13 @@ export function enterOffice(office) {
   let today, stopDay;
   if (christmas) {
     const date = office.querySelector(".advent-date");
-    stopDay = localDay(day => {
+    stopDay = localDay((day, now) => {
       today = day;
-      props.setDay(day);
+      props.setDay(day ?? 25);
       date.hidden = false;
-      date.dateTime = "12-" + String(day).padStart(2, "0");
-      date.textContent = december.date(day);
-      date.setAttribute("aria-label", december.calendar(day));
+      date.dateTime = [now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, "0")).join("-");
+      date.textContent = december.date(now);
+      date.setAttribute("aria-label", december.calendar(now, day));
       if (scene) layout();
     });
   }

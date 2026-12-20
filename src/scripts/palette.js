@@ -21,6 +21,11 @@ const lookout = {
   haze: ["#664e77", "#3a3a66", "#24294f", "#161e42"],
   moon: ["#ffddad", "#fff7d7"],
   ice: "#c4dcff",
+  // Bright tips and the colored trails behind them in the New Year's sky.
+  fireworks: {
+    gold: ["#fff6bf", "#ffab48"], rose: ["#fff0e0", "#ff596c"],
+    jade: ["#dcffef", "#42e5bb"], lilac: ["#f7edff", "#ac90ff"],
+  },
   cloud: ["#19254d", "#303e70", "#526192", "#8999c4", "#e6dcdd"],
   quay: {
     ink: "#11152e", side: "#262440", facade: "#44324e",

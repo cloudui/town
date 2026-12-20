@@ -5,7 +5,7 @@
 import { lighthouse as story } from "../../content/site.js";
 import { sprite } from "../art.js";
 import { prepareVisitor } from "../christmas/visitor.js";
-import { christmas } from "../season.js";
+import { christmas, isNewYear } from "../season.js";
 import { P } from "../palette.js";
 import { state, reduceMQ } from "../state.js";
 import { currentMode, paintToggle } from "../theme.js";
@@ -14,6 +14,7 @@ import { crossing, crossingMs } from "./ride.js";
 import { soundtrack } from "./sound.js";
 import { lookout } from "./view.js";
 import { chaseMs } from "./cast.js";
+import { hearBurst, showMs } from "./fireworks.js";
 
 // Frame the face of the pier visitor, keeping the pom-pom and a little
 // scarf in December.
@@ -40,7 +41,7 @@ function portrait(c) {
 // Ms before her first word, and between words. The three mews in the recording are 400 ms apart too.
 const catBeat = 280, catWord = 400;
 
-export function startTrip(from, preview = false) {
+export function startTrip(from, preview = "") {
   if (state.trip) return;
   const app = document.getElementById("app"), scroller = document.getElementById("scroller");
   const root = document.getElementById("lighthouse"), q = name => root.querySelector(".lh-" + name);
@@ -51,10 +52,10 @@ export function startTrip(from, preview = false) {
   const controller = new AbortController(), options = { signal: controller.signal };
   const sound = soundtrack(), left = scroller.scrollLeft;
   if (!preview) sound.start();
-  const direct = preview || reduceMQ.matches;
+  const direct = !!preview || reduceMQ.matches;
   let ride = direct ? null : crossing(scroller, sound);
   let view, elapsed = 0, last = performance.now(), arrived, closing, fadeIn;
-  let index = -1, start, step, text, shown, nextLetter, finished, scratch, chase, breath, reply;
+  let index = -1, start, step, text, shown, nextLetter, finished, scratch, chase, breath, reply, fireworks;
   const waits = () => reduceMQ.matches || index === story.script.length - 1;
   const trip = { atTower: direct, draw };
 
@@ -113,11 +114,12 @@ export function startTrip(from, preview = false) {
     step = story.script[++index];
     if (!step) return close();
     start = elapsed;
+    fireworks = step.newYear && (preview === "fireworks" || isNewYear());
     if (step.pause || step.chase) {
       // Hiding a focused control drops focus onto the body in Chrome.
       if (document.activeElement === box) root.focus({ preventScroll: true });
       box.hidden = meow.hidden = true;
-      live.textContent = step.chase ? story.mouse : "";
+      live.textContent = step.chase ? story.mouse : fireworks ? story.fireworks : "";
       if (step.chase) {
         chase = elapsed;
         sound.play("mouse");
@@ -182,6 +184,10 @@ export function startTrip(from, preview = false) {
     skip.hidden = true;
     canvas.hidden = false;
     sound.play("land");
+    if (preview === "fireworks") {
+      index = Math.max(0, story.script.findIndex(entry => entry.newYear)) - 1;
+      chase = elapsed - chaseMs.end;
+    }
     next();
     fit();
   }
@@ -205,7 +211,10 @@ export function startTrip(from, preview = false) {
     if (step?.pause || step?.chase) {
       const age = elapsed - start;
       if (step.chase && age >= chaseMs.leap && age - dt < chaseMs.leap) sound.play("paws");
-      if (closing == null && age >= (step.pause ? step.pause * 1000 : chaseMs.end)) next();
+      const show = fireworks && !calm;
+      if (show && hearBurst(age - dt, age)) sound.play("firework");
+      const duration = step.chase ? chaseMs.end : show ? showMs : step.pause * 1000;
+      if (closing == null && age >= duration) next();
     } else if (step) {
       type();
       // A finished line stays up long enough to read, longer for a longer one.
@@ -217,6 +226,7 @@ export function startTrip(from, preview = false) {
     const running = calm ? (step?.chase ? chaseMs.still : chaseMs.end) : since(chase);
     view(elapsed - arrived, {
       index, step, landing: fadeIn, scratch: since(scratch), chase: chase == null ? null : running,
+      fireworks: fireworks ? elapsed - start : null,
       shiver: step?.shiver ? elapsed - start : null, breath: since(breath), reply: since(reply),
     }, calm);
   }

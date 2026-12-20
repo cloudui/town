@@ -15,9 +15,9 @@ The town follows the system color scheme until you use the Day/Night button. The
 
 ## Seasons
 
-The harbor, rooms, mailbox and photo booth dress up for December using the visitor's local date at page load. The decorations come down in January. The daytime mallard pair stays through February, and the two yellow ducklings return in March. Preview [Christmas](http://localhost:4321/?season=christmas) or the [base scene with ducklings](http://localhost:4321/?season=base&mode=day) any time. The override lasts only for that URL. Combine it with `mode` and `panel`, for example [Kernel works on a winter night](http://localhost:4321/?season=christmas&mode=night&panel=work).
+The Christmas outfits and decorations stay up into the new year. When you're ready to take them down, set `keepChristmas` to `false` in `src/scripts/season.js`. That restores the usual December schedule and keeps the daytime mallard pair through February. Preview [Christmas](http://localhost:4321/?season=christmas) or the [base scene with ducklings](http://localhost:4321/?season=base&mode=day) any time. The override lasts only for that URL. Combine it with `mode` and `panel`, for example [Kernel works on a winter night](http://localhost:4321/?season=christmas&mode=night&panel=work).
 
-In December, the ice cream cart serves hot chocolate. The office Advent calendar and the countdown on the Library lectern update at local midnight. On December 25 the sign wishes visitors a merry Christmas, then counts down to New Year's Day.
+While the decorations are up, the ice cream cart serves hot chocolate. The office Advent calendar and the countdown on the Library lectern update at local midnight. On December 25 the sign wishes visitors a merry Christmas, then counts down to New Year's Day. In January the sign says “Happy New Year!” and the office shows the current date with all 25 doors open. The GPU can still be unwrapped.
 
 Set the month numbers in `src/scripts/season.js`. Keep new drawings in their own folder beside `src/scripts/christmas/` and call them from the scene where they belong in the paint order. The two `winter` palettes live in `palette.js`. Seasonal labels and accessible descriptions live in `december` in `src/content/site.js`. The normal content and PNG overrides work year-round.
 
@@ -26,6 +26,8 @@ Set the month numbers in `src/scripts/season.js`. Keep new drawings in their own
 Click the rowboat beside the cruiser in [daylight](http://localhost:4321/?mode=day) or [at night](http://localhost:4321/?mode=night). The tower gives a hint. The boat takes one tap year-round. At the island the gull flies up to the gallery rail. The optional `flutter` sound plays at takeoff. The lookout is always a snowy night. [Preview the gallery](http://localhost:4321/?panel=lighthouse) to skip the crossing and start in silence.
 
 The conversation plays on its own. My lines type out in the box, and the cat answers in a small bubble above her head while my last line stays up. Click, tap, press Space or Enter, or use the right or down arrow to skip the ride, finish a line or move on sooner. When the mouse squeaks, the cat looks round with a `!` and both run off. `chaseMs` in `lighthouse/cast.js` controls the chase. I look out at the water for four seconds, then shiver and say “Brr.” in its own box. The last line waits, and one more press returns to the harbor. Harbor and Escape work throughout. Reduced motion goes straight to the gallery, shows full lines, waits for a press on each one and holds a single pose for each action.
+
+From 6 pm on December 31 through January 1, fireworks take the place of that four-second pause. The visitor's local clock is checked when the cat runs off. [Preview the fireworks](http://localhost:4321/?panel=fireworks) in silence. Tap to skip to “Brr.” Reduced motion holds the pink heart and gold cat for four seconds. Edit the dates in `season.js`, the bursts, shapes and timing in `lighthouse/fireworks.js` and the colors in `palette.js`. The optional `firework` sound plays once per burst, a little after the light.
 
 The view back to town is drawn in `src/scripts/lighthouse/shore.js`. The `street` array uses the same front corners, widths, depths and roof heights as `harbor/buildings.js`. If you move a building, update both. Use `ground(x, y)` to place a prop from the harbor map. The camera sits farther out to sea so the workshop leaves the Library in view.
 
@@ -109,7 +111,7 @@ Both modes use the same 544 × 306 grid. The renderer extends the edges or crops
 | `shop` | 134 × 128 | 240, 6 |
 | `cart` | 62 × 73 | 238, 114 |
 | `mailbox` | 32 × 42 | 188, 170 |
-| `tree` (December only) | 55 × 85 | 281, 154 |
+| `tree` (Christmas scene only) | 55 × 85 | 281, 154 |
 | `visitor` | 30 × 36 | 324, 221 |
 | `cat` | 15 × 16 | 364, 234 |
 | `mall` | 154 × 146 | −12, 94 |

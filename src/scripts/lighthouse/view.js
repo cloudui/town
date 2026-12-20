@@ -9,6 +9,7 @@ import { glowHighlights } from "../harbor/weather.js";
 import { shoreline } from "./shore.js";
 import { gallery, housing } from "./gallery.js";
 import { company } from "./cast.js";
+import { newYearSky } from "./fireworks.js";
 
 const p = P.night, colors = p.lookout;
 const round = Math.round;
@@ -127,12 +128,14 @@ function sky(c, { W, H, moon, horizon: y }) {
   }
   c.globalAlpha = 1;
   // Two ridgelines break apart at the mouth of the bay.
+  const skyline = new Uint16Array(W).fill(y);
   for (let i = 0; i < 3; i++) {
     let noise = 0;
     for (let x = 0; x < W; x++) {
       noise = noise * 0.91 + (r() - 0.5) * 1.6;
       const lift = Math.min(1, Math.abs(x - moon.x * 1.05) / 135);
       const height = round((15 - 5 * i + 5 * Math.sin(x / 19 + i * 14) + 3 * Math.sin(x / 7 + i) + noise) * lift);
+      skyline[x] = Math.min(skyline[x], y - height);
       if (height > 0) R(c, x, y - height, 1, height, colors.haze[i + 1]);
       if (height > 2 && i === 2 && r() < 0.1) R(c, x, y - 1, 1, 1, pick(r, [p.tower[5], p.brightGlass[0]]));
     }
@@ -145,6 +148,7 @@ function sky(c, { W, H, moon, horizon: y }) {
     const len = Math.floor(1 + r() * (2 + (v - y) / 14));
     R(c, u, v, len, 1, pick(r, ["#9295cf29", "#9fb7f81f", "#0b113f35"]));
   }
+  return skyline;
 }
 
 // Read the opaque silhouette once. Reflect short strips of its actual colors
@@ -179,7 +183,7 @@ function distance(geo) {
   const { W, H, horizon, moon, seats } = geo;
   const canvas = mk(W, H), c = canvas.getContext("2d");
   water(c, p, 0, 0, W, H);
-  sky(c, geo);
+  const skyline = sky(c, geo);
   const lights = [[moon.x, horizon, seats - horizon, "#ffe5bc"]];
   const { shore, chimneys } = shoreline(p, geo, lights);
   const waterline = reflections(c, shore, geo);
@@ -200,7 +204,7 @@ function distance(geo) {
   }
   c.drawImage(shore, 0, 0);
   glowHighlights(c, false);
-  return { canvas, waves, chimneys };
+  return { canvas, waves, chimneys, skyline, waterline };
 }
 
 // At this distance individual puffs can blink as they overlap. Keep each
@@ -264,7 +268,7 @@ export function lookout(canvas, available) {
   vignette.addColorStop(0.7, "#08092524");
   vignette.addColorStop(1, "#080925b0");
 
-  let stillFrame;
+  let stillFrame, fireworks;
   const draw = (time, action, calm) => {
     if (calm && stillFrame === action.index) return;
     stillFrame = calm ? action.index : null;
@@ -276,6 +280,10 @@ export function lookout(canvas, available) {
     }
     for (const chimney of far.chimneys) smoke(c, chimney, t);
     c.globalAlpha = 1;
+    if (action.fireworks != null) {
+      fireworks ??= newYearSky(geo, far, colors.fireworks);
+      fireworks(c, action.fireworks, calm);
+    }
     const beam = sweep(c, geo, t);
     for (const flake of flakes) {
       const fall = t * flake.rate;

@@ -43,9 +43,13 @@ export const december = {
   menu: "Pick a cocoa flavor",
   about: "Mugs of cocoa on a chalkboard menu. My cat sits on the counter in a Santa hat.",
   mall: "Snow falls outside the glass roof. The ginger cat from the pier sits on a bench by the tree. A red claw machine stands to the right.",
-  calendar: day => `Advent calendar, December ${day}. ${Math.min(day, 25)} of 25 doors open.`,
-  date: day => `Dec ${day}`,
+  calendar(now, day) {
+    const date = now.toLocaleDateString("en-US", { month: "long", day: "numeric" });
+    return `Advent calendar, ${date}. ${Math.min(day ?? 25, 25)} of 25 doors open.`;
+  },
+  date: now => now.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
   countdown(day) {
+    if (day == null) return "Happy New Year!";
     if (day === 25) return "Merry Christmas!";
     const sleeps = day < 25 ? 25 - day : 32 - day;
     return `${sleeps} ${sleeps === 1 ? "sleep" : "sleeps"} until ${day < 25 ? "Christmas" : "New Year’s Day"}`;
@@ -79,6 +83,7 @@ export const lighthouse = {
   next: "Continue",
   scratch: "My cat scratches me.",
   mouse: "A mouse squeaks. My cat runs after it.",
+  fireworks: "New Year’s fireworks form a pink heart and a gold cat over the harbor. Their colors ripple across the water.",
   mute: "Mute the sound",
   unmute: "Turn the sound on",
   names: { me: "Me", cat: "Cat" },
@@ -124,13 +129,14 @@ export const lighthouse = {
     { me: "But it's going to fade once we go back to the dock." },
     { me: "Don't you agree?", turn: true },
     { chase: true },
-    { pause: 4 },
+    { pause: 4, newYear: true },
     { me: "Brr.", shiver: true, breath: true },
     { me: "It's cold. Guess we should go back soon." },
   ],
   // Paths under public/, e.g. "sounds/tide.ogg". Empty slots stay silent.
   sounds: {
     music: "", water: "sounds/water.loop.m4a", snow: "sounds/snow.loop.m4a", lamp: "",
+    firework: "",
     hop: "", wake: "", drift: "sounds/drift.m4a", flutter: "sounds/flutter.m4a", land: "", type: "",
     meow: "sounds/meow.m4a", meowThree: "sounds/meowThree.m4a", meowFlat: "sounds/meowFlat.m4a", meowQuestion: "sounds/meowQuestion.m4a",
     purr: "sounds/purr.m4a", purrLong: "sounds/purrLong.m4a", hiss: "sounds/hiss.m4a", scratch: "sounds/scratch.m4a", mouse: "sounds/mouse.m4a", paws: "sounds/paws.m4a", breath: "sounds/breath.m4a",

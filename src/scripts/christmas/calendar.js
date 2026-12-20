@@ -1,4 +1,4 @@
-// December uses the visitor's local day, including when a room stays open past midnight.
+// Keep holiday dates current even when a room stays open past local midnight.
 import { december } from "../../content/site.js";
 import { R } from "../pixel.js";
 import { cream, ink, light, line } from "../harbor/pixels.js";
@@ -8,7 +8,8 @@ export function localDay(update) {
   function refresh() {
     const now = new Date();
     const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    update(now.getDate());
+    // The decorations can stay up after December. Advent is over by then.
+    update(now.getMonth() === 11 ? now.getDate() : null, now);
     timer = setTimeout(refresh, midnight - now);
   }
   refresh();
@@ -31,7 +32,7 @@ export function adventCalendar(c, p, today) {
     const x = 3 + (i % 5) * 7, y = 13 + Math.floor(i / 5) * 5;
     const color = i % 2 ? fir : red;
     R(c, x, y, 5, 4, ink);
-    if (i < today) {
+    if (today == null || i < today) {
       R(c, x - 1, y, 2, 4, color[2]);
       R(c, x - 1, y + 1, 1, 2, color[3]);
       R(c, x + 2, y + 1, 2, 2, gold[1]);

@@ -58,8 +58,9 @@ async function boot() {
   // A preview URL can lead straight inside a building. Only internal doors
   // participate, so a link can never activate an external destination.
   const panel = new URLSearchParams(location.search).get("panel");
-  if (panel === "lighthouse") startTrip($("stage").querySelector('[data-spot="rowboat"]'), true);
-  else if (panel) {
+  if (panel === "lighthouse" || panel === "fireworks") {
+    startTrip($("stage").querySelector('[data-spot="rowboat"]'), panel);
+  } else if (panel) {
     const door = panel === "directory" ? $("dir-btn")
       : [...document.querySelectorAll(".spot[data-panel]")].find(el => el.dataset.panel === panel);
     if (door) openPanel(panel, door);
