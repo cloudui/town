@@ -97,7 +97,8 @@ export const lighthouse = {
   // The cat's words appear one at a time, so his lines move on a little sooner.
   catLinger: [900, 24],
   script: [
-    { me: "I can't believe the year is over already." },
+    { pause: 2 },
+    { me: "I can't believe the year is over already.", delayMs: 240 },
     { cat: "Meow.", sound: "meow" },
     { me: "Things have really changed around here." },
     { me: "The mall has an arcade now. The workshop has a bunch of new stuff." },

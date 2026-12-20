@@ -146,8 +146,8 @@ export function startTrip(from, preview = "") {
       breath = elapsed;
       sound.play("breath");
     }
-    // The cat takes a beat to answer, with his name and face already up.
-    nextLetter = elapsed + (step.cat ? catBeat : 0);
+    // Let the opening portrait settle before the first letter and voice blip.
+    nextLetter = elapsed + (step.cat ? catBeat : step.delayMs ?? 0);
     finished = null;
     reveal(reduceMQ.matches ? text.length : 0);
   }
