@@ -45,8 +45,9 @@ const cuts = {
   paws: { from: "woodrun.mp3", start: 0.44, end: 3.04, speed: 1.75, fade: [0.01, 0.35], highpass: 220, loud: -24, kbps: 64 },
   // The boat creaks as it pushes off.
   drift: { from: "boat-creak.mp3", start: 0, end: 1.66, fade: [0.03, 0.04], loud: -24, kbps: 64 },
-  // One big flap as the gull leaves the bow, then a few smaller ones trailing off.
-  flutter: { from: "wingflap.wav", start: 0.3, end: 1.5, fade: [0.03, 0.3], loud: -21, kbps: 64 },
+  // One big flap as the gull leaves the bow, then the smaller ones after it. The whole recording plays,
+  // so the last flaps die away on their own.
+  flutter: { from: "wingflap.wav", start: 0.3, end: 1.86, fade: [0.03, 0.12], loud: -21, kbps: 64 },
   // A short chatter of teeth under "Brr.", about eight clicks, with the last few dying away.
   breath: { from: "shiver.wav", start: 0.16, end: 0.86, fade: [0.005, 0.25], loud: -26, kbps: 64 },
 };
