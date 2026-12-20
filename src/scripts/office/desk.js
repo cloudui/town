@@ -2,7 +2,7 @@
 import { R } from "../pixel.js";
 import { oval, line, poly, light } from "../harbor/pixels.js";
 import { trim, wood, drawer, stack, wash, llama, camera, edge, gold, cream } from "./furniture.js";
-import { computer, animateComputer, pc } from "./computer.js";
+import { computer, pc } from "./computer.js";
 import { christmas } from "../season.js";
 import { cocoa, cookies, indoorTree, stockings } from "../christmas/rooms.js";
 
@@ -293,7 +293,6 @@ export function desk(c, p, compact, lights) {
 }
 
 export function animateDesk(c, t, p) {
-  animateComputer(c, t, p);
   if (t % 1200 < 700) R(c, 188, 54, 2, 3, "#9cffe6");
   for (let j = 0; j < 6; j++) {
     const k = (t / 2550 + j / 6) % 1;

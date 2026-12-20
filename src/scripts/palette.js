@@ -1,15 +1,14 @@
 // Harbor materials. Both modes use the same relief, with different pigments
 // for sun, sky reflections and lamplight. Ramps go from shadow to highlight.
 const tuxedo = {
-  k: "#1d182d",
-  b: "#2b293d",
+  k: "#1a1429",
+  b: "#3c384d",
   s: "#404057",
   h: "#67627b",
   w: "#fff6df",
   d: "#d1bac0",
   p: "#e78b86",
   r: "#c74b49",
-  e: "#fff6bf",
   g: "#d4ce79",
   y: "#ffcb52",
   shadow: "#28162f75",
@@ -47,7 +46,7 @@ const lookout = {
   },
   fur: { k: "#24182c", b: "#4d2b38", o: "#8a4136", y: "#d57a3f", h: "#ffbd67", d: "#b57968", w: "#ffe5ae", r: "#c13643" },
   mouse: { k: "#291c37", b: "#877893", o: "#ae9bb0", h: "#d3b8ab", d: "#f2d6c0", p: "#ef9798" },
-  // The pier cat's own ginger and ivory, for when she shows her face.
+  // The pier cat's own ginger and ivory, for when he shows his face.
   runner: {
     k: "#24182c", s: "#483048", y: "#eea050", o: "#c4703c", b: "#8a4136",
     w: "#f4d9b0", d: "#c9a58f", r: "#c13643", p: "#d37463", g: "#ffda5b",
@@ -246,7 +245,7 @@ export const P = {
       bulbs: ["#ff485b", "#ffbf40", "#45f2be", "#ff73af", "#ffdc65", "#67beff"],
       frost: "#d1e5ff", cocoa: "#542639",
     },
-    tuxedo: { ...tuxedo, h: "#676a90", b: "#242239", w: "#e1d9d5", d: "#afa6bb", r: "#b54349" },
+    tuxedo: { ...tuxedo, h: "#676a90", b: "#353349", w: "#e1d9d5", d: "#afa6bb", r: "#b54349" },
     reading: {
       ...reading,
       wallpaper: ["#35223b", "#734354", "#995244", "#371f3955"],

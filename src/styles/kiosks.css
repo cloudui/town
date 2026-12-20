@@ -81,6 +81,11 @@
 /* On the small booth the rails move in and the prints hang in pairs. */
 .booth { --grid: 400; --cols: 3; padding: calc(74 * var(--u)) calc(61 * var(--u)) calc(71 * var(--u)); }
 .booth h2 { top: calc(34 * var(--u)); font-size: calc(14 * var(--u)); }
+.booth-camera {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: calc(43 * var(--u)); height: max(40px, 25 * var(--u));
+  padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
 .prints {
   list-style: none; margin: 0; padding: 0; display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
@@ -108,7 +113,8 @@
     0 0 0 var(--u) #532534, var(--u) calc(2 * var(--u)) #3b13275c;
 }
 @media (max-width: 800px) and (orientation: portrait), (max-width: 550px) {
-  .room-open .card:has(.booth) { width: min(100%, 590px, max(330px, 54dvh)); }
+  /* Leave the end of the strip in view on short phones. */
+  .room-open .card:has(.booth) { width: min(100%, 590px, max(294px, 51.8dvh)); }
   .booth { --grid: 236; --cols: 2; padding-bottom: calc(94 * var(--u)); padding-inline: calc(26 * var(--u)); }
   .prints { column-gap: calc(10 * var(--u)); }
   .prints li:nth-child(3n + 2) { top: 0; }
@@ -120,7 +126,7 @@
   .prints { row-gap: calc(15 * var(--u)); }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  .room-open .card:has(.booth) { width: min(100%, max(468px, 119dvh)); }
+  .room-open .card:has(.booth) { width: min(100%, max(414px, 109dvh)); }
   .room-open .card:has(.postbox) { width: min(100%, max(350px, 89dvh)); }
   .print { font-size: 12px; }
   .letter { font-size: 15px; padding-block: calc(10 * var(--u)); }

@@ -25,7 +25,7 @@ Set the month numbers in `src/scripts/season.js`. Keep new drawings in their own
 
 Click the rowboat beside the cruiser in [daylight](http://localhost:4321/?mode=day) or [at night](http://localhost:4321/?mode=night). The tower gives a hint. The boat takes one tap year-round. At the island the gull flies up to the gallery rail. The optional `flutter` sound plays at takeoff. The lookout is always a snowy night. [Preview the gallery](http://localhost:4321/?panel=lighthouse) to skip the crossing and start in silence.
 
-The conversation plays on its own. My lines type out in the box, and the cat answers in a small bubble above her head while my last line stays up. Click, tap, press Space or Enter, or use the right or down arrow to skip the ride, finish a line or move on sooner. When the mouse squeaks, the cat looks round with a `!` and both run off. `chaseMs` in `lighthouse/cast.js` controls the chase. I look out at the water for four seconds, then shiver and say “Brr.” in its own box. The last line waits, and one more press returns to the harbor. Harbor and Escape work throughout. Reduced motion goes straight to the gallery, shows full lines, waits for a press on each one and holds a single pose for each action.
+The conversation plays on its own. My lines type out in the box, and the cat answers in a small bubble above his head while my last line stays up. Click, tap, press Space or Enter, or use the right or down arrow to skip the ride, finish a line or move on sooner. When the mouse squeaks, the cat looks round with a `!` and both run off. `chaseMs` in `lighthouse/cast.js` controls the chase. I look out at the water for four seconds, then shiver and say “Brr.” in its own box. The last line waits, and one more press returns to the harbor. Harbor and Escape work throughout. Reduced motion goes straight to the gallery, shows full lines, waits for a press on each one and holds a single pose for each action.
 
 From 6 pm on December 31 through January 1, fireworks take the place of that four-second pause. The visitor's local clock is checked when the cat runs off. [Preview the fireworks](http://localhost:4321/?panel=fireworks) in silence. Tap to skip to “Brr.” Reduced motion holds the pink heart and gold cat for four seconds. Edit the dates in `season.js`, the bursts, shapes and timing in `lighthouse/fireworks.js` and the colors in `palette.js`. The optional `firework` sound plays once per burst, a little after the light.
 
@@ -89,7 +89,7 @@ The scene code in `src/scripts/`:
 | `kiosks/mall.js`, `kiosks/shops.js` | Glass roof, joinery and shop displays |
 | `kiosks/concourse.js`, `kiosks/tiles.js` | Bench, plants, claw machine, sunlight and shop reflections on the tiles |
 | `kiosks/claw.js`, `kiosks/crane-art.js` | Claw controls, timing and the 220 × 248 close-up of the machine |
-| `photobooth.js` | Enlarged prints, navigation and keyboard controls |
+| `photobooth.js` | Camera, strip timing, enlarged prints, navigation and keyboard controls |
 | `library/index.js`, `library/room.js`, `library/furniture.js` | Library layout, window, shelves, clock, reading stand and nook |
 | `library/bindings.js`, `library/objects.js` | Cloth covers, spine stamps, the cat’s copy and the low shelves |
 | `picker.js` | Preview books on the Library chalkboard and shops on the mall caption board |
@@ -176,7 +176,9 @@ Open the [mailbox](http://localhost:4321/?panel=contact) or [Letters to Santa](h
 
 Open the [photo booth](http://localhost:4321/?panel=photos) or its [December version](http://localhost:4321/?season=christmas&mode=night&panel=photos). Choose a print, then use the arrows or the left and right keys. Escape returns to the prints, then to the harbor.
 
-`PhotoBooth.astro` lays out three prints per line on the 400-pixel booth and two on the 236-pixel narrow version. The wires follow the rows automatically. At night the velvet turns indigo and two lights travel around the marquee. The strip prints two portraits of the cat. Reduced motion shows the finished strip and still lights. The viewer uses the original image and note.
+`PhotoBooth.astro` lays out three prints per line on the 400-pixel booth and two on the 236-pixel narrow version. The wires follow the rows automatically. At night the velvet turns indigo and two lights travel around the marquee. The viewer uses the original image and note.
+
+The first strip shows my tuxedo cat. Click the camera above the sign to flash the lens, release the strip and print the ginger cat from the pier. He puts a paw on the lens in the second shot. Each click switches cats. Reduced motion swaps the finished strips without the flash. Edit the portraits in `kiosks/booth.js` and their descriptions in `panels.photos`.
 
 Each print needs two files in `public/photos/`, a 900px photo and a 480px thumbnail, plus an entry in `panels.photos.photos` in `src/content/site.js` (caption, longer note, alt text). Convert with `cwebp`, which also strips GPS and camera metadata:
 
@@ -203,7 +205,9 @@ The storefront and office sign share the `kernel` cube face in the same logo fil
 
 In December the GPU under the tree unwraps on the first click from December 25 onward, using the same local day as the Advent calendar. Click it again to hide or reread Santa’s note. Leaving the office resets the gift and the cube. Reduced motion skips the turns, flash and bow animation.
 
-The pier cat in `harbor/cat.js` is 16 pixels tall. The 24-pixel tuxedo in `office/cat.js` uses the same pose on the room’s pixel grid. Edit its day and night colors under `tuxedo` in `palette.js`. The PC and its animated duck display live in `office/computer.js`.
+My ginger boy is a little bigger than my tuxedo girl. The booth prints their seated portraits at 16 and 15 pixels tall respectively. His portrait uses the pier drawing in `harbor/cat.js`. Her room sprite stays 24 pixels tall in `office/cat.js` because the rooms have a closer view. Keep her slim gold eyes, white bib and little socks in each pose. Her day and night colors are under `tuxedo` in `palette.js`.
+
+Click the GPU beside the duck display to spin up both fans. They whirr briefly and slow back down. The lighthouse mute also silences the fans. Reduced motion shows the blades in a new resting position. Edit the PC, the duck and the fan timing in `office/computer.js`.
 
 The room is 480 art pixels wide. On phones it shows the middle 300px of the desk, moves the llama plush and camera onto the PC and seats the cat beside the drawers. If you move the monitor, camera or GPU, update both layouts in `office.css`.
 

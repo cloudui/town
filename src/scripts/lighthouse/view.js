@@ -299,8 +299,8 @@ export function lookout(canvas, available) {
     company(c, p, sprites, geo, t, action, calm);
     R(c, 0, 0, W, H, vignette);
   };
-  // For her speech bubble, in CSS pixels: the middle and top of her head,
-  // and the right edge of the figure beside her.
+  // His speech bubble needs the middle and top of his head in CSS pixels,
+  // and the right edge of the figure beside him.
   const dot = canvas.clientWidth / W;
   draw.cat = { x: (center + 11) * dot, y: (seats - 22) * dot, clear: (center + 6) * dot };
   return draw;

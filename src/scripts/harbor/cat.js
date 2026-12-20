@@ -21,18 +21,21 @@ const sitting = [
   "...ooooooo.....",
 ];
 
-export function sittingCat(c, x, y, day) {
-  const ivory = day ? "#fff4d7" : "#f4d9b0";
-  const ginger = day ? "#ffae51" : "#eea050";
-  spriteGrid(c, x, y, sitting, {
+// The close-up on the photo strip uses the same coat as the dock sprite.
+export function gingerCoat(day) {
+  return {
     o: "#483048",
-    w: ivory,
-    y: ginger,
+    w: day ? "#fff4d7" : "#f4d9b0",
+    y: day ? "#ffae51" : "#eea050",
     p: "#d37463",
     k: ink,
     r: "#b83641",
     g: "#ffda5b",
-  });
+  };
+}
+
+export function sittingCat(c, x, y, day) {
+  spriteGrid(c, x, y, sitting, gingerCoat(day));
 }
 
 export function animateCat(c, x, y, t, still) {

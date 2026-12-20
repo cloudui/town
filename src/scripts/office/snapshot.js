@@ -55,7 +55,7 @@ function hat(c, p) {
 }
 
 function caught(c, p) {
-  const { k, b, s, h, d, w, e, g, r, y, p: pink } = p.tuxedo;
+  const { k, b, s, h, d, w, g, r, y, p: pink } = p.tuxedo;
   oval(c, 52, 86, 28, 29, k);
   oval(c, 52, 85, 26, 28, b);
   oval(c, 52, 73, 16, 15, w);
@@ -94,11 +94,10 @@ function caught(c, p) {
   R(c, 36, 66, 33, 1, d);
   if (christmas) hat(c, p);
 
-  // The eyes keep the scale and spacing of the room cat's little gold rectangles.
+  // Keep her slim eyes even in close-up. The ears and brows give her away.
   for (const side of [-1, 1]) {
-    const x = 52 + side * 14;
-    R(c, x - 3, 42, 7, 10, g);
-    R(c, x - 3, 42, 3, 3, e);
+    const x = 52 + side * 15;
+    R(c, x - 2, 42, 5, 10, g);
     line(c, x + side * 4, 39, x - side * 3, 35, h, 2);
     R(c, x - side * 4 - 1, 35, 3, 2, h);
     for (let i = 0; i < 2; i++) line(c, 52 + side * 20, 56 + i * 3, 52 + side * (38 - i * 3), 58 + i * 7, h);

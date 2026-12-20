@@ -1,6 +1,7 @@
 // A curtained booth. Each line follows a row of real prints hanging from wooden pegs.
 import { R, rng } from "../pixel.js";
 import { cream, ink, light, line, oval, pick, spriteGrid } from "../harbor/pixels.js";
+import { gingerCoat, sittingCat } from "../harbor/cat.js";
 import { plant, trim, vine, wood } from "../office/furniture.js";
 import { christmas } from "../season.js";
 import { indoorGarland, indoorTree, roomBulb } from "../christmas/rooms.js";
@@ -130,6 +131,7 @@ function curtain(c, p, x, y, width, height, dir) {
 // The counter reserves room for a strip to hang free below the machine.
 const stripHeight = 39;
 const overhang = stripHeight - 16;
+export const feedMs = stripHeight * 30;
 
 function gallery(c, scene, cols, rows) {
   const { p, w, h, lights } = scene;
@@ -175,35 +177,124 @@ function gallery(c, scene, cols, rows) {
   }
 }
 
-// The second portrait catches her winking. Keep the paper clipped at the
-// rollers so both poses emerge from the slot, even when the layout changes.
-export function printStrip(c, { w, h, p }, elapsed) {
+// A brief glint in the lens spills onto the brass above the sign.
+export function flash(c, { w, p }, age) {
+  if (age >= 260) return;
+  const x = w / 2, y = 17;
+  c.save();
+  c.globalAlpha = (1 - age / 260) ** 2;
+  light(c, x, y, 68, 55, p.reading.lamp, 0.72);
+  light(c, x, y, 24, 24, cream, 1);
+  R(c, x - 13, y, 27, 1, cream);
+  R(c, x, y - 13, 1, 27, cream);
+  oval(c, x, y, 5, 5, cream);
+  c.restore();
+}
+
+// Each exposure is 19 × 16. Sitting side by side, she's one pixel shorter
+// than the pier cat. She leans in for the wink on the second exposure.
+function tuxedoPrint(c, x, y, p, close) {
+  if (!close) {
+    R(c, x + 1, y + 6, 1, 1, cream);
+    R(c, x + 17, y + 3, 1, 1, cream);
+    spriteGrid(c, x + 11, y + 9, [
+      ".....kk", "....kbk", "....kbk", "...kbbk", "kkkbbk.", "bbbbk..", "kkkk...",
+    ], p.tuxedo);
+    spriteGrid(c, x + 2, y + 1, [
+      ".kk.......kk.",
+      ".kpk.....kpk.",
+      ".kbpkkkkkpbk.",
+      ".kbbbbbbbbbk.",
+      "kbbbbbbbbbbbk",
+      "kbbgbbbbbgbbk",
+      "kbbgbbwbbgbbk",
+      "kbbbbwpwbbbbk",
+      ".kbbwwwwwbbk.",
+      "..krrrrrrrk..",
+      "..kbwwgwwbk..",
+      ".kbbbwwwbbbk.",
+      ".kbbbbwbbbbk.",
+      "..kbwwkwwbk..",
+      "...kkkkkkk...",
+    ], p.tuxedo);
+    return;
+  }
+  spriteGrid(c, x, y, [
+    ".kk.........kk.",
+    ".kpk.......kpk.",
+    ".kbpkkkkkkkpbk.",
+    ".kbbbbbbbbbbbk.",
+    "kbbbbbbbbbbbbbk",
+    "kbbbgbbbbbbbbbk",
+    "kbbbgbbbbwwwbbk",
+    "kbbbbbbwbbbbbbk",
+    "kbbbbbwpwbbbbbk",
+    ".kbbbwwwwwbbbk.",
+    "..krrrrrrrrrk..",
+    "..kbwwwgwwwbk..",
+    ".kbbbwwwwwbbbk.",
+    ".kbbbbwwwbbbbk.",
+    ".kbbbbbwbbbbbbk",
+    "kbbbbbbbbbbbbbk",
+  ], p.tuxedo);
+  spriteGrid(c, x + 14, y + 1, ["rr.rr", "rprrr", ".rrr.", "..r.."], { r: p.winter.red[3], p: cream });
+}
+
+// A polite pose, then a paw against the glass.
+function gingerPrint(c, x, y, p, close) {
+  const coat = gingerCoat(p.day);
+  if (!close) {
+    sittingCat(c, x + 2, y, p.day);
+    spriteGrid(c, x + 13, y + 9, [
+      "...ww", "...wy", "....y", "...yy", "..yy.", "yyy..",
+    ], coat);
+    R(c, x + 1, y + 7, 1, 1, cream);
+    R(c, x + 16, y + 3, 1, 1, cream);
+    return;
+  }
+  spriteGrid(c, x, y, [
+    ".ooo........ooo....",
+    ".oyoo......ooyo....",
+    ".oywoooooooowyo....",
+    ".oyywwwwwwwwyyo....",
+    "oyyyywwywwwwyyyo...",
+    "oywwwwwywwwwwwyo...",
+    "oywwkwwywwkwwwwo...",
+    "owwwkwwwwwkwwwwo...",
+    "owwwwwwpwwwwwwwo...",
+    ".oywwwwwwwwwwyo....",
+    "..oywwwwwwwwyo.....",
+    "...orrrrrrrro......",
+    "..oywwwgwwwwyo.....",
+    ".oyyywwwwwwwyyo....",
+    ".oyyywwwwwwwyyo....",
+    "oyyyywwwwwwwyyyo...",
+  ], coat);
+  spriteGrid(c, x + 10, y + 7, [
+    "...ooo...", ".oowpwoo.", "owpwwwpwo", "owwwwwwwo", "owwpppwwo",
+    ".owpppwo.", "..owwwo..", "..oyyyo..", ".oyyyyo..",
+  ], coat);
+}
+
+// Keep both portraits clipped at the rollers as the paper advances.
+export function printStrip(c, { w, h, p }, elapsed, ginger, drop = 0) {
   const x = w / 2 - 11, slot = h - overhang - 19;
-  const length = Math.min(stripHeight, Math.floor(elapsed / 30));
+  const length = Math.min(stripHeight, Math.floor(stripHeight * elapsed / feedMs));
   const y = slot + length - stripHeight;
   c.save();
+  if (drop) c.translate(0, Math.round((h - slot) * drop ** 2));
   c.beginPath();
   c.rect(x, slot, 25, stripHeight + 2);
   c.clip();
   R(c, x + 2, y + 2, 23, stripHeight, p.reading.shadow);
   R(c, x, y, 23, stripHeight, p.kiosk.paper[3]);
+  const portrait = ginger ? gingerPrint : tuxedoPrint;
   for (let i = 0; i < 2; i++) {
     const v = y + 2 + i * 18;
     R(c, x + 2, v, 19, 16, i ? p.jade[2] : p.slate[2]);
-    spriteGrid(c, x + (i ? 2 : 4), v + 1, [
-      ".kk.........kk.", ".kpk.......kpk.", ".kspkkkkkkkpsk.", ".ksbbshhssbbbk.",
-      "ksbbbbbbbbbbbbk", i ? "ksbegbbbbbbbbbk" : "ksbegbbbbbegbbk",
-      i ? "kbbggbbbbwwwbbk" : "kbbggbbbbbggbbk", "kbbbbbbwbbbbbbk",
-      "kbbbbwwpwwbbbbk", ".kbbwwwwwwwbbk.", "..kdddddddddk..", "...krrrrrrrk...",
-      "..kbwwwywwwbk..", ".ksbbwwwwwbbbk.", ".ksbbbwwwbbbbk.",
-    ], p.tuxedo);
-    if (i) spriteGrid(c, x + 16, v + 1, ["rr.rr", "rprrr", ".rrr.", "..r.."], { r: p.winter.red[3], p: cream });
-    else {
-      R(c, x + 3, v + 5, 1, 1, cream);
-      R(c, x + 19, v + 9, 1, 1, cream);
-    }
+    portrait(c, x + 2, v, p, i === 1);
   }
-  R(c, x, slot, 23, 2, p.reading.shade);
+  if (!drop) R(c, x, slot, 23, 2, p.reading.shade);
   c.restore();
 }
 

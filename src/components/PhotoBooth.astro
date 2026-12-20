@@ -8,6 +8,8 @@ const photo = (file: string, thumb = false) => `${base}photos/${file}${thumb ? "
   <canvas role="img" aria-label={booth.scene}></canvas>
   <h2 id="panel-title">{booth.title}</h2>
   <p class="sr-only">{booth.intro}</p>
+  <button class="booth-camera" type="button" aria-label={booth.camera}></button>
+  <span class="sr-only" role="status" data-strip></span>
   <ul class="prints">
     {booth.photos.map((ph, i) => (
       <li>

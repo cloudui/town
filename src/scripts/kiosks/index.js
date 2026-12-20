@@ -6,7 +6,7 @@ import { officeCat } from "../office/cat.js";
 import { lightRoom } from "../christmas/rooms.js";
 import { enterPhotos } from "../photobooth.js";
 import { mailbox } from "./mailbox.js";
-import { booth, marqueeLights, printStrip } from "./booth.js";
+import { booth, marqueeLights } from "./booth.js";
 import { enterMenu } from "./menu.js";
 import { stand } from "./stand.js";
 import { mall } from "./mall.js";
@@ -16,9 +16,9 @@ export function enterKiosk(el) {
   const canvas = el.querySelector("canvas");
   const ctx = canvas.getContext("2d");
   const kind = el.dataset.kiosk;
-  const opened = performance.now();
   let scene, frame, last = 0, leave, prize = false;
-  if (kind === "booth") leave = enterPhotos(el);
+  const photos = kind === "booth" ? enterPhotos(el, draw) : null;
+  if (photos) leave = photos.leave;
   if (kind === "stand") leave = enterMenu(el);
   if (kind === "mall") leave = enterClaw(el, () => {
     prize = true;
@@ -29,9 +29,9 @@ export function enterKiosk(el) {
     ctx.clearRect(0, 0, scene.w, scene.h);
     scene.drawSky?.(ctx, t);
     ctx.drawImage(scene.image, 0, 0);
-    if (kind === "booth") {
+    if (photos) {
       if (!scene.p.day) marqueeLights(ctx, scene, t);
-      printStrip(ctx, scene, reduceMQ.matches ? Infinity : t - opened);
+      photos.draw(ctx, scene, t);
     }
     if (scene.drawCat) scene.drawCat(ctx, t);
     else officeCat(ctx, scene.cat.x, scene.cat.feet, scene.p, t);
@@ -40,7 +40,7 @@ export function enterKiosk(el) {
   function tick(t) {
     // The media query can already match before its change event arrives.
     if (reduceMQ.matches) return draw(0);
-    if (t - last > 80) {
+    if (t - last > (photos?.printing(t) ? 25 : 80)) {
       draw(t);
       last = t;
     }

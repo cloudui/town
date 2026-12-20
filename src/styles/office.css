@@ -31,7 +31,7 @@
   display: flex; gap: .3em; align-items: center;
   text-shadow: 0 2px #743545;
 }
-.office-cube, .office-camera, .gpu-gift {
+.office-cube, .office-camera, .gpu-fans, .gpu-gift {
   background: none; padding: 0; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .office-cube { position: relative; font: inherit; width: 1.04em; }
@@ -115,10 +115,12 @@
 .monitor:hover span, .monitor:focus-visible span { text-decoration: underline; text-underline-offset: .2em; }
 
 /* Center each hit area on the drawing, with extra room for a fingertip. */
-.office-camera, .gpu-gift {
+.office-camera, .gpu-fans, .gpu-gift {
   position: absolute; transform: translate(-50%, -50%); min-width: 40px; min-height: 40px;
 }
 .office-camera { left: 88.96%; top: 25cqw; width: 5cqw; height: 4cqw; z-index: 1; }
+/* The graphics card is centered at (319, 55) in the desk drawing. */
+.gpu-fans { left: 66.46%; top: 40.44%; width: 9.17%; height: 15.44%; }
 .gpu-gift { left: 89.79%; top: 78.68%; width: 10cqw; height: 6.25cqw; }
 .gift-note {
   bottom: calc(33% + 14px); right: 4.5cqw; width: clamp(208px, 19cqw, 300px); padding: .7em;
@@ -174,6 +176,7 @@
   .portrait:last-child .caption { --tail: 88%; }
   .desk { height: 45.333cqw; }
   .office-camera { left: 86.67%; top: calc(100% - 35cqw); width: 8cqw; height: 6cqw; }
+  .gpu-fans { left: 76.33%; width: 14.67%; min-height: 32px; }
   .gpu-gift { left: 16.67%; top: 80.88%; width: 12cqw; height: 8cqw; }
   .gift-note { left: 6cqw; right: auto; bottom: calc(28% + 14px); --tail: 10.67cqw; }
   .advent-date { left: 58.667%; width: 13%; font-size: 2.78cqw; }

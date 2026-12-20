@@ -1,8 +1,8 @@
 // The lighthouse sounds: local recordings, and the soft blip under my lines, which is made here.
 // Empty slots make no requests. Nothing plays before the boat gesture.
 import { lighthouse } from "../../content/site.js";
+import { state } from "../state.js";
 
-let muted = false;
 export function soundtrack() {
   const files = Object.entries(lighthouse.sounds).filter(([, path]) => path);
   const tracks = new Map();
@@ -13,7 +13,7 @@ export function soundtrack() {
     try { context = new AudioContext(); } catch { return; }
     context.resume().catch(() => {});
     volume = context.createGain();
-    volume.gain.value = muted ? 0 : 1;
+    volume.gain.value = state.muted ? 0 : 1;
     volume.connect(context.destination);
     for (const [id, path] of files) {
       const url = import.meta.env.BASE_URL.replace(/\/?$/, "/") + path;
@@ -26,7 +26,7 @@ export function soundtrack() {
   }
 
   async function play(name, loop = false) {
-    if (!tracks.has(name) || context.state === "closed" || (muted && !loop)) return;
+    if (!tracks.has(name) || context.state === "closed" || (state.muted && !loop)) return;
     const at = context.currentTime;
     const buffer = await tracks.get(name);
     if (!buffer || context.state === "closed" || (!loop && context.currentTime - at > 0.35)) return;
@@ -50,7 +50,7 @@ export function soundtrack() {
   function tick() {
     if (tracks.has("type")) return play("type");
     const voice = lighthouse.voice;
-    if (!voice || context?.state !== "running" || muted) return;
+    if (!voice || context?.state !== "running" || state.muted) return;
     const now = context.currentTime;
     if (now - spoke < voice.gap / 1000) return;
     spoke = now;
@@ -69,12 +69,12 @@ export function soundtrack() {
 
   return {
     start, play, tick,
-    get muted() { return muted; },
+    get muted() { return state.muted; },
     toggle() {
-      muted = !muted;
+      state.muted = !state.muted;
       if (!context) return;
       context.resume().catch(() => {});
-      volume.gain.setTargetAtTime(muted ? 0 : 1, context.currentTime, 0.012);
+      volume.gain.setTargetAtTime(state.muted ? 0 : 1, context.currentTime, 0.012);
     },
     stop() { context?.close(); },
   };

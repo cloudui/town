@@ -1,6 +1,6 @@
 // One visit to the gallery. The harbor owns the only frame loop, including
 // the crossing. The conversation plays on its own, and a press hurries it.
-// The box holds my lines. The cat's sounds go on a small sign beside her.
+// The box holds my lines. The cat's sounds go on a small sign beside him.
 // The last line waits for the visitor, and so does every line in reduced motion.
 import { lighthouse as story } from "../../content/site.js";
 import { sprite } from "../art.js";
@@ -38,7 +38,7 @@ function portrait(c) {
   }
 }
 
-// Ms before her first word, and between words. The three mews in the recording are 400 ms apart too.
+// Ms before his first word, and between words. The three mews in the recording are 400 ms apart too.
 const catBeat = 280, catWord = 400;
 
 export function startTrip(from, preview = "") {
@@ -80,7 +80,7 @@ export function startTrip(from, preview = "") {
     place();
   }
 
-  // Her bubble sits over her ears, clear of my hat, with its tail on her head.
+  // His bubble sits over his ears, clear of my hat, with its tail on his head.
   // Measure the whole reply, so it stays on screen as its words arrive.
   function place() {
     if (!view) return;
@@ -129,7 +129,7 @@ export function startTrip(from, preview = "") {
     const who = step.me ? "me" : "cat";
     text = step[who];
     meow.hidden = true;
-    // My last line stays in the box while she answers.
+    // My last line stays in the box while he answers.
     if (step.me) {
       box.hidden = false;
       q("name").textContent = story.names.me;
@@ -146,7 +146,7 @@ export function startTrip(from, preview = "") {
       breath = elapsed;
       sound.play("breath");
     }
-    // The cat takes a beat to answer, with her name and face already up.
+    // The cat takes a beat to answer, with his name and face already up.
     nextLetter = elapsed + (step.cat ? catBeat : 0);
     finished = null;
     reveal(reduceMQ.matches ? text.length : 0);

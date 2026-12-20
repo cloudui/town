@@ -94,7 +94,7 @@ export const lighthouse = {
   voice: { pitch: 270, wander: 1, gap: 110, volume: 0.14 },
   // How long a finished line stays before the next one starts, in ms: a base, plus this much per letter.
   linger: [1200, 24],
-  // The cat's words appear one at a time, so her lines move on a little sooner.
+  // The cat's words appear one at a time, so his lines move on a little sooner.
   catLinger: [900, 24],
   script: [
     { me: "I can't believe the year is over already." },
@@ -157,6 +157,7 @@ export const panels = {
     cube: "Turn the cube",
     solved: "Cube face solved!",
     camera: "Take a picture",
+    fans: "Spin up the GPU fans",
     snapshot: "My cat staring in panic at the camera, one paw in the popcorn.",
     caption: "What popcorn?",
     putAway: "Put the photo away",
@@ -283,6 +284,9 @@ export const panels = {
     title: "Photo booth",
     back: "Harbor",
     scene: "A camera above velvet curtains. My prints hang on lines above the counter.",
+    camera: "Take a picture and print a new strip",
+    ginger: "The ginger cat from the pier poses, then puts a paw on the lens.",
+    tuxedo: "My tuxedo cat looks at the camera, then winks beside a heart.",
     intro: "Photos of cities, food and whatever catches my eye.",
     all: "All photos",
     previous: "Previous photo",

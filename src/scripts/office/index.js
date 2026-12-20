@@ -8,6 +8,7 @@ import { reduceMQ } from "../state.js";
 import { paintPrint } from "./prints.js";
 import { room, lighting, windowWeather } from "./room.js";
 import { desk, animateDesk } from "./desk.js";
+import { setupComputer } from "./computer.js";
 import { setupDesktop } from "./desktop.js";
 import { setupProps } from "./props.js";
 import { christmas } from "../season.js";
@@ -79,6 +80,7 @@ export function enterOffice(office) {
   const ctx = canvas.getContext("2d");
   const desktop = setupDesktop(office);
   const props = setupProps(office, () => draw(0));
+  const pc = setupComputer(office, () => draw(0));
 
   let scene,
     frame,
@@ -90,6 +92,7 @@ export function enterOffice(office) {
     if (!compact) windowWeather(ctx, base, scene.palette, time);
     ctx.save();
     ctx.translate(compact ? -90 : 0, base);
+    pc.draw(ctx, time, scene.palette);
     animateDesk(ctx, time, scene.palette);
     props.draw(ctx, compact, scene.palette);
     // The window seat is out of frame on phones, so she sits by the drawers.
@@ -97,7 +100,8 @@ export function enterOffice(office) {
     ctx.restore();
   }
   function tick(time) {
-    if (time - last > 60) {
+    // Six identical blades can look stationary at the room's usual frame rate.
+    if (pc.spinning(time) || time - last > 60) {
       draw(time);
       last = time;
     }
@@ -172,6 +176,7 @@ export function enterOffice(office) {
     cancelAnimationFrame(frame);
     leaveGallery();
     desktop.stop();
+    pc.stop();
     props.stop();
     stopDay?.();
     resize.disconnect();

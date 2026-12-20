@@ -57,7 +57,7 @@ export function keeper(c, p) {
   spriteGrid(c, 0, 7, [".kkk.", "kttwk", "kwwwk", "kdddk", ".kkk."], colors);
 }
 
-// The pier cat has a ginger saddle and a white tip to her tail.
+// The pier cat has a ginger saddle and a white tip to his tail.
 export function keepercat(c, p) {
   spriteGrid(c, 0, 0, [
     ".k............k..",
@@ -131,8 +131,8 @@ function settle(c, p, s, geo, t) {
   spriteGrid(c, x - 12, y - [17, 11, 9][stroke], landingWing[stroke], p.lookout.perch);
 }
 
-// Her face turns toward the mouse. Keep the pier cat's uneven ginger
-// patches, the stripe between her eyes and the pink nose in every pose.
+// His face turns toward the mouse. Keep the pier cat's uneven ginger
+// patches, the stripe between his eyes and the pink nose in every pose.
 const chaseFace = [
   "..ss............",
   "..swk.......kk..",
@@ -148,7 +148,7 @@ const chaseFace = [
   "...kbddwwwwwdk..",
 ];
 
-// Gather, push off, reach and land. The collar sits just under her chin.
+// Gather, push off, reach and land. The collar sits just under his chin.
 const strides = [
   [
     "..ss.....................",
@@ -227,7 +227,7 @@ function runner(c, p, x, y, age) {
   spriteGrid(c, x - 14, y - (stride < 2 ? 18 : 17), chaseFace, colors);
 }
 
-// The mouse squeaks, she turns and spots it, it bolts and she is after it.
+// He turns at the squeak, spots the mouse and runs after it.
 // `still` is the one frame shown to visitors who prefer still art.
 export const chaseMs = { notice: 800, bolt: 1600, leap: 1900, run: 1500, end: 3800, still: 1100 };
 const mouse = [
@@ -314,7 +314,7 @@ export function company(c, p, sprites, geo, t, { scratch, chase, shiver, breath,
     const flick = t % 4900;
     const lift = !calm && (reply < 650 || flick < 520) ? 1 : 0;
     const turn = chase >= notice && !sprites.keepercat.custom;
-    // Keep her seated from the collar down while she looks round.
+    // Keep him seated from the collar down while he looks round.
     seated(c, sprites.keepercat, cat - (swat || lean ? 3 : 0), y, lift, turn ? 11 : 0);
     if (chase >= notice) {
       if (turn) {

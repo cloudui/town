@@ -12,6 +12,7 @@ export const state = {
   mode: "day",    // "day" | "night"
   hover: null,    // id of the hotspot being hovered or focused
   pets: 0,
+  muted: false,   // The lighthouse mute also quiets the office fans.
   trip: null,      // The boat and both friends have left the pier.
 };
 
